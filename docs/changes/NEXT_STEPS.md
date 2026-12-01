@@ -92,6 +92,56 @@ On 2026-11-16 the 8th, 11th and 12th editions and N-553 rev D/E were checked aga
 - [ ] Owner working files `examples/user/P-9001.pumpflow` and `P-9003.pumpflow` still carry sample-leftover rated values. Fix them or delete them; they are excluded from the catalogue.
 - [ ] Optional: the HI large-trim correction (only pure affinity is implemented, with a 5 % warning).
 
+## 5. After the canonical case P-9001B (recorded 2026-12-01)
+The canonical case (TR-03) is a real FAT record turned into a traceable report.  It left
+these items, in priority order.
+
+### 5a. Merge the stack (owner)
+Stacked PRs; merge from the bottom with "Create a merge commit" and delete each branch
+(GitHub retargets the next one to `main`).  Do not squash inside the stack.
+- [ ] **#10** `feat/mrt-temperature-rules` → `main`.  ⚠ First commit and push the local
+      `feat/node-refinements` work into it: the shut-off waiver ("not tested") lives only
+      there, and without it the P-9001B project is REJECTED (1 out of tolerance).
+- [ ] **#11** Annex M test curve: separate bands for efficiency and power.
+- [ ] **#12** TR-03, canonical case.
+- [ ] This PR (roadmap).
+- [ ] Then regenerate the private `expected/` (data repo) with the merged code.
+
+### 5b. Verdict data
+- [ ] 12th-edition high-speed vibration limit (Figure 35): the equation is illegible in the
+      local conversion, so `[editions."12".vibration]` stays `verified = false`.  Confirm
+      it from the printed standard (and the 11th exponents 0.30/0.21), then verify.
+- [ ] NPSH margin over a flow range as client/datasheet data: e.g. margin ≥ max(0.6 m,
+      15 % NPSHa) up to 110 % of rated flow.  Today only the rated-flow rule exists.
+- [ ] Discharge pressure at maximum measured head vs. MAWP, and hydrostatic pressure vs.
+      1.5 × MAWP, as information rows (the canonical case computed both by hand).
+
+### 5c. NPSH node
+- [ ] Default fit degree 3 for new nodes (API 610 fixes the order only for head and power;
+      HI 14.6 asks only for a smooth best-fit curve).
+- [ ] Show R² and the largest residual; warn when the fit goes negative or waves between
+      sparse points inside the tested range.
+- [ ] Optional control line (e.g. the vendor's NPSHr at rated flow) in the library plot.
+
+### 5d. Charts and export
+- [ ] Localise `plot_performance_curve` and `plot_mechanical_run` labels through the gettext
+      catalogs (pt/en).  Downstream reports translate them by regex today.
+- [ ] `export_cli --charts DIR`: write the report and Annex M charts under stable names, and
+      fail loudly when a chart cannot be drawn (`_annex_m_charts` swallows exceptions).
+
+### 5e. Rated Point
+- [ ] Optional suction pressure (rated), stored only when set (`OptDisp`), feeding 5b.
+
+### 5f. Check against the newly available texts (data repo `standards/INDEX.md`)
+- [ ] `pump/viscosity.py` against HI 9.6.7 Eq. 1–6; pin its worked example as a test.
+- [ ] NPSH3 definitions and test-curve wording against HI 14.6.  ISO 9906 still missing.
+
+### 5g. Examples and training
+- [ ] Anonymised canonical project `examples/user/P-9001B_canonical.pumpflow`
+      (`tools/anonymise.py`) and a TR-03 notebook asserting the exercise answers.
+- [ ] mypy: `ureg` annotation error in `pump/utilities/unit_conversion.py` seen locally
+      on `main` too; check the pinned pint version against CI.
+
 ## Never
 - Commit the customer PDFs in `examples/user/*.PDF`.
 - Invent standard values: ship them `verified = false` with an honest `source`.
