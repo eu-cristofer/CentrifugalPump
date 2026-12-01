@@ -38,6 +38,7 @@ after the first visit; projects never leave your machine.
    training/README
    training/TR-01-witness-performance-test
    training/TR-02-witness-with-the-browser
+   training/TR-03-canonical-case-vendor-record-to-report
 
 .. toctree::
    :maxdepth: 2

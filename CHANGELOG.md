@@ -11,6 +11,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Training module **TR-03**, the canonical case (P-9001B): from a scanned vendor test
+  record to a report whose verdicts trace to a page, a clause and a line of code; six
+  lessons (governing edition, rated-data drift, NPSH fit degree, unverified limits,
+  missing data as findings, shut-off and rising curve) with exercises and answers.
 - `AGENTS.md` is the single source of agent/developer guidance (it absorbs the former
   `CLAUDE.md`, which now only imports it); notes the `PumpWorkspace` master folder and
   points the licensed standard texts to the private data repo.
