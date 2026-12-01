@@ -5,7 +5,7 @@
 Read this first when you join the project, or whenever the repo feels overwhelming.
 It turns *"there's too much to do"* into *"here is the next one thing."*
 
-## Where we are (2026-11)
+## Where we are (2026-12)
 
 - **001_masterpiece is done.** It covers:
   - the edition-aware API 610 engine (8th/10th/11th/12th, plus client overlays);
@@ -16,6 +16,11 @@ It turns *"there's too much to do"* into *"here is the next one thing."*
   gives the same verdicts as the desktop.
 - **003_public-split is done.** The code is public, customer data lives in a private
   repo, and the documentation and the web app publish to GitHub Pages on every merge.
+- **The canonical case (2026-12-01).** A real factory test, anonymised as P-9001B, went
+  from a scanned vendor record to a report whose every verdict traces to a page of the
+  record, a clause of the standard and a line of code.  It is training module
+  [TR-03](training/TR-03-canonical-case-vendor-record-to-report.md) and the reference for
+  every new witness report.
 
 Open items live in [changes/NEXT_STEPS.md](changes/NEXT_STEPS.md). Larger work is
 planned as a numbered project under `docs/changes/`.
@@ -94,6 +99,27 @@ Change these only on purpose, and say why in the commit:
 - Notebooks are committed without image outputs, because a chart title drawn in pixels
   cannot be scanned (`tests/test_notebook_images.py`).
 - Standard texts are licensed. Quote clause numbers and short phrases only.
+
+## From a vendor test record to a report
+
+The canonical case fixed the path (the report toolkit itself is private):
+1. Read every page of the record and build a page map: each value with its page.
+2. Read **both** data sheets (purchaser and vendor); agree with the purchaser which API 610
+   edition governs, and set the same edition on the Rated Point.
+3. Enter the test in a `.pumpflow` project; read the node status lines and the Annex M
+   header against the data sheet.
+4. Compute every number quoted in the text in a small script that cites the page of each
+   input; take the charts from the project headlessly (`pumpflow.export_cli`).
+5. Look at every chart: a fit that waves or goes negative between sparse points is
+   commented, and the verdict rests on the measured points.
+6. A limit the tool marks *unverified* is not a verdict basis; what is missing from the
+   record is a finding, with the page that proves it.
+
+## Stacked pull requests
+
+When one PR builds on another, open the second with the first branch as its base.
+Merge from the bottom with a merge commit, and **change the next PR's base to `main`
+before deleting the merged branch**: deleting it first makes GitHub close the next PR.
 
 ## The two rules
 
