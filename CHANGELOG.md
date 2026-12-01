@@ -316,6 +316,15 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - **`pumpflow/app.py` — `_reset_view`** now frames the whole pipeline via
   `GraphView.fit_to_contents()` instead of resetting to 100 % at the origin.
 
+### Fixed
+
+- Annex M test curve (`plot_annex_m_curve`): efficiency (Y2) and power (Y3) no longer
+  share height.  Each quantity has its own band (head 0.66–0.97, power 0.42–0.57,
+  efficiency 0.28–0.40 above the NPSH3 band 0–0.24, or 0–0.40 without NPSH), so their
+  curves cannot cross; the efficiency scale follows the measured range instead of
+  starting at zero, and the operating-region arrows and impeller box move up with the
+  head band.
+
 ---
 
 ## [0.1.0] — initial release

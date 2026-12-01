@@ -281,6 +281,14 @@ def plot_annex_m_curve(
 
     host = _host(fig, (0.15, 0.19, 0.70, 0.61), q_max)
 
+    # -- height bands: each quantity has its own, so no two curves cross --- #
+    # (fractions of the plot height; Y2 shares the bottom only when there is
+    # no NPSH3 band)
+    band_head = (0.66, 0.97)
+    band_power = (0.42, 0.57)
+    band_npsh = (0.0, 0.24)
+    band_eff = (0.28, 0.40) if npsh_curve is not None else (0.0, 0.40)
+
     # -- Y1 head (upper left) ---------------------------------------------- #
     h_fit = np.polyval(fitter.head_coeffs, qs)
     h_vals = list(h_fit) + list(heads) + [float(rated["head"].to("m").magnitude)]
@@ -288,7 +296,7 @@ def plot_annex_m_curve(
         h_r = float(rated["head"].to("m").magnitude)
         h_vals += [h_r * (1 + head_band[0]), h_r * (1 + head_band[1])]
     ax_h = _band_axis(
-        host, "left", (0.64, 0.97), _nice_range(h_vals)[2], "Y1", _("Head") + " (m)"
+        host, "left", band_head, _nice_range(h_vals)[2], "Y1", _("Head") + " (m)"
     )
     ax_h.plot(qs, h_fit, color=_INK, lw=2.2, solid_capstyle="round")
     ax_h.plot(caps, heads, "x", color=_INK, ms=4, mew=0.9)
@@ -302,10 +310,16 @@ def plot_annex_m_curve(
         ax_e = _band_axis(
             host,
             "left",
-            (0.0, 0.56),
-            _nice_range([0.0, float(np.nanmax(e_fit)), float(np.nanmax(effs * scale))])[
-                2
-            ],
+            band_eff,
+            _nice_range(
+                [
+                    float(np.nanmin(e_fit)),
+                    float(np.nanmin(effs * scale)),
+                    float(np.nanmax(e_fit)),
+                    float(np.nanmax(effs * scale)),
+                ],
+                4,
+            )[2],
             "Y2",
             _("Efficiency") + " (%)",
         )
@@ -323,7 +337,7 @@ def plot_annex_m_curve(
         if rated.get("power") is not None:
             p_vals.append(float(rated["power"].to("kW").magnitude))
         ax_p = _band_axis(
-            host, "right", (0.40, 0.60), _nice_range(p_vals, 4)[2], "Y3", "kW"
+            host, "right", band_power, _nice_range(p_vals, 4)[2], "Y3", "kW"
         )
         ax_p.plot(qs, p_fit, color=_INK, lw=2.2, solid_capstyle="round")
         ax_p.plot(caps, powers, "x", color=_INK, ms=4, mew=0.9)
@@ -343,7 +357,7 @@ def plot_annex_m_curve(
         if rated.get("npsh3") is not None:
             n_vals.append(float(rated["npsh3"].to("m").magnitude))
         ax_n = _band_axis(
-            host, "right", (0.0, 0.24), _nice_range(n_vals, 4)[2], "Y4", "m"
+            host, "right", band_npsh, _nice_range(n_vals, 4)[2], "Y4", "m"
         )
         ax_n.plot(grid, n_fit, color=_INK, lw=2.2, solid_capstyle="round")
         ax_n.plot(nq, nv, "x", color=_INK, ms=4, mew=0.9)
@@ -419,12 +433,12 @@ def plot_annex_m_curve(
     # -- operating regions a / b (between the head and power bands) -------- #
     if por is not None:
         lo, hi = (_m3h(p) for p in por)
-        _dimension(host, lo, hi, 0.615, "a")
+        _dimension(host, lo, hi, 0.630, "a")
         for x in (lo, hi):
-            host.plot([x, x], [0.615, 0.66], color=_INK, lw=0.6, ls=":")
+            host.plot([x, x], [0.630, 0.675], color=_INK, lw=0.6, ls=":")
     if aor is not None:
         lo, hi = (_m3h(p) for p in aor)
-        _dimension(host, lo, hi, 0.585, "b")
+        _dimension(host, lo, hi, 0.598, "b")
 
     # -- impeller diameter box (inside, upper right) ------------------------ #
     imp = dict(impeller or {})
@@ -433,7 +447,7 @@ def plot_annex_m_curve(
         (_("As rated"), imp.get("rated")),
         (_("Min."), imp.get("min")),
     ]
-    bx, by, bw, bh = 0.02, 0.655, 0.25, 0.18  # lower left of the head band
+    bx, by, bw, bh = 0.02, 0.675, 0.25, 0.18  # lower left of the head band
     title_txt = host.text(
         bx + 0.015,
         by + bh - 0.03,
