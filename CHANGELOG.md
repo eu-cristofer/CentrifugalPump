@@ -11,6 +11,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Training module **TR-03**, the canonical case (P-9001B): from a scanned vendor test
+  record to a report whose verdicts trace to a page, a clause and a line of code; six
+  lessons (governing edition, rated-data drift, NPSH fit degree, unverified limits,
+  missing data as findings, shut-off and rising curve) with exercises and answers.
 - `AGENTS.md` is the single source of agent/developer guidance (it absorbs the former
   `CLAUDE.md`, which now only imports it); notes the `PumpWorkspace` master folder and
   points the licensed standard texts to the private data repo.
@@ -315,6 +319,15 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   (`pip install PySide6 matplotlib numpy pyqtgraph`, or `pip install -e ".[gui]"`).
 - **`pumpflow/app.py` — `_reset_view`** now frames the whole pipeline via
   `GraphView.fit_to_contents()` instead of resetting to 100 % at the origin.
+
+### Fixed
+
+- Annex M test curve (`plot_annex_m_curve`): efficiency (Y2) and power (Y3) no longer
+  share height.  Each quantity has its own band (head 0.66–0.97, power 0.42–0.57,
+  efficiency 0.28–0.40 above the NPSH3 band 0–0.24, or 0–0.40 without NPSH), so their
+  curves cannot cross; the efficiency scale follows the measured range instead of
+  starting at zero, and the operating-region arrows and impeller box move up with the
+  head band.
 
 ---
 

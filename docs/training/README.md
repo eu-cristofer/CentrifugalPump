@@ -11,6 +11,7 @@ Self-paced training for engineers who witness API 610 pump Factory Acceptance Te
 |---|---|---|---|
 | [TR-01](TR-01-witness-performance-test.md) | Witnessing an API 610 performance test: which tolerances apply, how to judge head, power, shut-off, efficiency, NPSH and vibration, and the traps | [`TR-01_witness_training.ipynb`](../../use_cases/TR-01_witness_training.ipynb) | about 2 h |
 | [TR-02](TR-02-witness-with-the-browser.md) | Witnessing with the browser version: install once, work offline at the bench, export the reports | none (hands-on) | about 30 min |
+| [TR-03](TR-03-canonical-case-vendor-record-to-report.md) | **Canonical case** P-9001B: from a scanned vendor test record to a traceable report; six lessons from the first draft (governing edition, rated-data drift, NPSH fit degree, unverified limits, missing data, shut-off and rising curve) | none (hands-on, workbench + `export_cli`) | about 1.5 h |
 
 ## Before you start
 
