@@ -40,11 +40,16 @@ comments: title, fact with the page, *required action*.
 
 ## 2 · Lesson 1: which edition governs?
 
-The datasheet remarks said the **12th edition** governs.  The first workbench project was
-set to the **11th**, so every limit came from the wrong table.
+Two documents disagreed.  The vendor's as-built specification sheet said the **12th
+edition** governs; the purchaser's certified data sheet (an earlier revision) named the
+**8th edition** with the client spec at an older revision.  The first workbench project
+was set to the **11th**, which neither document named.
 
-- Read the edition (and the client-spec revision, here N-553 rev E) from the datasheet
-  or purchase order **before** entering anything.
+- Read **both** the purchaser's data sheet and the vendor's sheet **before** entering
+  anything; also read the purchaser sheet's notes for extra acceptance rules (here, an
+  NPSH margin of at least 0.6 m up to 110 % of rated flow).
+- When they disagree on the edition, the choice is the purchaser's.  The canonical case
+  adopted the 12th edition with N-553 rev E and stated the divergence in the report.
 - In **Rated Point**, set *Standard / edition* and *Client overlay* to match, and cite
   clauses of that edition in the report.
 
