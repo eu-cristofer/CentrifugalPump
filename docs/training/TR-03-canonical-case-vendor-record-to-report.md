@@ -66,7 +66,9 @@ the datasheet is not defensible.
 
 API 610 fixes the fit for **head and power** only: least squares, "typically, not less
 than a third order" (12th 8.3.3.4; the 11th says third or fourth order).  The NPSH3-vs-flow
-curve is left to HI 14.6 / ISO 9906.  The first project fitted NPSH with degree 2:
+curve is left to HI 14.6 / ISO 9906, and HI 14.6 (14.6.3.4) asks only for a "best-fit"
+curve, "smoothly fitted" through the measured points, with no polynomial order.  The
+degree is an engineering choice: justify it.  The first project fitted NPSH with degree 2:
 
 | Fit | NPSHr at rated flow | R² | Largest residual | Note |
 |---|---|---|---|---|
