@@ -96,16 +96,15 @@ On 2026-11-16 the 8th, 11th and 12th editions and N-553 rev D/E were checked aga
 The canonical case (TR-03) is a real FAT record turned into a traceable report.  It left
 these items, in priority order.
 
-### 5a. Merge the stack (owner)
-Stacked PRs; merge from the bottom with "Create a merge commit" and delete each branch
-(GitHub retargets the next one to `main`).  Do not squash inside the stack.
-- [ ] **#10** `feat/mrt-temperature-rules` → `main`.  ⚠ First commit and push the local
-      `feat/node-refinements` work into it: the shut-off waiver ("not tested") lives only
-      there, and without it the P-9001B project is REJECTED (1 out of tolerance).
-- [ ] **#11** Annex M test curve: separate bands for efficiency and power.
-- [ ] **#12** TR-03, canonical case.
-- [ ] This PR (roadmap).
-- [ ] Then regenerate the private `expected/` (data repo) with the merged code.
+### 5a. Merge (owner)
+- [x] #10 shut-off waiver and MRT temperature rules (merged 2026-12-01).
+- [ ] Annex M bands + TR-03 (`fix/annex-m-band-overlap` → `main`; the stacked #11/#12
+      were closed when their base branches were deleted).
+- [ ] This roadmap.
+- [ ] Data repo: regenerate `expected/` with the merged code (verdicts unchanged; only the
+      P-9001B status lines move).
+- Lesson: in a stack, change the next PR's base to `main` **before** deleting the merged
+  branch, otherwise GitHub closes the next PR.
 
 ### 5b. Verdict data
 - [ ] 12th-edition high-speed vibration limit (Figure 35): the equation is illegible in the
