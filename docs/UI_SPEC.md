@@ -233,6 +233,11 @@ maximised state, kept in the app settings (`QSettings`, key
     polynomial) and the selected pressure unit — live as the user types.
 - **Validation:** at least 3 points required for a degree‑3 fit (block fit with a
   clear message otherwise); warn if a shutoff point (Q≈0) is missing.
+- **API 610 pump type** (optional, §7 *Local fallback*): it selects the
+  vibration columns (drive end / non‑drive end when unset).  A wired Rated
+  Point supplies it and the picker is read‑only; without one the node's own
+  `pump_type` setting is used, stored only when set.  A line under the picker
+  says which source is in use.
 
 ### 5.3 Speed / Affinity Correction
 - **Inputs:** `RatedPoint`, `TestPointSet`.
@@ -405,6 +410,18 @@ comma‑decimal string values, which the importer must parse):
   - One formatter does it: `pump.utilities.numbers` (`num`, `qty`, `nformat`,
     `localize_axes`); the exporters wrap the whole export, the evaluation that
     draws the charts included, in `decimal(decimal_for_language(lang))`.
+- **Local fallback for an unwired optional input:** when a node takes only a
+  small, self‑contained value from an optional input (e.g. Test Points takes
+  just the pump type from the Rated Point), it offers that value as its own
+  field.  Rules:
+  1. A wired input always wins, even when its value is empty: the local field
+     is then read‑only and shows the wired value (one source of truth).
+  2. A line under the field says where the value comes from ("From the wired
+     Rated Point…", "Set here…", or what is shown when nothing is set).
+  3. The setting is stored only when set (schema v2 stays byte‑identical).
+  4. Not a substitute for an input a node needs in full (a duty point, a
+     fluid): those keep their "connect a …" state.  When §11.1 *shared inputs*
+     lands, the order is wired → shared → local.
 - **Validation & safety:** widgets emit nothing while inputs are invalid; nodes
   surface an amber/red state with a tooltip explaining what's missing
   (mirrors the notebook's `[AVISO] Execute o formulário…` guards).

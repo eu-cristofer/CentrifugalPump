@@ -110,6 +110,24 @@ describe("buildPanels", () => {
     expect(n.data[3]!.every((v) => v === 2.4)).toBe(true);
   });
 
+  it("draws the client limit as a dashed line when a margin rule is set", () => {
+    const n = buildNpshPanel(
+      { ...npsh, client_limit: 1.6, client_limit_rule: "margin", client_limit_param: 0.8 },
+      5,
+    )!;
+    const s = n.series.at(-1)!;
+    expect(s.label).toBe("Client limit 1.60 m (NPSHa − 0.8 m)");
+    expect(s.style).toBe("dashed");
+    expect(n.data.at(-1)!.every((v) => v === 1.6)).toBe(true);
+    const r = buildNpshPanel(
+      { ...npsh, client_limit: 2.087, client_limit_rule: "ratio", client_limit_param: 1.15 },
+      5,
+    )!;
+    expect(r.series.at(-1)!.label).toBe("Client limit 2.09 m (NPSHa / 1.15)");
+    // no rule (API 610 alone): no line
+    expect(buildNpshPanel({ ...npsh, client_limit: null }, 5)!.series).toHaveLength(3);
+  });
+
   it("the NPSH form panel stands alone", () => {
     const p = buildNpshPanel(npsh, 5)!;
     expect(p.key).toBe("npsh");

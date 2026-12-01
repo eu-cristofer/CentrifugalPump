@@ -7,8 +7,9 @@ and §5.5 Performance Plot): three stacked, shared-x charts Q×H (tallest), Q×P
 Q×η — corrected data points, the degree-3 polynomial, the natural cubic spline
 (dashed), and a crosshair at the rated capacity with value labels.  With an
 NPSH result a fourth chart Q×NPSHr is added: the NPSH3 test points, their fit
-over the tested range, NPSHa as a horizontal line and the quoted NPSHr at rated
-flow.
+over the tested range, NPSHa as a horizontal line, the client margin limit
+(highest NPSHr the configured margin rule allows; none under API 610 alone) as a
+dashed line, and the quoted NPSHr at rated flow.
 
 The returned figure carries ``fig.pump_axes`` (``{"head": ax, "power": ax,
 "efficiency": ax, "npsh": ax}``, only those drawn) and ``fig.pump_readout(q)``,
@@ -36,6 +37,25 @@ MARK_C = token_color("chart-ink")
 TICK_C = token_color("chart-tick")
 FRAME_C = token_color("chart-frame")
 TITLE_C = token_color("chart-title")
+
+
+def client_limit_label(npsh_res) -> Optional[tuple]:
+    """``(value_m, legend label)`` of the client NPSH margin limit, or ``None``.
+
+    The value is ``pump.npsh.max_allowed_npshr``: the lower of
+    ``NPSHa − min_margin`` and ``NPSHa / min_ratio`` (only the configured ones).
+    """
+    from pump.npsh import max_allowed_npshr
+
+    lim = max_allowed_npshr(getattr(npsh_res, "npsha", None), getattr(npsh_res, "criteria", None))
+    if lim is None:
+        return None
+    v = float(lim["value"].to("m").magnitude)
+    if lim["rule"] == "margin":
+        rule = f"NPSHa \u2212 {_nf(lim['param'], 'g')} m"
+    else:
+        rule = f"NPSHa / {_nf(lim['param'], 'g')}"
+    return v, f"Client limit {_nf(v, '.2f')} m ({rule})"
 
 
 def build_figure(
@@ -152,6 +172,9 @@ def build_figure(
         if npsh_res is not None and getattr(npsh_res, "npsha", None) is not None:
             a = float(npsh_res.npsha.to("m").magnitude)
             ax.axhline(a, color=NPSHA_C, lw=1.4, ls="-.", label=f"NPSHa {_nf(a, '.2f')} m")
+            lim = client_limit_label(npsh_res)
+            if lim is not None:
+                ax.axhline(lim[0], color=NPSHA_C, lw=1.2, ls="--", label=lim[1])
         quoted = getattr(npsh_res, "npshr_quoted", None)
         if quoted is not None and rated_q is not None:
             ax.plot([rated_q], [float(quoted.to("m").magnitude)], "D", ms=6,

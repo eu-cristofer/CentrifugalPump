@@ -61,7 +61,12 @@ const result = (v: Record<string, unknown> = view): NodeResult => ({
   view: v,
 });
 
-function mount(overrides: Record<string, unknown> = {}, r: NodeResult = result(), dispatch = vi.fn()) {
+function mount(
+  overrides: Record<string, unknown> = {},
+  r: NodeResult = result(),
+  dispatch = vi.fn(),
+  extra: Record<string, unknown> = {},
+) {
   const doc: PumpflowDoc = {
     nodes: [
       {
@@ -69,7 +74,10 @@ function mount(overrides: Record<string, unknown> = {}, r: NodeResult = result()
         kind: "mechanical_run_check",
         x: 0,
         y: 0,
-        settings: { overrides: { min_duration: null, role_max: {}, stabilisation: {}, ...overrides } },
+        settings: {
+          overrides: { min_duration: null, role_max: {}, stabilisation: {}, ...overrides },
+          ...extra,
+        },
       },
     ],
     edges: [],
@@ -170,6 +178,29 @@ describe("MrtCheckForm", () => {
     cleanup();
     mount({ min_duration: { value: 5, unit: "h" } });
     expect(((await screen.findByLabelText("Min duration value")) as HTMLInputElement).value).toBe("5");
+  });
+
+  it("offers optional output units per dimension, stored only when chosen", async () => {
+    const withDims = result({ ...view, display_dimensions: ["vibration_velocity", "temperature"] });
+    const { dispatch } = mount({}, withDims);
+    const sel = (await screen.findByLabelText("Display unit vibration_velocity")) as HTMLSelectElement;
+    expect(sel.value).toBe("");
+    await waitFor(() => expect(sel.options.length).toBeGreaterThan(1), { timeout: 2000 });
+    const unit = sel.options[1]!.value;
+    fireEvent.change(sel, { target: { value: unit } });
+    await waitFor(() => expect(dispatch).toHaveBeenCalled(), { timeout: 2000 });
+    expect(dispatch.mock.calls.at(-1)![0].settings.display_units).toEqual({
+      vibration_velocity: unit,
+    });
+  });
+
+  it("removes the output units when set back to the log unit", async () => {
+    const withDims = result({ ...view, display_dimensions: ["vibration_velocity"] });
+    const { dispatch } = mount({}, withDims, vi.fn(), { display_units: { vibration_velocity: "in/s" } });
+    const sel = (await screen.findByLabelText("Display unit vibration_velocity")) as HTMLSelectElement;
+    fireEvent.change(sel, { target: { value: "" } });
+    await waitFor(() => expect(dispatch).toHaveBeenCalled(), { timeout: 2000 });
+    expect("display_units" in dispatch.mock.calls.at(-1)![0].settings).toBe(false);
   });
 
   it("writes the min duration override", async () => {

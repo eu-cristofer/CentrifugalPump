@@ -373,6 +373,9 @@ export default function NpshForm({ nodeId, doc, result, dispatch }: FormProps) {
             curve: view.curve,
             npsha: view.npsha ?? null,
             npshr_quoted: view.npshr_quoted ?? null,
+            client_limit: view.client_limit ?? null,
+            client_limit_rule: view.client_limit_rule ?? null,
+            client_limit_param: view.client_limit_param ?? null,
           }}
           ratedQ={view.rated_q ?? null}
         />

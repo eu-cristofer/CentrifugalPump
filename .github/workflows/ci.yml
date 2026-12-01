@@ -116,6 +116,8 @@ jobs:
           pumpflow/webapi.py
           tests/test_web_saved_fixture.py
           tests/test_canvas_verdict_gui.py
+          tests/test_node_refinements.py
+          tests/test_canvas_delete_crash.py
 
   leak-scan:
     runs-on: ubuntu-latest

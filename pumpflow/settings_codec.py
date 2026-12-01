@@ -502,11 +502,31 @@ class RunLog:
             if "window" in st:
                 st["window"] = fn(st["window"], "duration", "dur")
 
+    @staticmethod
+    def _display_units(d: dict, fn) -> None:
+        """MRT Check ``display_units`` ({dimension: unit}); dropped when empty."""
+        if "display_units" not in d:
+            return
+        du = d.get("display_units")
+        out = {}
+        if isinstance(du, dict):
+            for dim, unit in du.items():
+                if dim in units.UNIT_OPTIONS and unit:
+                    try:
+                        out[dim] = fn(dim, unit)
+                    except Exception:
+                        continue
+        if out:
+            d["display_units"] = out
+        else:
+            d.pop("display_units", None)
+
     def enc(self, d: dict) -> None:
         for c in d.get("columns") or []:
             if isinstance(c, dict) and c.get("dimension") in units.UNIT_OPTIONS:
                 c["unit"] = _disk_unit(c["dimension"], c["unit"])
         self._overrides(d.get("overrides"), _q_enc)
+        self._display_units(d, _disk_unit)
 
     def dec(self, d: dict) -> None:
         cols = d.get("columns")
@@ -527,6 +547,7 @@ class RunLog:
                             )
                 c["unit"] = label
         self._overrides(d.get("overrides"), _q_dec)
+        self._display_units(d, lambda dim, u: _label_or_canonical(dim, u)[0])
 
 
 # ---------------------------------------------------------------------------

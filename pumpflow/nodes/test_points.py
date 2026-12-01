@@ -14,7 +14,7 @@ Source node.  An editable, spreadsheet-like grid of raw measured rows for one
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from pump import Q_, Pressure
 
@@ -27,7 +27,13 @@ from ..sample_data import SINGLE_PUMP_JSON
 from ..signals import BenchGeometry, TestPointSet, TestRow
 from .base import BaseNode, PortSpec
 from .fluidpick import choice_options, current_choice, resolve_fluid
-from pump.vibration import ALL_VIBRATION_KEYS, location_of_key, vibration_keys
+from pump.vibration import (
+    ALL_VIBRATION_KEYS,
+    PUMP_TYPES,
+    location_of_key,
+    locations_for,
+    vibration_keys,
+)
 
 _NAMES = ["Q", "P_suc", "P_dis", "T_water", "N", "P", "Head", "η"]
 _ALL_KEYS = ["q", "p_suc", "p_dis", "temp_c", "n", "power", "head", "eff"]
@@ -46,6 +52,40 @@ def vibration_columns(pump_type: Optional[str], rows=()) -> List[str]:
         if k not in keys and any(r.get(k) is not None for r in rows):
             keys.append(k)
     return keys
+
+
+def effective_pump_type(settings: dict, rated) -> Tuple[Optional[str], Optional[str]]:
+    """``(pump type, source)`` used for the vibration columns.
+
+    A wired Rated Point wins, even when its type is empty, so there is one
+    source of truth (``source="rated"``).  Without one, the node's own optional
+    ``pump_type`` setting is the fallback (``source="node"``); ``(None, None)``
+    when neither is set (DE / NDE columns).
+    """
+    if rated is not None:
+        return (getattr(rated, "pump_type", None) or None), "rated"
+    code = str(settings.get("pump_type") or "").strip().upper()
+    if code in PUMP_TYPES:
+        return code, "node"
+    return None, None
+
+
+def pump_type_note(pump_type: Optional[str], source: Optional[str]) -> str:
+    """One line under the picker saying where the vibration columns come from."""
+    where = ", ".join(loc.label for loc in locations_for(pump_type))
+    if source == "rated":
+        if pump_type:
+            return f"From the wired Rated Point ({pump_type}): {where}. Change it there."
+        return (
+            "The wired Rated Point has no pump type: showing " + where
+            + ". Set it on the Rated Point."
+        )
+    if source == "node":
+        return f"Set here (no Rated Point wired): {where}."
+    return (
+        f"Pump type not set: showing {where} vibration columns. "
+        "Wire a Rated Point or pick the type here."
+    )
 
 
 def vibration_column_title(key: str) -> str:
@@ -322,6 +362,8 @@ class TestPointsTableNode(BaseNode):
     # used to derive Head/η instead of per-row water at T_water (UC-00).  A
     # "Fluid source" picker chooses water-at-T_water or one of the wired fluids.
     # Optional RatedPoint: its API 610 pump type selects the vibration columns.
+    # Unwired, the node's own optional "pump_type" setting is the fallback
+    # (stored only when set; a wired Rated Point always wins).
     inputs = [
         PortSpec("FluidSpec", "FluidSpec", multi=True),
         PortSpec("RatedPoint", "RatedPoint"),
@@ -359,7 +401,9 @@ class TestPointsTableNode(BaseNode):
 
     def compute(self, inputs) -> Dict[str, object]:
         rated = self.first(inputs, "RatedPoint")
-        self._pump_type = getattr(rated, "pump_type", None) if rated else None
+        self._pump_type, self._pump_type_source = effective_pump_type(
+            self.settings, rated
+        )
         self._fluids = self.all_of(inputs, "FluidSpec")
         chosen = resolve_fluid(self._fluids, self.settings.get("fluid_choice"))
         self._test_density = chosen.density if chosen is not None else None
@@ -387,6 +431,7 @@ class TestPointsTableNode(BaseNode):
         from PySide6.QtWidgets import (
             QHBoxLayout,
             QHeaderView,
+            QLabel,
             QPushButton,
             QTableWidget,
             QTableWidgetItem,
@@ -403,9 +448,23 @@ class TestPointsTableNode(BaseNode):
             s.setdefault(k, v)
         cols = s["columns"]
         pump_type = getattr(self, "_pump_type", None)
-        vib_keys = vibration_columns(pump_type, s["rows"])
-        for k in vib_keys:  # runtime labels for the shown vibration columns
-            cols.setdefault(k, units.PREFS.default_unit("vibration_velocity"))
+        rated_wired = getattr(self, "_pump_type_source", None) == "rated"
+        rated_type = pump_type if rated_wired else None
+        vib_default = units.PREFS.default_unit("vibration_velocity")
+        shown0 = vibration_columns(pump_type, s["rows"])
+        for k in shown0:  # runtime labels for the shown vibration columns
+            cols.setdefault(k, vib_default)
+        # Every location gets a column (the others hidden), so changing the
+        # pump type in this dialog only shows / hides columns.
+        vib_keys = shown0 + [k for k in _VIB_KEYS if k not in shown0]
+
+        def current_type() -> Optional[str]:
+            if rated_wired:
+                return rated_type
+            return effective_pump_type(s, None)[0]
+
+        def shown_vib() -> List[str]:
+            return vibration_columns(current_type(), s["rows"])
         dims = units.ALL_COLUMN_DIMENSIONS
         # Table columns: hydraulic + head/eff + this pump type's vibration.
         col_keys_all = _ALL_KEYS + vib_keys
@@ -442,7 +501,7 @@ class TestPointsTableNode(BaseNode):
 
         def header_text(i: int) -> str:
             key = col_keys_all[i]
-            lab = cols[key]
+            lab = cols.get(key) or vib_default
             if key in _PRESSURE_KEYS:
                 lab = f"{lab} {s['pressure_ref']}"
             return f"{names[i]} [{lab}]"
@@ -558,7 +617,7 @@ class TestPointsTableNode(BaseNode):
                 table,
                 i,
                 dims[key],
-                cols[key],
+                cols.get(key) or vib_default,
                 on_col_unit(keys),
                 span=len(keys),
                 strip=strip,
@@ -645,14 +704,15 @@ class TestPointsTableNode(BaseNode):
         def has_vibration() -> bool:
             return any(r.get(k) is not None for r in s["rows"] for k in _VIB_KEYS)
 
-        from pump.vibration import locations_for
+        def vib_label() -> str:
+            t = current_type()
+            where = ", ".join(loc.label for loc in locations_for(t))
+            return (
+                f"Vibration columns (RMS, overall / filtered) · "
+                f"{t or 'pump type not set'}: {where}"
+            )
 
-        where = ", ".join(loc.label for loc in locations_for(pump_type))
-        vib_chk = ui.checkbox(
-            f"Vibration columns (RMS, overall / filtered) · {pump_type or 'pump type not set'}"
-            f": {where}",
-            has_vibration(),
-        )
+        vib_chk = ui.checkbox(vib_label(), has_vibration())
         vib_chk.setObjectName("ShowVibration")
         vib_chk.setToolTip(
             "Record vibration at each test point for the test data summary "
@@ -661,9 +721,44 @@ class TestPointsTableNode(BaseNode):
         )
 
         def show_vibration(on: bool) -> None:
+            shown = set(shown_vib())
             for c in vib_cols:
-                table.setColumnHidden(c, not on)
+                key = col_keys_all[c]
+                if key in shown:
+                    cols.setdefault(key, vib_default)
+                table.setColumnHidden(c, not on or key not in shown)
             strip.sync()
+
+        # -- pump type: a local fallback while no Rated Point is wired --------
+        type_combo = ui.combo(
+            [("— not set (DE / NDE) —", "")]
+            + [(f"{code} — {desc}", code) for code, desc in PUMP_TYPES.items()],
+            (rated_type or "") if rated_wired else (current_type() or ""),
+            None,
+        )
+        type_combo.setObjectName("PumpType")
+        type_combo.setEnabled(not rated_wired)
+        type_note = QLabel("")
+        type_note.setWordWrap(True)
+        type_note.setObjectName("FieldHint")
+
+        def describe_type() -> None:
+            source = "rated" if rated_wired else ("node" if current_type() else None)
+            type_note.setText(pump_type_note(current_type(), source))
+            vib_chk.setText(vib_label())
+
+        def on_type_change(_=None) -> None:
+            code = type_combo.currentData() or ""
+            if code:  # stored only when set, so older projects re-save unchanged
+                s["pump_type"] = code
+            else:
+                s.pop("pump_type", None)
+            describe_type()
+            show_vibration(vib_chk.isChecked())
+            recompute_status()
+
+        type_combo.currentIndexChanged.connect(on_type_change)
+        describe_type()
 
         vib_chk.toggled.connect(show_vibration)
 
@@ -709,7 +804,7 @@ class TestPointsTableNode(BaseNode):
                 QGuiApplication.clipboard().text(),
                 cols,
                 s["pressure_ref"],
-                col_keys_all,
+                _ALL_KEYS + shown_vib(),
             )
             if res is None or not res["rows"]:
                 return
@@ -718,6 +813,7 @@ class TestPointsTableNode(BaseNode):
             s["rows"] = res["rows"]
             if res["vibration"]:
                 vib_chk.setChecked(True)
+            show_vibration(vib_chk.isChecked())
             if res["warnings"]:
                 banner.show_message(" ".join(res["warnings"]), "warn")
             sync_header_widgets()
@@ -752,6 +848,8 @@ class TestPointsTableNode(BaseNode):
         dlg.add(ui.section("Pump identity"))
         dlg.add(ui.row("Pump TAG", tag))
         dlg.add(ui.row("Pressure reference", ref_combo))
+        dlg.add(ui.row("API 610 pump type", type_combo))
+        dlg.add(type_note)
         if fluids:
             dlg.add(ui.row("Fluid source", fluid_pick))
         dlg.add(ui.hline())
