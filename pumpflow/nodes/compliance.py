@@ -2,7 +2,7 @@
 nodes.compliance — API 610 Compliance Check  (UI_SPEC §5.6)
 
 Inputs ``FittedModel`` + ``RatedPoint`` → output ``ComplianceResult``.
-Per-parameter Actual / Predicted / Min / Max / Deviation / Tolerance / Verdict,
+Per-parameter Rated / Test / Min / Max / Deviation / Tolerance / Verdict,
 plus a bold overall APPROVED / REJECTED banner.  Numbers come from
 ``PerformanceChecker`` so they match the library's report tables.  The criteria
 (edition + client overlay) come from the rated point; rows whose criteria are not
@@ -23,7 +23,7 @@ from pump.design import color as token_color
 from .base import BaseNode, PortSpec
 
 _HEADERS = [
-    "Parameter", "Actual", "Predicted", "Min", "Max", "Deviation", "Tol.", "Verdict",
+    "Parameter", "Rated", "Test", "Min", "Max", "Deviation", "Tol.", "Verdict",
     "Note",
 ]
 

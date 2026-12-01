@@ -17,6 +17,7 @@ import {
 } from "./fields";
 import type { FormProps } from "./forms.types";
 import { getNumOrNull, getStr } from "./settings";
+import { useLoaded } from "./useLoaded";
 import { useNodeForm } from "./useNodeForm";
 
 const DEFAULT_FLUID = "__default__";
@@ -95,6 +96,7 @@ export default function TestPointsForm({ nodeId, doc, result, dispatch }: FormPr
   const engine = useEngine();
   const { runtime: s, update, error } = useNodeForm(engine, doc, nodeId, dispatch);
   const view = (result?.view ?? {}) as Partial<TestPointsView>;
+  const pumpTypes = useLoaded((e) => e.pumpTypes(), [] as Array<[string, string]>);
   const [selected, setSelected] = useState<number[]>([]);
   const anchor = useRef(0);
   const convSeq = useRef(0);
@@ -307,6 +309,19 @@ export default function TestPointsForm({ nodeId, doc, result, dispatch }: FormPr
           onChange={changeRef}
         />
       </Row>
+      <Row label="API 610 pump type" disabled={view.pump_type_source === "rated"}>
+        <Select
+          value={view.pump_type_source === "rated" ? (view.pump_type ?? "") : getStr(s, "pump_type")}
+          options={[
+            ["— not set (DE / NDE) —", ""],
+            ...pumpTypes.map(([code, desc]): [string, string] => [`${code} — ${desc}`, code]),
+          ]}
+          disabled={view.pump_type_source === "rated"}
+          ariaLabel="API 610 pump type"
+          onChange={(code) => update({ pump_type: code === "" ? undefined : code })}
+        />
+      </Row>
+      {view.pump_type_note && <p className="field-hint">{view.pump_type_note}</p>}
       {fluids.length > 0 && (
         <Row label="Fluid source">
           <Select

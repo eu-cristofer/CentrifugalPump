@@ -479,3 +479,28 @@ def test_lubrication_adds_the_standard_temperature_channels(qapp):
     assert "lubrication" not in s
     assert not any(c.get("key") == "oil_in" for c in s["columns"])  # no readings: gone
     dlg.close()
+
+
+def test_check_dialog_display_units_convert_the_table_only(qapp):
+    from PySide6.QtWidgets import QComboBox, QTableWidget
+
+    check, res = _check(_node())
+    verdict = res["MechanicalRunResult"].result.verdict
+    inputs = {"MechanicalRunSet": [_node().compute({})["MechanicalRunSet"]]}
+    dlg = check.create_dialog(None, lambda: check.compute(inputs))
+    combo = next(
+        c
+        for c in dlg.findChildren(QComboBox)
+        if c.accessibleName() == "Display unit vibration_velocity"
+    )
+    assert combo.currentData() == ""  # "(log unit)": nothing stored
+    assert "display_units" not in check.settings
+    combo.setCurrentIndex(combo.findData("in/s"))
+    assert check.settings["display_units"] == {"vibration_velocity": "in/s"}
+    table = dlg.findChild(QTableWidget, "RunResult")
+    units_col = {table.item(r, 1).text() for r in range(table.rowCount())}
+    assert "in/s" in units_col
+    assert check._result.verdict == verdict
+    combo.setCurrentIndex(combo.findData(""))
+    assert "display_units" not in check.settings
+    dlg.close()

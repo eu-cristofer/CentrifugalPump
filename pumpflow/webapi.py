@@ -344,7 +344,11 @@ def _view_test_points(graph: Graph, node) -> dict:
     from pump.vibration import location_of_key, locations_for
 
     from .nodes.fluidpick import current_choice, resolve_fluid
-    from .nodes.test_points import vibration_column_title, vibration_columns
+    from .nodes.test_points import (
+        pump_type_note,
+        vibration_column_title,
+        vibration_columns,
+    )
 
     fluids = list(getattr(node, "_fluids", []) or [])
     chosen = resolve_fluid(fluids, s.get("fluid_choice"))
@@ -383,6 +387,11 @@ def _view_test_points(graph: Graph, node) -> dict:
             else {"name": chosen.name, "density_kgm3": _f(chosen.density, "kg/m**3")}
         ),
         "pump_type": pump_type or "",
+        # "rated" (wired Rated Point wins), "node" (own fallback) or None
+        "pump_type_source": getattr(node, "_pump_type_source", None),
+        "pump_type_note": pump_type_note(
+            pump_type, getattr(node, "_pump_type_source", None)
+        ),
         "vib_label": (
             f"Vibration columns (RMS, overall / filtered) · "
             f"{pump_type or 'pump type not set'}: {where}"
@@ -557,6 +566,29 @@ def _npsh_series(sig, n: int = 60) -> Optional[dict]:
     }
 
 
+def _npsh_limit(res) -> dict:
+    """The client margin ceiling on NPSHr (``pump.npsh.max_allowed_npshr``) as view keys.
+
+    ``client_limit`` (m) is ``None`` when no margin rule is configured; the web
+    chart then draws no line.  ``client_limit_rule`` is ``"margin"`` or
+    ``"ratio"`` and ``client_limit_param`` the governing limit (m or ratio).
+    """
+    from pump.npsh import max_allowed_npshr
+
+    lim = max_allowed_npshr(getattr(res, "npsha", None), getattr(res, "criteria", None))
+    if lim is None:
+        return {
+            "client_limit": None,
+            "client_limit_rule": None,
+            "client_limit_param": None,
+        }
+    return {
+        "client_limit": _f(lim["value"], "m"),
+        "client_limit_rule": lim["rule"],
+        "client_limit_param": lim["param"],
+    }
+
+
 def _view_npsh(graph: Graph, node) -> dict:
     from .nodes.npsh import verdict_label
 
@@ -583,6 +615,7 @@ def _view_npsh(graph: Graph, node) -> dict:
         "min_ratio": crit.min_ratio,
         "min_margin": _f(crit.min_margin, "m"),
         "npshr_tol_plus": crit.npshr_tol_plus,
+        **_npsh_limit(res),
         "rated_q": _f(getattr(rated, "q", None), "m**3/h"),
         **series,
     }
@@ -620,37 +653,19 @@ def _mrt_inputs_text(node) -> str:
 
 def _view_mrt_check(graph: Graph, node) -> dict:
     from .nodes.mechanical_run import verdict_label
+    from .nodes.mechanical_run_check import (
+        display_channel,
+        display_dimensions,
+        display_rule,
+    )
 
     sig = _first_output(node, "MechanicalRunResult")
     if sig is None:
         return {}
     res = sig.result
-    rows = [
-        {
-            "name": c.name,
-            "role": c.role,
-            "unit": c.unit,
-            "min": c.min,
-            "max": c.max,
-            "last": c.last,
-            "limit": c.limit,
-            "stabilisation": c.stabilisation,
-            "status": c.status,
-        }
-        for c in res.channels
-    ]
-    rules = [
-        {
-            "key": r.key,
-            "name": r.name,
-            "value": r.value,
-            "limit": r.limit,
-            "unit": r.unit,
-            "status": r.status,
-            "note": r.note,
-        }
-        for r in getattr(res, "rules", ()) or ()
-    ]
+    du = node.settings.get("display_units") or {}
+    rows = [display_channel(c, du) for c in res.channels]
+    rules = [display_rule(r, du) for r in getattr(res, "rules", ()) or ()]
     return {
         "pump_tag": sig.pump_tag,
         "verdict_label": verdict_label(res),
@@ -667,6 +682,9 @@ def _view_mrt_check(graph: Graph, node) -> dict:
         "lubrication": getattr(res, "lubrication", None),
         "rows": rows,
         "rules": rules,
+        # Optional output units: the dimensions on offer and the chosen ones.
+        "display_dimensions": display_dimensions(res),
+        "display_units": dict(du),
     }
 
 
@@ -698,6 +716,7 @@ def _view_performance_plot(graph: Graph, node) -> dict:
         npsh_view = {
             "npsha": _f(getattr(npsh.result, "npsha", None), "m"),
             "npshr_quoted": _f(getattr(npsh.result, "npshr_quoted", None), "m"),
+            **_npsh_limit(npsh.result),
             **(_npsh_series(npsh) or {}),
         }
     return {

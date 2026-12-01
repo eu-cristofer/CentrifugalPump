@@ -37,6 +37,11 @@ class GraphScene(QGraphicsScene):
 
     def __init__(self, node_factory):
         super().__init__()
+        # No BSP index: deleting a node (it carries a drop-shadow effect) left a
+        # stale pointer in the BSP tree, and the next repaint read freed memory
+        # (segfault in QGraphicsSceneBspTree::items on PySide6 6.11 / macOS).  A
+        # node graph holds a few dozen items, so a linear scan costs nothing.
+        self.setItemIndexMethod(QGraphicsScene.ItemIndexMethod.NoIndex)
         self.setBackgroundBrush(theme.CANVAS_BG)
         self._node_factory = node_factory  # kind -> BaseNode()
         self.nodes: List[NodeItem] = []

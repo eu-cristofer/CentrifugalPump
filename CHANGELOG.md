@@ -11,6 +11,15 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- **Client NPSH limit line** (`pump.npsh.max_allowed_npshr`): the highest NPSHr the client
+  margin rule allows (NPSHa − margin, or NPSHa / ratio; the lower governs), drawn on the
+  desktop and web NPSH charts with its rule in the label.  None under API 610 alone.
+- **MRT Check output units**: optional display units per dimension (vibration,
+  temperature, …) convert the tables only; absolute and delta temperatures convert
+  correctly, the verdict never moves, and the setting is stored only when set.
+- **Test Points pump type as a local fallback** (UI_SPEC §7): without a wired Rated Point
+  the node offers its own API 610 pump-type field for the vibration columns; a wired
+  input always wins and makes the field read-only.  Desktop and web forms.
 - Training module **TR-03**, the canonical case (P-9001B): from a scanned vendor test
   record to a report whose verdicts trace to a page, a clause and a line of code; six
   lessons (governing edition, rated-data drift, NPSH fit degree, unverified limits,
@@ -308,6 +317,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Compliance table columns read **Rated | Test** (were Predicted / Actual).
 - **File > New** menu item renamed from *"New pipeline"* to *"New (empty canvas)"*
   and now calls `new_project()` instead of `build_default_pipeline()`.
 - **`open_project`** body delegated to `_load_project`; no behaviour change.
@@ -322,6 +332,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- Workbench: deleting nodes and then repainting the canvas no longer crashes.  The scene
+  uses no BSP index (a deleted node with a drop-shadow left a stale pointer in it);
+  `tests/test_canvas_delete_crash.py` checks it in a subprocess.
 - Annex M test curve (`plot_annex_m_curve`): efficiency (Y2) and power (Y3) no longer
   share height.  Each quantity has its own band (head 0.66–0.97, power 0.42–0.57,
   efficiency 0.28–0.40 above the NPSH3 band 0–0.24, or 0–0.40 without NPSH), so their

@@ -8,8 +8,8 @@ import { useNodeForm } from "./useNodeForm";
 
 const HEADERS = [
   "Parameter",
-  "Actual",
-  "Predicted",
+  "Rated",
+  "Test",
   "Min",
   "Max",
   "Deviation",

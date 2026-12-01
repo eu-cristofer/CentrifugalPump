@@ -145,6 +145,9 @@ export interface TestPointsView {
   has_shutoff: boolean;
   test_fluid: { name: string; density_kgm3: number | null } | null;
   pump_type: string;
+  /** "rated": the wired Rated Point's type (wins); "node": this node's fallback */
+  pump_type_source?: "rated" | "node" | null;
+  pump_type_note?: string;
   vib_label: string;
   vib_columns: Array<{ key: string; title: string; tooltip: string }>;
 }
@@ -201,6 +204,13 @@ export type CurveFitView = Partial<FitSeries> & {
 };
 
 /** NPSHr test points and fitted curve (m3/h, m). */
+/** Client NPSH margin limit on NPSHr (`pump.npsh.max_allowed_npshr`); all null when no rule. */
+export interface NpshLimit {
+  client_limit: number | null;
+  client_limit_rule: "margin" | "ratio" | null;
+  client_limit_param: number | null;
+}
+
 export interface NpshSeries {
   points: { q: number[]; npshr: number[] } | null;
   curve: { q: number[]; npshr: number[] } | null;
@@ -227,7 +237,7 @@ export interface PerformancePlotView {
   pump_tag: string;
   fit: FitSeries;
   rated: PlotRated | null;
-  npsh: (NpshSeries & { npsha: number | null; npshr_quoted: number | null }) | null;
+  npsh: (NpshSeries & NpshLimit & { npsha: number | null; npshr_quoted: number | null }) | null;
   show: PlotShow;
 }
 
@@ -248,6 +258,9 @@ export type NpshView = Partial<NpshSeries> & {
   min_ratio: number | null;
   min_margin: number | null;
   npshr_tol_plus: number | null;
+  client_limit: NpshLimit["client_limit"];
+  client_limit_rule: NpshLimit["client_limit_rule"];
+  client_limit_param: NpshLimit["client_limit_param"];
   rated_q: number | null;
 };
 
@@ -299,6 +312,10 @@ export interface MrtCheckView {
   lubrication?: string | null;
   rows: MrtCheckRow[];
   rules?: MrtRuleRow[];
+  /** unit dimensions of the channels on offer for the optional output units */
+  display_dimensions?: string[];
+  /** chosen output unit per dimension (absent = the log's own units) */
+  display_units?: Record<string, string>;
 }
 
 /** One channel of an MRT Log (runtime settings shape). */

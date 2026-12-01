@@ -232,6 +232,28 @@ describe("TestPointsForm", () => {
     expect(within(container).getAllByRole("option", { name: "Water at T_water" })).toHaveLength(1);
   });
 
+  it("offers a local pump type while no Rated Point is wired, stored only when set", async () => {
+    const { dispatch } = show(
+      baseSettings(),
+      result({}, { pump_type_source: null, pump_type_note: "Pump type not set: showing DE, NDE." }),
+    );
+    const pick = (await screen.findByLabelText("API 610 pump type")) as HTMLSelectElement;
+    expect(pick.disabled).toBe(false);
+    expect(screen.getByText(/Pump type not set/)).toBeTruthy();
+    await waitFor(() => expect(pick.options.length).toBe(2));
+    fireEvent.change(pick, { target: { value: "BB2" } });
+    await waitFor(() => expect(lastSettings(dispatch).pump_type).toBe("BB2"), { timeout: 2000 });
+    fireEvent.change(pick, { target: { value: "" } });
+    await waitFor(() => expect("pump_type" in lastSettings(dispatch)).toBe(false), { timeout: 2000 });
+  });
+
+  it("shows the wired Rated Point's pump type read-only", async () => {
+    show(baseSettings(), result({}, { pump_type: "BB2", pump_type_source: "rated" }));
+    const pick = (await screen.findByLabelText("API 610 pump type")) as HTMLSelectElement;
+    expect(pick.disabled).toBe(true);
+    await waitFor(() => expect(pick.value).toBe("BB2"));
+  });
+
   it("shows the vibration columns when the box is checked", async () => {
     show();
     await screen.findByLabelText("Q row 1");

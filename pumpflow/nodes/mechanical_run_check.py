@@ -16,6 +16,10 @@ Runtime settings::
 
 Overrides are the witness's own limits on top of the criteria; any override
 makes the verdict provisional ("unverified limits").
+
+Optional ``"display_units": {dimension: label}`` (e.g. ``{"temperature": "°F"}``)
+re-expresses the result tables and the trend in that unit.  It is display only:
+the verdict is computed in the log's units.  Stored only when set.
 """
 
 from __future__ import annotations
@@ -27,7 +31,7 @@ from pump.mechanical_run import ROLES
 from ..numfmt import num as _nf
 from .. import units
 from ..binding import check_mechanical_run
-from ..settings_codec import ROLE_DIMENSIONS
+from ..settings_codec import ROLE_DIMENSIONS, delta_pint
 from .base import BaseNode, PortSpec
 from .mechanical_run import (
     _cell,
@@ -36,6 +40,103 @@ from .mechanical_run import (
     overrides_to_quantities,
     verdict_label,
 )
+
+
+def display_dimensions(result) -> list:
+    """Unit dimensions of the result's channels (and rules), in a stable order."""
+    dims = []
+    for c in getattr(result, "channels", ()) or ():
+        dim = ROLE_DIMENSIONS.get(getattr(c, "role", None))
+        if dim and dim not in dims:
+            dims.append(dim)
+    if getattr(result, "rules", ()) and "temperature" not in dims:
+        dims.append("temperature")
+    return dims
+
+
+def _clean_display_units(display_units) -> dict:
+    """``{dimension: label}`` keeping only known dimensions and labels."""
+    out = {}
+    for dim, label in (display_units or {}).items():
+        if dim in units.UNIT_OPTIONS and label:
+            try:
+                units.pint_str(dim, label)
+            except KeyError:
+                continue
+            out[dim] = label
+    return out
+
+
+def display_roles(display_units) -> dict:
+    """``{role: Pint unit}`` for the trend plot from ``{dimension: label}``."""
+    du = _clean_display_units(display_units)
+    return {
+        role: units.pint_str(dim, du[dim])
+        for role, dim in ROLE_DIMENSIONS.items()
+        if dim in du
+    }
+
+
+def to_display(q, dim, display_units):
+    """``q`` in the chosen display unit of ``dim`` (unchanged when none is set).
+
+    Temperature differences (Pint ``delta_*`` units) convert to the matching
+    difference unit, so a 2 °C rise reads 3.6 °F, not 35.6 °F.
+    """
+    label = _clean_display_units(display_units).get(dim)
+    if q is None or not label or not hasattr(q, "to"):
+        return q
+    is_delta = "delta_" in str(q.units)
+    target = delta_pint(dim, label) if is_delta else units.pint_str(dim, label)
+    try:
+        return q.to(target)
+    except Exception:
+        return q
+
+
+def display_unit_label(dim, display_units, fallback: str) -> str:
+    """The unit label shown for ``dim``: the chosen one, else ``fallback``."""
+    return _clean_display_units(display_units).get(dim) or fallback
+
+
+def display_channel(c, display_units) -> dict:
+    """One channel result as a dict, its values in the display unit."""
+    dim = ROLE_DIMENSIONS.get(c.role)
+    conv = lambda q: to_display(q, dim, display_units)  # noqa: E731
+    st = c.stabilisation
+    if isinstance(st, dict):
+        st = {
+            **st,
+            "change": conv(st.get("change")),
+            "allowed": conv(st.get("allowed")),
+        }
+    return {
+        "name": c.name,
+        "role": c.role,
+        "unit": display_unit_label(dim, display_units, c.unit),
+        "min": conv(c.min),
+        "max": conv(c.max),
+        "last": conv(c.last),
+        "limit": conv(c.limit),
+        "stabilisation": st,
+        "status": c.status,
+    }
+
+
+def display_rule(r, display_units) -> dict:
+    """One temperature rule as a dict, its values in the display unit."""
+    value = to_display(r.value, "temperature", display_units)
+    limit = to_display(r.limit, "temperature", display_units)
+    q = limit if limit is not None else value
+    return {
+        "key": r.key,
+        "name": r.name,
+        "value": value,
+        "limit": limit,
+        "unit": "" if q is None else f"{q.units:~P}",
+        "status": r.status,
+        "note": r.note,
+    }
 
 
 def _empty_overrides() -> dict:
@@ -80,6 +181,7 @@ class MechanicalRunCheckNode(BaseNode):
                 self._rated,
                 overrides_to_quantities(self.settings.get("overrides")),
                 fitted=self._fitted,
+                display_units=display_roles(self.settings.get("display_units")) or None,
             )
         except Exception as exc:
             return self.emit_nothing(f"{type(exc).__name__}: {exc}", "invalid")
@@ -198,7 +300,12 @@ class MechanicalRunCheckNode(BaseNode):
 
         def fill_result():
             result = getattr(self, "_result", None)
-            rows = _channel_rows(result) if result is not None else []
+            du = s.get("display_units")
+            rows = (
+                [display_channel(c, du) for c in _channel_rows(result)]
+                if result is not None
+                else []
+            )
             result_table.setRowCount(len(rows))
             for i, row in enumerate(rows):
                 status = str(_get(row, "status", "") or "")
@@ -218,21 +325,27 @@ class MechanicalRunCheckNode(BaseNode):
                         item.setForeground(qcolor("reject-red"))
                     result_table.setItem(i, c, item)
             rules = (
-                list(getattr(result, "rules", ()) or ()) if result is not None else []
+                [display_rule(r, du) for r in getattr(result, "rules", ()) or ()]
+                if result is not None
+                else []
             )
             rules_table.setRowCount(len(rules))
             for i, rule in enumerate(rules):
                 vals = [
-                    rule.name,
-                    "—" if rule.value is None else f"{_nf(rule.value, '.4g~P')}",
-                    "—" if rule.limit is None else f"≤ {_nf(rule.limit, '.4g~P')}",
-                    rule.status.upper(),
-                    rule.note,
+                    rule["name"],
+                    "—" if rule["value"] is None else f"{_nf(rule['value'], '.4g~P')}",
+                    (
+                        "—"
+                        if rule["limit"] is None
+                        else f"≤ {_nf(rule['limit'], '.4g~P')}"
+                    ),
+                    rule["status"].upper(),
+                    rule["note"],
                 ]
                 for c, v in enumerate(vals):
                     item = QTableWidgetItem(v)
                     item.setFlags(Qt.ItemIsEnabled)
-                    if c == 3 and rule.status == "fail":
+                    if c == 3 and rule["status"] == "fail":
                         item.setForeground(qcolor("reject-red"))
                     rules_table.setItem(i, c, item)
             rules_table.setVisible(bool(rules))
@@ -256,6 +369,42 @@ class MechanicalRunCheckNode(BaseNode):
             banner.show_message(self.status, kind)
             fill_source()
             fill_result()
+
+        # -- display units (optional; omitted from settings when unset) -----
+        du_widget = QWidget()
+        du_layout = QGridLayout(du_widget)
+        du_layout.setContentsMargins(0, 0, 0, 0)
+        du_combos: Dict[str, object] = {}
+        _LOG_UNIT = ""
+
+        def apply_display_units(*_):
+            chosen = {
+                dim: cb.currentData()
+                for dim, cb in du_combos.items()
+                if cb.currentData()
+            }
+            if chosen:
+                s["display_units"] = chosen
+            else:
+                s.pop("display_units", None)
+            recompute()
+
+        dims = display_dimensions(getattr(self, "_result", None)) or [
+            "vibration_velocity",
+            "temperature",
+        ]
+        current = s.get("display_units") or {}
+        for col, dim in enumerate(dims):
+            cb = ui.combo(
+                [("(log unit)", _LOG_UNIT)] + units.options_for(dim),
+                current.get(dim, _LOG_UNIT),
+                None,
+            )
+            cb.setAccessibleName(f"Display unit {dim}")
+            du_layout.addWidget(QLabel(dim.replace("_", " ").capitalize()), 0, 2 * col)
+            du_layout.addWidget(cb, 0, 2 * col + 1)
+            cb.currentIndexChanged.connect(apply_display_units)
+            du_combos[dim] = cb
 
         # -- criteria overrides ---------------------------------------------
         ov = s["overrides"]
@@ -358,6 +507,8 @@ class MechanicalRunCheckNode(BaseNode):
         dlg.add(ui.section("Verdict"))
         dlg.add(banner)
         dlg.add(source)
+        dlg.add(ui.section("Display units (the verdict is unchanged)"))
+        dlg.add(du_widget)
         dlg.add(result_table)
         dlg.add(rules_table)
         dlg.add(ui.section("Trend"))

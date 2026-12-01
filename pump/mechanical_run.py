@@ -811,10 +811,17 @@ _GROUPS = (
 
 
 def plot_mechanical_run(
-    log: MechanicalRunLog, criteria: Optional[MechanicalRunCriteria] = None
+    log: MechanicalRunLog,
+    criteria: Optional[MechanicalRunCriteria] = None,
+    display_units: Optional[Mapping[str, str]] = None,
 ) -> BytesIO:
     """Trend plot as a PNG ``BytesIO``: one subplot per role group present,
-    role limits as dashed lines, x axis = elapsed minutes."""
+    role limits as dashed lines, x axis = elapsed minutes.
+
+    ``display_units`` (``{role: Pint unit}``, optional) re-expresses a role's
+    readings and limit in that unit; other roles keep the channel's own unit.
+    Display only: the verdict is never computed from the plot.
+    """
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
 
@@ -838,6 +845,12 @@ def plot_mechanical_run(
         units = set()
         for ch in chans:
             x, y = log.series(ch.name)
+            target = (display_units or {}).get(ch.role)
+            if target:
+                try:
+                    y = y.to(target)
+                except (DimensionalityError, ValueError):
+                    pass
             unit = f"{y.units:~P}"
             units.add(unit)
             (line,) = ax.plot(

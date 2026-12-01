@@ -100,6 +100,8 @@ describe("ComplianceForm", () => {
     expect(screen.getByText("Criteria: API 610 12th edition")).toBeTruthy();
     const table = screen.getByRole("table", { name: "Compliance parameters" });
     expect(table.querySelectorAll("thead th")).toHaveLength(9);
+    const heads = [...table.querySelectorAll("thead th")].map((th) => th.textContent);
+    expect(heads.slice(1, 3)).toEqual(["Rated", "Test"]);
     expect(screen.getByText("-1.23 %")).toBeTruthy();
     expect(screen.getByText("✅").className).toContain("v-pass");
   });

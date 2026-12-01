@@ -328,8 +328,10 @@ class ParameterCheck:
     """One row of the compliance table."""
 
     name: str  # Head | Power | Efficiency | Shutoff Head
-    actual: float  # rated / nominal value
-    predicted: Optional[float]  # value predicted from the fitted curve (None: n/e)
+    actual: float  # rated (datasheet) value; shown as "Rated"
+    predicted: Optional[
+        float
+    ]  # fitted test curve at rated Q; shown as "Test" (None: n/e)
     minimum: Optional[float]  # acceptable min (or None)
     maximum: Optional[float]  # acceptable max (or None)
     deviation: Optional[float]  # δ = (predicted − rated) / rated

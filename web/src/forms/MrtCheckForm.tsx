@@ -2,7 +2,18 @@ import { useState } from "react";
 import { localizeNumber } from "../decimal";
 import type { MrtCheckRow, MrtCheckView, MrtRuleRow, Quantity } from "../engine/types";
 import { useEngine } from "./engineContext";
-import { Banner, Checkbox, Divider, NumberField, Row, Section, Select, UnitField, loadUnitOptions } from "./fields";
+import {
+  Banner,
+  Checkbox,
+  Divider,
+  NumberField,
+  Row,
+  Section,
+  Select,
+  UnitField,
+  loadUnitOptions,
+  useUnitOptions,
+} from "./fields";
 import type { FormProps } from "./forms.types";
 import { useLoaded } from "./useLoaded";
 import { useNodeForm } from "./useNodeForm";
@@ -92,6 +103,35 @@ function RulesTable({ rules }: { rules: MrtRuleRow[] }) {
   );
 }
 
+const LOG_UNIT = "";
+const dimLabel = (dim: string): string => {
+  const t = dim.replace(/_/g, " ");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
+/** Optional output unit of one dimension; "(log unit)" leaves the log's own units. */
+function DisplayUnitRow({
+  dimension,
+  unit,
+  onPick,
+}: {
+  dimension: string;
+  unit: string;
+  onPick: (unit: string) => void;
+}) {
+  const options = useUnitOptions(dimension);
+  return (
+    <Row label={dimLabel(dimension)}>
+      <Select
+        value={unit}
+        options={[["(log unit)", LOG_UNIT], ...options.map(([l]): [string, string] => [l, l])]}
+        ariaLabel={`Display unit ${dimension}`}
+        onChange={onPick}
+      />
+    </Row>
+  );
+}
+
 /** MRT Check — mirrors pumpflow/nodes/mechanical_run_check.py (verdict, channel table, overrides). */
 export default function MrtCheckForm({ nodeId, doc, result, dispatch }: FormProps) {
   const engine = useEngine();
@@ -158,6 +198,16 @@ export default function MrtCheckForm({ nodeId, doc, result, dispatch }: FormProp
         : "warn"
       : "error";
   const rows = view.rows ?? [];
+  const displayUnits =
+    s.display_units && typeof s.display_units === "object"
+      ? (s.display_units as Record<string, string>)
+      : {};
+  const setDisplayUnit = (dim: string, unit: string) => {
+    const next = { ...displayUnits };
+    if (unit === LOG_UNIT) delete next[dim];
+    else next[dim] = unit;
+    update({ display_units: Object.keys(next).length ? next : undefined });
+  };
   const limitedRoles = options.roles.filter((r) => options.role_dimensions[r]);
 
   return (
@@ -186,6 +236,19 @@ export default function MrtCheckForm({ nodeId, doc, result, dispatch }: FormProp
             </p>
           )}
           {view.criteria_label && <div>{`Criteria: ${view.criteria_label}`}</div>}
+          {(view.display_dimensions?.length ?? 0) > 0 && (
+            <>
+              <Section title="Display units (the verdict is unchanged)" />
+              {(view.display_dimensions ?? []).map((dim) => (
+                <DisplayUnitRow
+                  key={dim}
+                  dimension={dim}
+                  unit={displayUnits[dim] ?? LOG_UNIT}
+                  onPick={(u) => setDisplayUnit(dim, u)}
+                />
+              ))}
+            </>
+          )}
           <div className="grid-wrap">
             <table className="grid" aria-label="Channel results">
               <thead>

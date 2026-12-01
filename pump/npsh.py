@@ -47,6 +47,7 @@ __all__ = [
     "NPSHCriteria",
     "NPSHResult",
     "check_npsh",
+    "max_allowed_npshr",
     "plot_npsh",
 ]
 
@@ -408,6 +409,43 @@ def check_npsh(
         npshr_quoted=npshr_quoted,
         quoted_ok=quoted_ok,
     )
+
+
+def max_allowed_npshr(npsha: Q_, criteria: Optional[NPSHCriteria]) -> Optional[dict]:
+    """
+    Highest NPSHr that still meets the configured margin rule at this NPSHa.
+
+    Each configured limit gives a ceiling: ``NPSHa - min_margin`` and
+    ``NPSHa / min_ratio``.  The lower one governs.  Returns ``None`` when no
+    margin limit is configured (API 610 alone has none), else
+    ``{"value": Q_, "rule": "margin" | "ratio", "param": float, "label": str}``
+    where ``param`` is the governing limit (metres or ratio).
+
+    Examples
+    --------
+    >>> from pump import Q_
+    >>> max_allowed_npshr(Q_(3.0, "m"), NPSHCriteria()) is None
+    True
+    >>> rule = NPSHCriteria(min_ratio=1.15, min_margin=Q_(0.8, "m"))
+    >>> lim = max_allowed_npshr(Q_(3.0, "m"), rule)
+    >>> round(lim["value"].to("m").magnitude, 3), lim["rule"]
+    (2.2, 'margin')
+    >>> lim = max_allowed_npshr(Q_(9.0, "m"), rule)
+    >>> round(lim["value"].to("m").magnitude, 3), lim["rule"]
+    (7.826, 'ratio')
+    """
+    if criteria is None or not criteria.configured or npsha is None:
+        return None
+    a = float(npsha.to("m").magnitude)
+    options = []
+    if criteria.min_margin is not None:
+        mm = float(criteria.min_margin.to("m").magnitude)
+        options.append((a - mm, "margin", mm, f"NPSHa \u2212 {mm:g} m"))
+    if criteria.min_ratio is not None and criteria.min_ratio > 0:
+        r = float(criteria.min_ratio)
+        options.append((a / r, "ratio", r, f"NPSHa / {r:g}"))
+    value, rule, param, label = min(options, key=lambda o: o[0])
+    return {"value": Q_(value, "m"), "rule": rule, "param": param, "label": label}
 
 
 # --------------------------------------------------------------------------- #

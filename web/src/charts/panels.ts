@@ -1,5 +1,5 @@
 import type { ChartData, ChartMark, ChartSeries } from "./Chart";
-import { fixed } from "../decimal";
+import { fixed, localizeNumber } from "../decimal";
 import type { FitSeries, NpshSeries, PlotRated, PlotShow } from "../engine/types";
 
 export type PanelKey = "head" | "power" | "efficiency" | "npsh";
@@ -17,6 +17,20 @@ export interface PanelSpec {
 export interface NpshExtras {
   npsha?: number | null;
   npshr_quoted?: number | null;
+  /** highest NPSHr the client margin rule allows (m); null/absent = no rule */
+  client_limit?: number | null;
+  client_limit_rule?: "margin" | "ratio" | null;
+  client_limit_param?: number | null;
+}
+
+/** Legend text of the client limit line, e.g. "Client limit 2.20 m (NPSHa − 0.8 m)". */
+export function clientLimitLabel(npsh: NpshExtras): string | null {
+  const v = npsh.client_limit;
+  if (v === null || v === undefined) return null;
+  const p = npsh.client_limit_param;
+  const param = p === null || p === undefined ? "?" : localizeNumber(String(p));
+  const rule = npsh.client_limit_rule === "ratio" ? `NPSHa / ${param}` : `NPSHa − ${param} m`;
+  return `Client limit ${fixed(v, 2)} m (${rule})`;
 }
 
 export interface PanelInput {
@@ -101,6 +115,11 @@ function npshPanel(
       token: "--chart-npsha",
       style: "dashdot",
     });
+  }
+  const limitLabel = clientLimitLabel(npsh);
+  if (limitLabel !== null) {
+    data.push(xs.map(() => npsh.client_limit ?? null));
+    series.push({ label: limitLabel, token: "--chart-npsha", style: "dashed" });
   }
   const marks: ChartMark[] = [];
   if (ratedQ !== null) {

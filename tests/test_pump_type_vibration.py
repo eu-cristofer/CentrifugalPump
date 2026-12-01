@@ -190,3 +190,105 @@ def test_mechanical_run_uses_the_type_limits(qapp):
     assert limit(rated)["vibration_unfiltered"] == 3.0  # OH6, 8th edition
     vs = limit(replace(rated, pump_type="VS1"))
     assert vs["vibration_unfiltered"] == 5.0 and vs["vibration_filtered"] == 3.4
+
+
+# ------------------------------------------- local pump type (no Rated Point wired)
+def test_test_points_pump_type_fallback_and_rated_wins():
+    from pumpflow.nodes.registry import make_node
+    from pumpflow.nodes.test_points import effective_pump_type
+
+    tp = make_node("test_points")
+    assert "pump_type" not in tp.default_settings()  # stored only when set
+    tp.compute({})
+    assert (tp._pump_type, tp._pump_type_source) == (None, None)
+
+    tp.settings["pump_type"] = "OH6"
+    tp.compute({})
+    assert (tp._pump_type, tp._pump_type_source) == ("OH6", "node")
+
+    rated = make_node("rated_point")
+    rated.settings["pump_type"] = "BB2"
+    tp.compute({"RatedPoint": [rated.compute({})["RatedPoint"]]})
+    assert (tp._pump_type, tp._pump_type_source) == ("BB2", "rated")
+
+    # a wired Rated Point without a type still wins: one source of truth
+    rated.settings.pop("pump_type")
+    tp.compute({"RatedPoint": [rated.compute({})["RatedPoint"]]})
+    assert (tp._pump_type, tp._pump_type_source) == (None, "rated")
+
+    assert effective_pump_type({"pump_type": "nonsense"}, None) == (None, None)
+
+
+def test_test_points_pump_type_picker_shows_the_columns_live(qapp):
+    from PySide6.QtWidgets import QCheckBox, QComboBox, QTableWidget
+
+    from pumpflow.nodes.registry import make_node
+
+    tp = make_node("test_points")
+    tp.compute({})
+    dlg = tp.create_dialog(None, lambda: tp.compute({}))
+    combo = dlg.findChild(QComboBox, "PumpType")
+    table = dlg.findChild(QTableWidget, "TestGrid")
+    dlg.findChild(QCheckBox, "ShowVibration").setChecked(True)
+    assert combo.isEnabled() and combo.currentData() == ""
+
+    def visible_titles():
+        return [
+            table.horizontalHeaderItem(c).text()
+            for c in range(table.columnCount())
+            if not table.isColumnHidden(c)
+        ]
+
+    assert any(t.startswith("DE overall") for t in visible_titles())
+    assert not any(t.startswith("Gearbox") for t in visible_titles())
+    combo.setCurrentIndex(combo.findData("OH6"))
+    assert tp.settings["pump_type"] == "OH6"
+    assert any(t.startswith("Gearbox overall") for t in visible_titles())
+    assert not any(t.startswith("DE overall") for t in visible_titles())
+    assert tp._pump_type == "OH6"
+    combo.setCurrentIndex(combo.findData(""))
+    assert "pump_type" not in tp.settings
+    dlg.close()
+
+
+def test_test_points_pump_type_picker_is_read_only_when_rated_is_wired(qapp):
+    from PySide6.QtWidgets import QComboBox
+
+    from pumpflow.nodes.registry import make_node
+
+    rated = make_node("rated_point")
+    rated.settings["pump_type"] = "VS4"
+    tp = make_node("test_points")
+    tp.compute({"RatedPoint": [rated.compute({})["RatedPoint"]]})
+    dlg = tp.create_dialog(None, lambda: None)
+    combo = dlg.findChild(QComboBox, "PumpType")
+    assert not combo.isEnabled() and combo.currentData() == "VS4"
+    assert "pump_type" not in tp.settings
+    dlg.close()
+
+
+def test_test_points_web_view_reports_the_source():
+    import json
+
+    from pumpflow import webapi
+    from pumpflow.nodes.registry import make_node
+
+    tp = make_node("test_points")
+    settings = {**tp.default_settings(), "pump_type": "OH6"}
+    doc = {
+        "nodes": [
+            {
+                "id": "tp",
+                "kind": "test_points",
+                "x": 0,
+                "y": 0,
+                "settings": webapi.encode_settings("test_points", settings),
+            }
+        ],
+        "edges": [],
+    }
+    v = webapi.evaluate(doc)["nodes"]["tp"]["view"]
+    assert json.loads(json.dumps(v)) == v
+    assert v["pump_type"] == "OH6" and v["pump_type_source"] == "node"
+    assert v["pump_type_note"].startswith("Set here (no Rated Point wired)")
+    assert [c["key"] for c in v["vib_columns"]] == ["vib_gb", "vib_gb_f"]

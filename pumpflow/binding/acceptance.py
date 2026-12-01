@@ -227,6 +227,7 @@ def check_mechanical_run(
     rated: Optional[RatedPoint] = None,
     overrides: Optional[dict] = None,
     fitted=None,
+    display_units: Optional[dict] = None,
 ) -> MechanicalRunResultSignal:
     """Check a mechanical-run log against the acceptance criteria.
 
@@ -240,7 +241,9 @@ def check_mechanical_run(
     (a ``{"delta": Q_, "window": Q_}`` dict is accepted instead of the tuple).
     Any override marks the criteria as unverified.  ``fitted`` (the pump's
     fitted curve) gives the BEP power used by the 11th/12th-edition high-speed
-    vibration rule; without it the rated power is used.
+    vibration rule; without it the rated power is used.  ``display_units``
+    (``{role: Pint unit}``) only changes the units of the trend plot, never
+    the verdict.
     """
     from pump.mechanical_run import (
         MechanicalRunChecker,
@@ -295,7 +298,7 @@ def check_mechanical_run(
         pump_tag=run_set.pump_tag,
         result=result,
         criteria_label=label,
-        plot_png=plot_mechanical_run(run_set.log, criteria),
+        plot_png=plot_mechanical_run(run_set.log, criteria, display_units),
     )
 
 
