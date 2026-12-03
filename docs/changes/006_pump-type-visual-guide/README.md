@@ -2,7 +2,7 @@
 
 Provide an original, shared visual guide to API 610 pump-type codes in the Python library, PumpFlow web and desktop, documentation, and training. Selecting a type immediately shows its illustration and distinguishing characteristics; a comparison dialog helps users who do not know the code. This is construction identification, not hydraulic selection for a service.
 
-Status: registered · Approved: 2026-12-03 · Branch: feat/pump-type-visual-guide
+Status: active · Approved: 2026-12-03 · Branch: feat/pump-type-visual-guide
 
 Code baseline: `41682b4`. Registration starts from `docs/documentation-refresh`, which contains project `005`'s registration. Its implementation is not a prerequisite. Coordinate overlapping documentation without changing that project's scope or tracker.
 
@@ -49,11 +49,12 @@ Commands run from `CentrifugalPump/` unless stated otherwise. Use `pump`, Python
 
 Every sprint runs `git diff --check` and scans explicit edited public paths with `python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt <paths>`. Never copy private cases/word-list contents. Black-check new clean Python and add paths to CI's existing check; do not indiscriminately reformat legacy files. Refresh web `vendor` before `parity` whenever browser-used Python changes. Required GUI tests must execute, not silently skip; manual results must reflect checks actually performed.
 
-Registration authorizes only sprint 0, not implementation or push.
+Registration authorized sprint 0; the subsequent `/sprint-loop run` invocation
+authorizes implementation and one commit per sprint, not push.
 
 ## Tracker
 
-- [ ] [Sprint 1 — Inventory, sources and interaction specification](sprint-1.md)
+- [x] [Sprint 1 — Inventory, sources and interaction specification](sprint-1.md) — done 2026-12-03
 - [ ] [Sprint 2 — Shared catalog, original artwork and packaging](sprint-2.md)
 - [ ] [Sprint 3 — Web preview and visual comparison](sprint-3.md)
 - [ ] [Sprint 4 — Desktop preview and visual comparison](sprint-4.md)

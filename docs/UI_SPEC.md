@@ -638,4 +638,20 @@ in [`docs/web.md`](web.md); the design is in ADR [0013](adr/0013-web-version-pyo
   and in desktop Python and fails on any difference in states, statuses, badges or
   compliance limits.  CI runs it on every push (job `web`).
 - **Design tokens** apply as in §12: colours, radii and font sizes come from
-  `pump/design/tokens.json`; the web theme is light only.
+   `pump/design/tokens.json`; the web theme is light only.
+
+## 14. Planned: pump-type visual guide (006; not built)
+
+Selecting a pump type will display a shared generic construction illustration and
+distinguishing characteristics; a comparison dialog will offer explicit selection,
+with a separate measurement-location view. The existing list, empty/unknown states,
+wired Rated Point precedence (including inherited-empty values), persistence and
+engineering behavior stay unchanged. The guide supports local en/pt presentation,
+not an application-wide language redesign.
+
+The detailed planned contract is in
+[`006 interaction.md`](changes/006_pump-type-visual-guide/interaction.md), with
+[`inventory`](changes/006_pump-type-visual-guide/inventory.md) and
+[`source clearance`](changes/006_pump-type-visual-guide/sources.md).
+These records describe future implementation, not as-built functionality. Original
+or cleared artwork only; no copied/traced licensed figures or guessed classification.

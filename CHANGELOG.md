@@ -11,6 +11,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Pump-type guide technical inventory, original-artwork source strategy and planned
+  interaction contract (006 sprint 1); existing calculations and UI remain unchanged.
 - Project **006_pump-type-visual-guide** registered (`docs/changes/006_pump-type-visual-guide/`):
   shared construction/measurement illustrations, web/desktop selection previews,
   visual comparison, documentation gallery and TR-04 training; six planned sprints.
