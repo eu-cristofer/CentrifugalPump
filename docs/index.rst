@@ -30,6 +30,7 @@ after the first visit; projects never leave your machine.
    concepts/system-curve
    concepts/mechanical-run
    concepts/vibration
+   concepts/pump-types
 
 .. toctree::
    :maxdepth: 1
@@ -39,6 +40,7 @@ after the first visit; projects never leave your machine.
    training/TR-01-witness-performance-test
    training/TR-02-witness-with-the-browser
    training/TR-03-canonical-case-vendor-record-to-report
+   training/TR-04-pump-types-and-measurement-locations
 
 .. toctree::
    :maxdepth: 2

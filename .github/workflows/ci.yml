@@ -55,6 +55,8 @@ jobs:
           tests/test_pump_type_assets.py
           pumpflow/pump_type_guide.py
           tests/test_pump_type_ui.py
+          docs/pump_type_gallery.py
+          tests/test_pump_type_docs.py
           pump/utilities/annex_m_charts.py
           pumpflow/binding/
           pumpflow/signals.py

@@ -11,6 +11,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Source-derived 18-code documentation gallery and TR-04 hands-on identification
+  training with eight exercises, answers and executable checks (006 sprint 5).
 - Desktop pump-type preview and comparison, enlarged SVG view, guide-local en/pt,
   explicit confirmation and inherited-value browsing (006 sprint 4).
 - Web pump-type preview and visual comparison with explicit confirmation,

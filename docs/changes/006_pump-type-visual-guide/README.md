@@ -58,5 +58,5 @@ authorizes implementation and one commit per sprint, not push.
 - [x] [Sprint 2 — Shared catalog, original artwork and packaging](sprint-2.md) — done 2026-12-03
 - [x] [Sprint 3 — Web preview and visual comparison](sprint-3.md) — done 2026-12-03
 - [x] [Sprint 4 — Desktop preview and visual comparison](sprint-4.md) — done 2026-12-03
-- [ ] [Sprint 5 — Documentation gallery and training](sprint-5.md)
+- [x] [Sprint 5 — Documentation gallery and training](sprint-5.md) — done 2026-12-03
 - [ ] [Sprint 6 — Regression, offline checks and delivery review](sprint-6.md)

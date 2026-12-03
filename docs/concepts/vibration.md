@@ -8,6 +8,10 @@ except shut-off (8th ed. 2.8.3.2; 11th ed. 6.9.3.2).  Each measurement gives two
 
 ## Where to measure depends on the pump type
 
+Use the [visual pump-type guide](pump-types.md) to compare documented construction
+types and view original generic measurement diagrams. Practise with
+[TR-04](../training/TR-04-pump-types-and-measurement-locations.md).
+
 Set the **API 610 pump type** on the Rated Point.  The Test Points vibration columns, the
 Mechanical Run limits and the test data summary all follow it (`pump.vibration`).
 

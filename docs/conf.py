@@ -7,8 +7,10 @@ mocked so the ``pumpflow`` package documents without a Qt install on Read the Do
 
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.abspath(".."))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 # -- Project information -----------------------------------------------------
 project = "CentrifugalPump"
@@ -27,6 +29,7 @@ extensions = [
     "sphinx_autodoc_typehints",
     "myst_parser",
     "sphinxcontrib.mermaid",
+    "pump_type_gallery",
 ]
 
 templates_path = ["_templates"]

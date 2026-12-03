@@ -1,5 +1,9 @@
 # TR-01 · Witnessing an API 610 performance test
 
+For visual construction identification and measurement-location practice, use
+[TR-04](TR-04-pump-types-and-measurement-locations.md) and the shared
+[pump-type gallery](../concepts/pump-types.md). Generic pictures do not prove a subtype.
+
 **Goal.** By the end you can say, for any test point the vendor shows you, *which*
 tolerance applies, *whether* it passes, and *what to ask* when it is unclear.  The
 running example is P-9001 A/B: a Vendor A Model M1 (OH6, integrally geared) to API 610 8th

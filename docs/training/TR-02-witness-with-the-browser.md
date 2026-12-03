@@ -1,5 +1,9 @@
 # TR-02 · Witnessing with the browser version
 
+The pump-type list now shows a shared visual preview and comparison guide.
+Practise explicit confirmation, inherited values and cached artwork with
+[TR-04](TR-04-pump-types-and-measurement-locations.md).
+
 **Goal.** By the end you can set up the browser version once, run a witness session with
 no network, and export the reports.  The checks themselves (which tolerance applies, what
 to ask) are in [TR-01](TR-01-witness-performance-test.md); the browser gives the same
