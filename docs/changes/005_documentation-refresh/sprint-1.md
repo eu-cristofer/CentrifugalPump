@@ -1,8 +1,9 @@
 # Sprint 1 — Baseline and content audit
 
 ## Goal
-Measure the documentation as it is and write a source-traceable audit that drives
-sprints 2–4.  No documentation page changes in this sprint.
+Measure the documentation as it is — the local build **and the published site** — and
+write a source-traceable audit that drives sprints 2–6.  No documentation page changes
+in this sprint.
 
 ## Files
 - New `docs/changes/005_documentation-refresh/audit.md`:
@@ -14,7 +15,19 @@ sprints 2–4.  No documentation page changes in this sprint.
   - **Identity inventory:** names in use (CentrifugalPump, PumpFlow, PumpLab), the app
     subtitle, the token families used by the web app header, the icon generator, the
     licence §6 wording, and the untracked `docs/_static/pump_types/` (status only).
-  - **Deferred:** findings that need a code change (go to NEXT_STEPS in sprint 6).
+  - **Published site:** the Pages URL from `pages.yml`; on desktop and mobile, light and
+    dark: landing page, sidebar, search (a query such as "affinity"), one concept, one
+    training, one API page, the link to the web app at `app/`, and an unknown URL (what
+    the 404 shows).  Note missing site features: source ("edit") links, a useful 404,
+    page descriptions for search and link previews, a way back from the app to the docs.
+  - **Page-quality notes:** for each `docs/concepts/*.md` and `docs/training/*.md`:
+    terms consistent across pages and with the names used in `pump/`, assumptions and
+    limits stated, verified vs provisional criteria marked, links to related concept/training/use-case
+    pages, figures and formulas render.  One row per problem, assigned to sprint 5.
+  - **API-reference notes:** warnings from autodoc, modules in `docs/api/*.rst` with no
+    module docstring, public classes/functions with empty or unclear docstrings.  One row
+    per problem, assigned to sprint 6.
+  - **Deferred:** findings that need a code change (go to NEXT_STEPS in sprint 8).
   - **Built page list:** the sorted list of `docs/_build/html/**/*.html` (sprint 4
     compares against it).
 - `docs/conf.py`: **unchanged**.  Unsuppressed reference warnings come from a temporary
@@ -56,8 +69,9 @@ The whole project folder is in `exclude_patterns` (`docs/conf.py`), so `audit.md
 no toctree entry.
 
 ## Definition of done
-`audit.md` committed with baseline numbers, every known suspect resolved as a finding or
-rejected with its evidence, each finding assigned to sprint 2, 3, 4 or "deferred".
+`audit.md` committed with baseline numbers (local and published), every known suspect
+resolved as a finding or rejected with its evidence, each finding assigned to a sprint
+(2–6) or "deferred".
 
 ## Assumes
 Branch `docs/documentation-refresh` from origin/main; `pip install -e ".[docs,dev]"` in

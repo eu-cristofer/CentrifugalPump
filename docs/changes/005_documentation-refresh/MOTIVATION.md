@@ -23,14 +23,21 @@ The documentation is rich but hard to trust and hard to enter:
   the web app uses it, but `docs/conf.py` runs plain Furo with no logo or brand colours.
 - **A green build hides broken references.**  `docs/conf.py` suppresses
   `myst.xref_missing`, so a passing `-W` build does not prove the links work.
+- **The pages themselves need work, not just restyling.**  Concept and training pages
+  vary in terms, limits and cross-links; API sections have no orienting text; the site
+  lacks source links, a useful 404 under the Pages sub-path and page descriptions; and
+  nothing checks the deployed site or what a real reader experiences.
 
 ## The approach
 
 1. Measure first (baseline build, link check, unsuppressed reference warnings,
-   screenshots) and audit every claim against an executable source.
+   screenshots of the local and the published site) and audit every claim against an
+   executable source.
 2. Fix content before style: setup and safety, one introduction, commands, claims, names.
-3. Regroup the table of contents by reader without moving files.
-4. Pilot the existing identity on two pages, then roll it out.
+3. Regroup the table of contents by reader without moving files; add site features.
+4. Improve the concept, training and API pages.
+5. Pilot the existing identity on two pages, then roll it out.
+6. Walk three reader journeys; leave a checklist for the deployed site.
 
 ## Decisions
 
@@ -49,6 +56,10 @@ The documentation is rich but hard to trust and hard to enter:
 - 2026-12-03 — **No page moves**, so published URLs stay valid.
 - 2026-12-03 — **Status colours** (`ok-green`, `reject-red`, `banner-*`) only in
   engineering-verdict examples, always beside the word PASS, FAIL or unverified.
+- 2026-12-03 — **Site scope widened:** the project also improves concept, training and
+  API pages, adds source links, a 404 page (`sphinx-notfound-page`, added to the `docs`
+  extra) and page descriptions, and ends with reader journeys and a deployed-site check.
+  Content changes precede styling, so the pilot styles final pages.
 - Open: the external "PumpFlow design-system artifact" (brand book) named in
   `docs/design-system.md` is not in the repo; it is a reference only if the owner provides
   it, and the repo's tokens stay the source of truth.

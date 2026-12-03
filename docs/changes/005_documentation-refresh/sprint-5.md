@@ -1,65 +1,56 @@
-# Sprint 5 — Identity pilot: tokens, icon, two pages
+# Sprint 5 — Concept and training page quality
 
 ## Goal
-The docs take PumpFlow's existing identity from its sources: colours and fonts from
-`pump/design/tokens.json`, the impeller icon from `web/scripts/tokens.mjs`.  Piloted on
-the landing page and TR-01, reviewed before roll-out.
+The concept and training pages read as one consistent course: the same terms, explicit
+assumptions and limits, verified vs provisional criteria marked, and links between a
+concept, its training exercise, its use-case notebook and its API page.  Content only;
+no rule, value or code change.
 
 ## Files
-- `docs/conf.py`:
-  - A `setup(app)` hook on `builder-inited` that reads `tokens.json` through `pump.design`
-    (resolving aliases) and writes `docs/_static/pumpflow-tokens.css`: CSS custom
-    properties for the colour tokens it maps, and the `sans` / `mono` families.
-  - `html_theme_options` mapping Furo light variables to those properties:
-    brand and links → `accent` / `accent-hover`; text → `body-text`, `subtle-text`;
-    surfaces → `surface`, `surface-sunken`, `mono-bg`; fonts → token families.  Furo's
-    own sizes and line length stay.
-  - Dark mode: Furo's dark palette; only the brand accent changes, and only if it meets
-    4.5:1 on Furo's dark background — otherwise leave dark mode untouched.
-  - `html_logo` / `html_favicon` → `_static/icon.svg` when present.
-- `docs/_static/pumpflow.css`: hand-written rules that use only `var(--…)` names (no hex):
-  heading and table-header treatment from `title-bg` / `steel`, focus rings from `accent`.
-- Icon: copy `web/public/icon.svg` into `docs/_static/icon.svg` at build time in the
-  same hook when it exists; do not redraw it.
-- `.gitignore`: `docs/_static/pumpflow-tokens.css`, `docs/_static/icon.svg` (generated).
-- `.github/workflows/ci.yml` (`docs` job) and `.github/workflows/pages.yml`: run
-  `node web/scripts/tokens.mjs` before `sphinx-build` (Node built-ins only; add
-  `actions/setup-node@v4` with Node 22 to the `docs` job).
-- `docs/index.rst`, `docs/training/TR-01-witness-performance-test.md`: the pilot pages; no
-  content change beyond what the styling needs (for example a tidy admonition).
+- `docs/concepts/*.md` (affinity, head-components, npsh, viscosity,
+  acceptance-tolerances, system-curve, mechanical-run, vibration):
+  - A short opening sentence saying what the page answers and when a witness needs it.
+  - An "Assumptions and limits" section where missing.
+  - Criteria that come from `pump/standards/*.toml` say whether they are verified, using
+    the same wording as the Compliance node ("provisional" for unverified).
+  - A closing "See also" list: related concepts, the training lesson, the `use_cases/`
+    notebook, and the API module (`api/pump`).
+  - Terms aligned across pages (for example rated point, shut-off head, NPSHa/NPSHr,
+    test speed); symbols and units as in `pump/` and `pumpflow/explain.py`.
+- `docs/training/README.md` and `TR-01`…`TR-03`: a learning-path table (order, prerequisite
+  concepts, time, outcome); cross-links to concepts; exercises reference anonymised
+  examples only.
+- `use_cases/build_notebooks.py` **only** if a notebook's text must change: edit the
+  script, regenerate, never hand-edit the `.ipynb`.
 
 ## Reuse
-- `pump.design` (`color`, alias resolution) — `pump/design/__init__.py`.
-- `web/scripts/tokens.mjs` — already writes `web/public/icon.svg` from `title-bg` /
-  `title-text`; the web header (`web/src/App.css` `.topbar`, `.brand`) shows the pairing.
-- Contrast floors and rules in `docs/design-system.md` (text 4.5:1, controls 3:1; status
-  colours always with a word).
+- Sprint-5 rows of `audit.md`.
+- Sources of truth for every value or rule mentioned: `pump/standards/api610.toml`,
+  `pump/standards/clients/*.toml`, the module that computes it under `pump/`, and
+  `pumpflow/explain.py` formula tooltips.
+- `docs/product/use-cases.md` (UC numbers and notebook names).
+- Repo rule: training material is updated with every rule change; this sprint changes
+  wording, not rules.
 
 ## Tests
-- `tests/test_design_tokens.py` stays green (no colour literal added under `pump/` or
-  `pumpflow/`).
-- Add a small test (for example `tests/test_docs_tokens.py`) that runs the conf hook's
-  CSS writer into a temp dir and asserts: every mapped token exists in `tokens.json`, the
-  output has no unresolved `{alias}`, and `docs/_static/pumpflow.css` contains no
-  `#rrggbb` literal.  Add it to the black list in `ci.yml` if black-clean.
-- Manual: screenshots of the two pilot pages, desktop and mobile, light and dark, plus
-  keyboard focus; contrast of link and heading pairs measured and written in `audit.md`.
+- Every value or rule a changed sentence states is checked against its source file; the
+  check is recorded in the finding's row ("source checked").
+- If a notebook was regenerated: `pytest tests/test_notebooks.py -q`.
 
 ## Acceptance
 ```bash
-node web/scripts/tokens.mjs
 sphinx-build -W -b html docs docs/_build/html
-pytest tests/test_design_tokens.py tests/test_docs_tokens.py
-grep -nE "#[0-9a-fA-F]{3,8}\b" docs/_static/pumpflow.css && exit 1 || true
-python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt docs/_build/html
+sphinx-build -b html docs "$TMPDIR/xref" -D suppress_warnings= 2> "$TMPDIR/xref.log" || true
+pytest tests/test_design_tokens.py
+python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt docs use_cases
 ```
-Then **stop for owner review** of the pilot screenshots before sprint 6 (note the review
-result under the tracker line).
+No reference warnings from `concepts/` or `training/` in `$TMPDIR/xref.log`.
 
 ## Definition of done
-Docs build shows the PumpFlow icon and token colours on all pages (pilot reviewed on two),
-nothing hand-copied, generated files ignored, CI and Pages build the icon first.
+Sprint-5 rows fixed or deferred; every concept page has assumptions/limits and See also;
+the training README shows a learning path; no standard text quoted beyond clause numbers
+and short phrases.
 
 ## Assumes
-Sprint 4: regrouped `index.rst`; `web/scripts/tokens.mjs` writes `web/public/icon.svg`
-without `npm ci`.
+Sprint 4: regrouped navigation (concepts and training in one group); sprint 1 page-quality
+notes in `audit.md`.

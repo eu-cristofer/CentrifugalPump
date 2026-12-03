@@ -1,12 +1,15 @@
 # 005_documentation-refresh — accurate docs in the PumpFlow identity
 
-Makes the public documentation accurate, easy to navigate and visibly part of PumpFlow.
-Content comes first: one consistent introduction, commands that match the manifests,
-public setup separated from maintainer setup, and claims checked against the code and
-the standards data.  Then the site is regrouped by reader (get started, engineering and
-training, developer reference, project history) and styled with the identity that
-already exists: `pump/design/tokens.json` and the impeller icon built by
-`web/scripts/tokens.mjs`.  No new logo, palette, brand name or legal notice.
+Makes the published documentation site accurate, easy to navigate, better to read and
+visibly part of PumpFlow.  Content comes first: one consistent introduction, commands
+that match the manifests, public setup separated from maintainer setup, and claims
+checked against the code and the standards data.  Then the site is regrouped by reader
+(get started, engineering and training, developer reference, project history) and gains
+source links, a working 404 page and page descriptions; the concept, training and API
+pages are improved; and the site is styled with the identity that already exists:
+`pump/design/tokens.json` and the impeller icon built by `web/scripts/tokens.mjs`.
+Reader journeys and a post-merge check of the deployed site close it.  No new logo,
+palette, brand name or legal notice.
 
 See [MOTIVATION.md](MOTIVATION.md) for the why, the decisions and the risks.
 
@@ -43,8 +46,9 @@ Each run MUST:
 - **Public repo.**  Nothing from the private data repo or the report toolkit: no real
   names, company logos, report forms or standard text.  Quote standards by clause number
   and short phrase only.  Leak-scan docs before each commit.
-- **Docs only.**  No physics, verdict, report-template or app UI change.  A doc error that
-  is really a code error becomes an entry in `docs/changes/NEXT_STEPS.md`, not a fix here.
+- **Docs only.**  No physics, verdict, report-template or app UI change; docstring wording
+  may change, signatures and behaviour may not.  A doc error that is really a code error
+  becomes an entry in `docs/changes/NEXT_STEPS.md`, not a fix here.
 - **Keep URLs.**  Pages are not moved or renamed in this project.
 - **Untracked `docs/_static/pump_types/`** is owner work of unknown origin: never stage,
   edit or delete it.
@@ -53,9 +57,11 @@ Each run MUST:
 
 ## Tracker
 
-- [ ] [Sprint 1 — Baseline and content audit](sprint-1.md)
+- [ ] [Sprint 1 — Baseline and content audit (local and published site)](sprint-1.md)
 - [ ] [Sprint 2 — Setup, safety and one introduction](sprint-2.md)
 - [ ] [Sprint 3 — Claims, names and links](sprint-3.md)
-- [ ] [Sprint 4 — Navigation by reader](sprint-4.md)
-- [ ] [Sprint 5 — Identity pilot: tokens, icon, two pages](sprint-5.md)
-- [ ] [Sprint 6 — Roll out, document and verify](sprint-6.md)
+- [ ] [Sprint 4 — Navigation and site features](sprint-4.md)
+- [ ] [Sprint 5 — Concept and training page quality](sprint-5.md)
+- [ ] [Sprint 6 — API reference quality](sprint-6.md)
+- [ ] [Sprint 7 — Identity pilot: tokens, icon, two pages](sprint-7.md)
+- [ ] [Sprint 8 — Roll out, reader-test and verify](sprint-8.md)
