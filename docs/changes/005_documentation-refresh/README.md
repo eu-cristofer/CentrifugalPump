@@ -57,7 +57,7 @@ Each run MUST:
 
 ## Tracker
 
-- [ ] [Sprint 1 — Baseline and content audit (local and published site)](sprint-1.md)
+- [x] [Sprint 1 — Baseline and content audit (local and published site)](sprint-1.md) — done 2026-12-03
 - [ ] [Sprint 2 — Setup, safety and one introduction](sprint-2.md)
 - [ ] [Sprint 3 — Claims, names and links](sprint-3.md)
 - [ ] [Sprint 4 — Navigation and site features](sprint-4.md)
