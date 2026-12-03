@@ -11,6 +11,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Project **006_pump-type-visual-guide** registered (`docs/changes/006_pump-type-visual-guide/`):
+  shared construction/measurement illustrations, web/desktop selection previews,
+  visual comparison, documentation gallery and TR-04 training; six planned sprints.
 - Project **005_documentation-refresh** registered (`docs/changes/005_documentation-refresh/`):
   accurate entry points and setup, reader-based navigation and site features, better
   concept, training and API pages, and the site styled with the existing PumpFlow tokens

@@ -32,7 +32,7 @@ extensions = [
 templates_path = ["_templates"]
 # docs/README.md is the human doc hub; index.rst is the Sphinx landing page, so
 # keep the hub out of the rendered site to avoid a duplicate, orphaned page.
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "README.md", "changes/002_web/*", "changes/003_public-split/*", "changes/005_documentation-refresh/*"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "README.md", "changes/002_web/*", "changes/003_public-split/*", "changes/005_documentation-refresh/*", "changes/006_pump-type-visual-guide/*"]
 
 source_suffix = {
     ".rst": "restructuredtext",
