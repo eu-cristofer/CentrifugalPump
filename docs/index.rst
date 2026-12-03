@@ -1,16 +1,14 @@
 CentrifugalPump
 ===============
 
-Engineering tools for assessing **API 610 centrifugal pumps** during Performance
-and Mechanical Running Test (FAT) trials. The project is two stacked subsystems:
+CentrifugalPump helps engineers witness an **API 610** pump's Performance and
+Mechanical Running Test (Factory Acceptance Test). Both apps share one engine:
+``pumpflow`` re-implements no physics; every verdict comes from ``pump``.
+Three ways in:
 
-- **pump/** — a layered Python *library* of pump physics: units, fluids, points,
-  performance curves, API 610 compliance, and ``.docx`` reporting.
-- **pumpflow/** — a PySide6 *visual workbench* that orchestrates the library into a
-  drag-and-wire node workflow.
-
-**Web app:** open the `PumpFlow web app <app/>`__ in a browser.  It runs offline
-after the first visit; projects never leave your machine.
+- **PumpFlow in the browser**: open the `PumpFlow web app <app/>`__; offline after the first visit, projects never leave your machine.
+- **PumpFlow desktop**: the PySide6 node workbench; ``pip install -e ".[gui]"`` then ``python -m pumpflow``.
+- **The pump library**: Pint units, curve corrections, edition-aware API 610 acceptance and reports in Word, LaTeX/PDF and HTML.
 
 .. toctree::
    :maxdepth: 2

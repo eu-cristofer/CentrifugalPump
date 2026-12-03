@@ -38,21 +38,21 @@ Columns: `ID | file:line | problem | reader impact | source checked | fix | spri
 
 | ID | file:line | problem | reader impact | source checked | fix | sprint |
 |---|---|---|---|---|---|---|
-| F-01 | README.md:29–31 | Tells every reader to clone the data repo and run `../CentrifugalPump-data/check.sh` before merging. The data repo is private. | Outside readers follow steps they cannot complete. | Workspace policy (private data repo is maintainer-only) | Move to a short "Maintainers" note. | 2 |
-| F-02 | README.md:173 | Presents `PUMP_LEAK_SKIP=1 git push …` as a normal option. | Encourages bypassing the leak guard in the public repo. | Project policy: the bypass is for the private archive only, never this repo | State that it is never used for this repo. | 2 |
-| F-03 | README.md:177–182 | An orphan web-build code block with no heading at the end of the file, after "Leak guard". | Readers cannot tell what it is for. | README.md | Move it under a web-app heading. | 2 |
-| F-04 | README.md:64 | GUI install is `pip install PySide6 matplotlib numpy`, not the `gui` extra. | Misses pyqtgraph; drifts from `pyproject.toml`. | pyproject.toml `gui` extra | `pip install -e ".[gui]"`. | 2 |
-| F-05 | docs/overview.md:17, 52 | Same ad-hoc install. | Same as F-04. | pyproject.toml | Use the `gui` extra. | 2 |
-| F-06 | docs/RUN_AND_TEST.md:76, 285, 299 | Same ad-hoc install. | Same as F-04. | pyproject.toml | Use the `gui` extra. | 2 |
-| F-07 | docs/BUILD.md:46 | `pip install PySide6 pyqtgraph` instead of the extra. | Drifts from the manifest. | pyproject.toml | Use the `gui` extra. | 2 |
-| F-08 | docs/index.rst:4–10 | Introduction covers only `pump/` and the PySide6 workbench; the web app is a single later line (12). | Visitors miss the fastest way in. | Landing page HTML; pages.yml | One introduction: library, desktop app, web app. | 2 |
-| F-09 | README.md:10; docs/README.md:7; docs/ARCHITECTURE.md:37 | "`.docx` reporting". | Undersells the reports (Word, LaTeX/PDF, HTML, Annex M summary in docx/tex/pdf/xlsx). | pump/utilities/report.py, report_latex.py, report_html.py, test_summary.py | Name all formats. | 2 |
-| F-10 | docs/overview.md:70; docs/README.md:42 | Diagram node "ReportGenerator (.docx)". | Same as F-09. | Same as F-09 | Rename the node. | 2 |
-| F-11 | docs/README.md:37 | "7 widget nodes". | Wrong count. | pumpflow/nodes/registry.py `_CLASSES` (18) | Remove the count. | 2 |
-| F-12 | docs/README.md:50 | "11 passing tests" with `tests/test_pump_smoke.py`. | Stale. | tests/ | Point to RUN_AND_TEST. | 2 |
-| F-13 | docs/README.md:28 | "UI As-Built Register" row has no link. | Dead entry. | docs/README.md | Link UI_SPEC or drop it. | 2 |
-| F-14 | docs/README.md | Excluded from the site but acts as the GitHub doc hub; lists the 2026-07-13 review as "start here". | Two competing entry points; old review presented as current. | docs/conf.py exclude_patterns | Reduce to a pointer to the site. | 2 |
-| F-15 | docs/overview.md:3–7 | Links ARCHITECTURE and RUN_AND_TEST as GitHub URLs; both are site pages. | Readers leave the site. | Built page list | Relative doc links. | 2 |
+| F-01 | README.md:29–31 | Tells every reader to clone the data repo and run `../CentrifugalPump-data/check.sh` before merging. The data repo is private. | Outside readers follow steps they cannot complete. | Workspace policy (private data repo is maintainer-only) | fixed (sprint 2) — Move to a short "Maintainers" note. | 2 |
+| F-02 | README.md:173 | Presents `PUMP_LEAK_SKIP=1 git push …` as a normal option. | Encourages bypassing the leak guard in the public repo. | Project policy: the bypass is for the private archive only, never this repo | fixed (sprint 2) — State that it is never used for this repo. | 2 |
+| F-03 | README.md:177–182 | An orphan web-build code block with no heading at the end of the file, after "Leak guard". | Readers cannot tell what it is for. | README.md | fixed (sprint 2) — Move it under a web-app heading. | 2 |
+| F-04 | README.md:64 | GUI install is `pip install PySide6 matplotlib numpy`, not the `gui` extra. | Misses pyqtgraph; drifts from `pyproject.toml`. | pyproject.toml `gui` extra | fixed (sprint 2) — `pip install -e ".[gui]"`. | 2 |
+| F-05 | docs/overview.md:17, 52 | Same ad-hoc install. | Same as F-04. | pyproject.toml | fixed (sprint 2) — Use the `gui` extra. | 2 |
+| F-06 | docs/RUN_AND_TEST.md:76, 285, 299 | Same ad-hoc install. | Same as F-04. | pyproject.toml | fixed (sprint 2) — Use the `gui` extra. | 2 |
+| F-07 | docs/BUILD.md:46 | `pip install PySide6 pyqtgraph` instead of the extra. | Drifts from the manifest. | pyproject.toml | fixed (sprint 2) — Use the `gui` extra. | 2 |
+| F-08 | docs/index.rst:4–10 | Introduction covers only `pump/` and the PySide6 workbench; the web app is a single later line (12). | Visitors miss the fastest way in. | Landing page HTML; pages.yml | fixed (sprint 2) — One introduction: library, desktop app, web app. | 2 |
+| F-09 | README.md:10; docs/README.md:7; docs/ARCHITECTURE.md:37 | "`.docx` reporting". | Undersells the reports (Word, LaTeX/PDF, HTML, Annex M summary in docx/tex/pdf/xlsx). | pump/utilities/report.py, report_latex.py, report_html.py, test_summary.py | fixed (sprint 2) — Name all formats. | 2 |
+| F-10 | docs/overview.md:70; docs/README.md:42 | Diagram node "ReportGenerator (.docx)". | Same as F-09. | Same as F-09 | fixed (sprint 2) — Rename the node. | 2 |
+| F-11 | docs/README.md:37 | "7 widget nodes". | Wrong count. | pumpflow/nodes/registry.py `_CLASSES` (18) | fixed (sprint 2) — Remove the count. | 2 |
+| F-12 | docs/README.md:50 | "11 passing tests" with `tests/test_pump_smoke.py`. | Stale. | tests/ | rejected (sprint 2): tests/test_pump_smoke.py does collect 11 tests; the claim was removed with the rest of the old hub anyway — Point to RUN_AND_TEST. | 2 |
+| F-13 | docs/README.md:28 | "UI As-Built Register" row has no link. | Dead entry. | docs/README.md | fixed (sprint 2) — Link UI_SPEC or drop it. | 2 |
+| F-14 | docs/README.md | Excluded from the site but acts as the GitHub doc hub; lists the 2026-07-13 review as "start here". | Two competing entry points; old review presented as current. | docs/conf.py exclude_patterns | fixed (sprint 2) — Reduce to a pointer to the site. | 2 |
+| F-15 | docs/overview.md:3–7 | Links ARCHITECTURE and RUN_AND_TEST as GitHub URLs; both are site pages. | Readers leave the site. | Built page list | fixed (sprint 2) — Relative doc links. | 2 |
 
 ### Sprint 3: claims, names, URLs and broken links on reading paths
 
@@ -70,7 +70,7 @@ Columns: `ID | file:line | problem | reader impact | source checked | fix | spri
 | F-25 | docs/training/README.md:6, 12 | Links `../../use_cases/` and the TR-01 notebook, outside the site. | Dead on Pages. | Hidden xref warnings | GitHub `blob/main/use_cases/…` URLs. | 3 |
 | F-26 | docs/ARCHITECTURE.md:37, 38, 40, 80, 82, 83, 295 | Relative links to source folders. | Dead on the site. | Hidden xref warnings | GitHub `tree/main/…` URLs. | 3 |
 | F-27 | docs/RUN_AND_TEST.md:142, 200, 313 | Links to `../pumpflow/docs/data_formats.md` and `../pumpflow/docs/index.md`, outside the site. | Dead links in the tutorial. | Hidden xref warnings; grep | GitHub URLs. | 3 |
-| F-28 | docs/RUN_AND_TEST.md:33 | Anchor `#coupling-dependencies-risk-spots` unchecked. | May land at page top. | linkcheck | Verify; fix. | 3 |
+| F-28 | docs/RUN_AND_TEST.md:33 | Anchor `#coupling-dependencies-risk-spots` unchecked. | May land at page top. | linkcheck | fixed (sprint 2) — Verify; fix. | 3 |
 | F-29 | docs/ARCHITECTURE.md:52; docs/web.md:3 | Redirecting pint / pyodide links. | Extra hop. | linkcheck | Use `/en/stable/`. | 3 |
 | F-30 | docs/index.rst:12 | linkcheck reports `app/` broken (exists only on Pages). | Noise hides real breaks. | Live site | `linkcheck_ignore` for `app/`. | 3 |
 | F-31 | (decision) | Source-folder links on historical pages (F-46–F-50). | — | — | Fix only reading paths in sprint 3; historical pages deferred. | 3 |
@@ -136,6 +136,7 @@ Columns: `ID | file:line | problem | reader impact | source checked | fix | spri
 | F-49 | docs/sprints/README.md:7; sprint-01…:11; sprint-06…:9 | Links to `tests/…` and `../../README.md`. | Dead on the site. | Hidden xref warnings; grep | deferred: history | deferred |
 | F-50 | adr/0001:6, adr/0003:6, adr/0010:14 | Unchecked anchors. | Low. | linkcheck | deferred: history | deferred |
 | F-62 | docs/conf.py | `myst.xref_missing` suppressed, so broken references stay hidden. | Regressions unnoticed. | Unsuppressed build | deferred: unsuppress once F-46–F-50 are fixed | deferred |
+| F-64 | tools/hooks/pre-push:19–20 | When the word list is missing, the hook suggests `PUMP_LEAK_SKIP=1` to bypass the scan, contradicting the README rule (never for this repo). | Contributors are steered to the bypass. | tools/hooks/pre-push; README.md "Leak guard" | deferred: code change (hook message), found in sprint 2 | deferred |
 
 ## 3. Identity inventory (facts)
 

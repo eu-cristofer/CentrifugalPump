@@ -1,20 +1,36 @@
 # Overview & quickstart
 
-A self-contained tour. For the full architecture and run/test tutorials, see
-[`docs/ARCHITECTURE.md`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/ARCHITECTURE.md)
-and
-[`docs/RUN_AND_TEST.md`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/RUN_AND_TEST.md)
-in the repository.
+CentrifugalPump helps engineers witness an API 610 pump's Performance and
+Mechanical Running Test (Factory Acceptance Test). There are three ways in:
+
+- **PumpFlow in the browser**: the web app at
+  <https://eu-cristofer.github.io/CentrifugalPump/app/>. It works offline after the
+  first visit, and your projects stay on your machine.
+- **PumpFlow desktop**: the PySide6 node workbench, "API 610 Pump Performance
+  Workbench".
+- **The `pump` Python library**: Pint units from end to end, curve fitting and
+  corrections (speed, density, HI 9.6.7 viscosity, impeller trim), edition-aware
+  API 610 acceptance with client overlays, and reports in Word, LaTeX/PDF and HTML
+  (English and Portuguese). It also writes the API 610 test data summary (Annex M)
+  in Word, LaTeX, PDF and Excel.
+
+Both apps share one engine. `pumpflow` does not re-implement any physics: every
+verdict comes from `pump`. "CentrifugalPump" is the project, the site and the
+library (package `centrifugal-pump`); "PumpFlow" is the desktop and web app.
+
+This page is a short tour. For more, see the
+[Architecture blueprint](ARCHITECTURE.md), the
+[Run & test tutorial](RUN_AND_TEST.md) and
+[PumpFlow in the browser](web.md).
 
 ## Install
 
 ```bash
 pip install -e .            # library + runtime deps
-pip install -e ".[dev]"     # + black / build / pytest
-pip install -e ".[docs]"    # + sphinx / furo / myst-parser
+pip install -e ".[dev]"     # + tests and tools
+pip install -e ".[gui]"     # + PumpFlow desktop (PySide6, pyqtgraph)
+pip install -e ".[docs]"    # + this documentation site
 ```
-
-The PySide6 workbench additionally needs `pip install PySide6`.
 
 ## A 30-second FAT computation
 
@@ -49,7 +65,7 @@ pytest --doctest-modules pump
 ## The visual workbench
 
 ```bash
-pip install PySide6 matplotlib numpy
+pip install -e ".[gui]"
 python -m pumpflow
 ```
 
@@ -61,13 +77,15 @@ to load a complete single-pump FAT pipeline.
 
 ```{mermaid}
 flowchart LR
-    subgraph App["pumpflow/ — visual workbench (PySide6)"]
-        NODES["widget nodes"] --> BIND["binding/ (only bridge)"]
+    DESK["PumpFlow desktop (PySide6 canvas)"] --> NODES
+    WEB["PumpFlow web app (Pyodide, webapi)"] --> NODES
+    subgraph App["pumpflow/ — one engine"]
+        NODES["nodes (Qt-free compute)"] --> BIND["binding/ (only bridge)"]
     end
     subgraph Lib["pump/ — engineering library"]
         BIND --> CURVE["PerformanceCurve + Checker"]
         CURVE --> UNITS["Pint units · Fluid"]
-        CURVE --> REPORT["ReportGenerator (.docx)"]
+        CURVE --> REPORT["Reports (Word, LaTeX/PDF, HTML)"]
     end
 ```
 

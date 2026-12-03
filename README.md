@@ -1,43 +1,57 @@
 # Centrifugal Pump
 
-A set of tools to help engineers assess the condition of an **API 610** pump during
-its Performance and Mechanical Running Test (Factory Acceptance Test) trials.
+CentrifugalPump helps engineers witness an **API 610** pump's Performance and
+Mechanical Running Test (Factory Acceptance Test). There are three ways in:
 
-The repository is two stacked subsystems:
+- **PumpFlow in the browser**: the web app at
+  <https://eu-cristofer.github.io/CentrifugalPump/app/>. It works offline after the
+  first visit, and your projects stay on your machine.
+- **PumpFlow desktop**: the PySide6 node workbench, "API 610 Pump Performance
+  Workbench" ([`pumpflow/`](pumpflow/)). Install it with `pip install -e ".[gui]"`,
+  then run `python -m pumpflow`.
+- **The `pump` Python library** ([`pump/`](pump/)): Pint units from end to end, curve
+  fitting and corrections (speed, density, HI 9.6.7 viscosity, impeller trim),
+  edition-aware API 610 acceptance with client overlays, and reports in Word,
+  LaTeX/PDF and HTML (English and Portuguese). It also writes the API 610 test data
+  summary (Annex M) in Word, LaTeX, PDF and Excel.
 
-- **[`pump/`](pump/)** — a layered Python **library** of pump physics: Pint-based
-  units, fluids, points, performance curves, API 610 compliance checking, and
-  `.docx` reporting.
-- **[`pumpflow/`](pumpflow/)** — a PySide6 **visual workbench** that orchestrates the
-  library into a drag-and-wire node workflow (intended to replace the notebook
-  workflow with a guided UI).
+Both apps share one engine. `pumpflow` does not re-implement any physics: every
+verdict comes from `pump`. "CentrifugalPump" is the name of the project, the site and
+the library (package `centrifugal-pump`). "PumpFlow" is the desktop and web app.
 
-> 📚 **Documentation:** the architecture blueprint, run/test tutorial, audience &
-> use-case registry, and the auto-generated API reference live under
-> [`docs/`](docs/) and build into a [Sphinx](https://www.sphinx-doc.org) site (see
-> [Documentation](#documentation)). Development is organized as
+> 📚 **Documentation:** the published site is at
+> <https://eu-cristofer.github.io/CentrifugalPump/>. Its sources live under
+> [`docs/`](docs/) (see [Documentation](#documentation)). Development is organized as
 > [8-hour sprints](docs/sprints/README.md).
 
-## Repositories
+## Repositories (maintainer information)
+
+Public contributors only need this repository. The private repositories are for
+maintainers.
 
 | Repo | Visibility | Holds |
 |---|---|---|
 | `CentrifugalPump` (this one) | public | all code (library, desktop workbench, web app), docs, anonymised examples (`P-9xxx`, "Vendor A") |
-| `CentrifugalPump-data` | private | real customer projects, reports and datasheets; the anonymisation map; the leak-guard word list; expected verdicts of the real cases (`check.sh`) |
+| `CentrifugalPump-data` | private, maintainers | real projects, reports and datasheets; the anonymisation map; the leak-guard word list; expected verdicts of the real cases (`check.sh`) |
 | `CentrifugalPump-archive` | private, frozen | the history before the split |
 
-Clone the data repo **next to** this one (`../CentrifugalPump-data/`).  Every code change,
-desktop or web, is made here; real cases are opened from and saved to the data repo.
-Before merging a change that can move a verdict, run `../CentrifugalPump-data/check.sh`.
+Every code change, desktop or web, is made here.
+
+**Maintainers:** clone the data repo **next to** this one (`../CentrifugalPump-data/`).
+Real cases are opened from and saved to the data repo. Before merging a change that
+can move a verdict, run `../CentrifugalPump-data/check.sh`.
 
 ## Quickstart
 
 ```bash
 git clone https://github.com/eu-cristofer/CentrifugalPump.git
 cd CentrifugalPump
-pip install -e ".[dev]"     # library + black / build / pytest
+pip install -e ".[dev]"     # library + tests and tools
 pytest                       # tests/ + pump/ doctests, all green
 ```
+
+For the desktop app, see [PumpFlow desktop](#pumpflow-desktop). For no install at
+all, open the [web app](https://eu-cristofer.github.io/CentrifugalPump/app/).
 
 A 30-second FAT computation:
 
@@ -58,10 +72,10 @@ rated = DesignPoint(fluid=water, capacity=Q_(833, "m**3/h"),
 print(PerformanceChecker(rated, curve).report_summary)
 ```
 
-## The visual workbench
+## PumpFlow desktop
 
 ```bash
-pip install PySide6 matplotlib numpy
+pip install -e ".[gui]"
 python -m pumpflow
 ```
 
@@ -69,6 +83,19 @@ Then **File ▸ Open** the bundled
 [`examples/sample_project.pumpflow`](examples/sample_project.pumpflow) to load a
 complete single-pump FAT pipeline (Rated Point + Test Points → Speed Correction →
 Curve Fit → Plot / Compliance → Report Export).
+
+## PumpFlow in the browser
+
+The published web app runs at <https://eu-cristofer.github.io/CentrifugalPump/app/>.
+To build it yourself (Node 22):
+
+```bash
+npm --prefix web ci && npm --prefix web run vendor   # once; vendor needs the network
+npm --prefix web run build                           # offline app in web/dist
+python -m http.server -d web/dist 8080               # open the localhost address, port 8080
+```
+
+How to build, serve and install it: [docs/web.md](docs/web.md).
 
 ## Testing
 
@@ -107,11 +134,13 @@ pip install .
 
 ### Developers (conda/mamba)
 
-A conda environment file is provided (Python 3.12, Jupyter, plotting libraries):
+A conda environment file is provided (Python 3.12, Jupyter, plotting libraries); it
+installs this repository editable with the `dev` extra:
 
 ```bash
 mamba env create -f environment.yml
 mamba activate pump
+pip install -e ".[gui]"               # optional: PumpFlow desktop
 mamba env update -f environment.yml   # after editing environment.yml
 ```
 
@@ -163,22 +192,17 @@ the web app at `…/CentrifugalPump/app/`.
 ### Leak guard (contributors)
 
 This repository must never contain confidential names or tags.  A scanner
-(`tools/leak_scan.py`) checks every push against a private word list.
+(`tools/leak_scan.py`) checks every push against a word list.
 
 - Run `sh tools/install_hooks.sh` once after cloning.  It enables the `pre-push` hook
   (`core.hooksPath = tools/hooks`).
 - The hook reads the word list from `../CentrifugalPump-data/wordlist.txt` (next to the
   repository) or from the file named by `$PUMP_WORDLIST`.  If the file is missing the
-  push is blocked.
-- `PUMP_LEAK_SKIP=1 git push …` bypasses the check knowingly.
+  push is blocked.  Contributors without the private list can point `$PUMP_WORDLIST`
+  at any word-list file; CI runs the full scan on pushes and on pull requests from
+  branches of this repository.
+- `PUMP_LEAK_SKIP=1` exists only for pushing the private archive's old history; never
+  use it for this repository.
 - CI runs the same scan on the tracked tree and on the pushed or proposed commits, using
   the `LEAK_WORDLIST` repository secret; it is skipped with a notice when the secret is
   unavailable (fork pull requests).
-
-
-```bash
-npm --prefix web ci && npm --prefix web run vendor   # once; vendor needs the network
-npm --prefix web run build                           # offline app in web/dist
-python -m http.server -d web/dist 8080               # open the localhost address, port 8080
-```
-

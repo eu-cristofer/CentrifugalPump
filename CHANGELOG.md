@@ -321,6 +321,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Documentation entry points (README, overview, landing page, docs hub) share one
+  introduction: PumpFlow in the browser, PumpFlow desktop and the `pump` library.  GUI
+  installs use the `gui` extra everywhere; maintainer-only steps (the private data
+  repo, `check.sh`) are labelled; the README says the leak-guard bypass is never used
+  for this repository — 005_documentation-refresh sprint 2.
 - Compliance table columns read **Rated | Test** (were Predicted / Actual).
 - **File > New** menu item renamed from *"New pipeline"* to *"New (empty canvas)"*
   and now calls `new_project()` instead of `build_default_pipeline()`.

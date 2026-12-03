@@ -30,7 +30,7 @@ the **`pump`** engineering library and the **`pumpflow`** visual workbench.
 
 | Requirement | Notes |
 |---|---|
-| **Python 3.12+** | Required despite `pyproject.toml` saying `>=3.6` — the code uses 3.12-only syntax (see [Architecture §4](ARCHITECTURE.md#4-coupling-dependencies--risk-spots)). |
+| **Python 3.12+** | `pyproject.toml` declares `requires-python = ">=3.12"`; the code uses 3.12 syntax. |
 | **pip** or **conda/mamba** | Either works; conda env file provided. |
 | **A display** | Only for the desktop GUI (§4). The library and tests run headless. |
 
@@ -70,10 +70,10 @@ pip install -e .[dev]
 
 ### Add the GUI dependencies (only if you want the desktop app)
 
-PySide6 is **not** declared in `pyproject.toml`, so install it explicitly:
+PySide6 and pyqtgraph are the optional `gui` extra in `pyproject.toml`:
 
 ```bash
-pip install PySide6 matplotlib numpy
+pip install -e ".[gui]"
 ```
 
 Verify the install:
@@ -282,7 +282,7 @@ The suite ends with a TODO list. High-value additions, in order:
 
 | Symptom | Cause & fix |
 |---|---|
-| `ModuleNotFoundError: No module named 'PySide6'` | GUI deps not installed — `pip install PySide6 matplotlib numpy` (§2). |
+| `ModuleNotFoundError: No module named 'PySide6'` | GUI deps not installed — `pip install -e ".[gui]"` (§2). |
 | `SyntaxError` on import | You're on Python < 3.12. Upgrade; the code uses 3.12 syntax. |
 | `FileNotFoundError: template_en.docx` | Pass a template path to `ReportGenerator`, or set the *Template* field in the Report Export dialog. |
 | A Matplotlib window blocks a script/test | Add `import matplotlib; matplotlib.use("Agg")` **before** importing `pump`. |
@@ -296,7 +296,7 @@ The suite ends with a TODO list. High-value additions, in order:
 ```bash
 # --- install -------------------------------------------------------------
 pip install -e .[dev]                 # library + dev tools
-pip install PySide6 matplotlib numpy  # GUI deps (optional)
+pip install -e ".[gui]"               # GUI deps (optional)
 
 # --- run -----------------------------------------------------------------
 python demo.py                        # the library snippet from §3

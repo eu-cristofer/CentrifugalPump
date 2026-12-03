@@ -34,7 +34,7 @@ seam. The two subsystems are deliberately different paradigms:
 
 | Subsystem | Paradigm | Role |
 |---|---|---|
-| [`pump/`](../pump) | **Layered domain library** (rich domain model) | The engine: API 610 pump physics — units, fluids, points, performance curves, compliance checking, `.docx` reporting. No UI, no Qt. |
+| [`pump/`](../pump) | **Layered domain library** (rich domain model) | The engine: API 610 pump physics — units, fluids, points, performance curves, compliance checking, Word, LaTeX/PDF and HTML reporting. No UI, no Qt. |
 | [`pumpflow/`](../pumpflow) | **Pipes-and-filters / reactive dataflow** (Orange3-inspired) on a **PySide6 MVC** shell | The workbench: a visual node graph where engineers wire widgets; typed signals flow downstream with topological recompute. Delegates *all* physics to `pump`. |
 
 The single most important design decision is the **Anti-Corruption Layer (ACL)**

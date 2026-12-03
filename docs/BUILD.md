@@ -40,12 +40,6 @@ The `pumpflow` visual workbench is built on PySide6 and pyqtgraph. These are hea
 pip install -e ".[gui]"
 ```
 
-Alternatively, you can install them manually:
-
-```bash
-pip install PySide6 pyqtgraph
-```
-
 ---
 
 ## 3. Running the Applications
