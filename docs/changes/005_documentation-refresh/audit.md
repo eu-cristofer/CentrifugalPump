@@ -137,12 +137,12 @@ Columns: `ID | file:line | problem | reader impact | source checked | fix | spri
 
 | ID | file:line | problem | reader impact | source checked | fix | sprint |
 |---|---|---|---|---|---|---|
-| F-46 | docs/REMOVAL_MAP.md:105, 118, 162 | Links to `../use_cases/README.md` (outside the site) and a missing DEV_JOURNEY anchor. | Historical page. | Hidden xref warnings; grep | deferred: off the reading paths | deferred |
-| F-47 | docs/adr/0007…:11; adr/0013…:6 | Links to `../../pumpflow/binding.py` and excluded `changes/002_web/*`. | Dead on the site. | Hidden xref warnings | deferred: ADRs are records | deferred |
-| F-48 | docs/product/audience.md:3, 26, 31, 54; product/use-cases.md:3, 32 | Links to source folders; unchecked anchor `#repo-vs-spec-discrepancy`. | Dead on the site. | Hidden xref warnings; linkcheck | deferred: historical spec (use-cases stays on the reading path but its links are to source) | deferred |
-| F-49 | docs/sprints/README.md:7; sprint-01…:11; sprint-06…:9 | Links to `tests/…` and `../../README.md`. | Dead on the site. | Hidden xref warnings; grep | deferred: history | deferred |
-| F-50 | adr/0001:6, adr/0003:6, adr/0010:14 | Unchecked anchors. | Low. | linkcheck | deferred: history | deferred |
-| F-62 | docs/conf.py | `myst.xref_missing` suppressed, so broken references stay hidden. | Regressions unnoticed. | Unsuppressed build | deferred: unsuppress once F-46–F-50 are fixed | deferred |
+| F-46 | docs/REMOVAL_MAP.md:105, 118, 162 | Links to `../use_cases/README.md` (outside the site) and a missing DEV_JOURNEY anchor. | Historical page. | Hidden xref warnings; grep | fixed (sprint 7): history pages excluded from the site (owner decision); xref suppression removed — deferred: off the reading paths | deferred |
+| F-47 | docs/adr/0007…:11; adr/0013…:6 | Links to `../../pumpflow/binding.py` and excluded `changes/002_web/*`. | Dead on the site. | Hidden xref warnings | fixed (sprint 7): history pages excluded from the site (owner decision); xref suppression removed — deferred: ADRs are records | deferred |
+| F-48 | docs/product/audience.md:3, 26, 31, 54; product/use-cases.md:3, 32 | Links to source folders; unchecked anchor `#repo-vs-spec-discrepancy`. | Dead on the site. | Hidden xref warnings; linkcheck | fixed (sprint 7): history pages excluded from the site (owner decision); xref suppression removed — deferred: historical spec (use-cases stays on the reading path but its links are to source) | deferred |
+| F-49 | docs/sprints/README.md:7; sprint-01…:11; sprint-06…:9 | Links to `tests/…` and `../../README.md`. | Dead on the site. | Hidden xref warnings; grep | fixed (sprint 7): history pages excluded from the site (owner decision); xref suppression removed — deferred: history | deferred |
+| F-50 | adr/0001:6, adr/0003:6, adr/0010:14 | Unchecked anchors. | Low. | linkcheck | fixed (sprint 7): history pages excluded from the site (owner decision); xref suppression removed — deferred: history | deferred |
+| F-62 | docs/conf.py | `myst.xref_missing` suppressed, so broken references stay hidden. | Regressions unnoticed. | Unsuppressed build | fixed (sprint 7): history pages excluded from the site (owner decision); xref suppression removed — deferred: unsuppress once F-46–F-50 are fixed | deferred |
 | F-64 | tools/hooks/pre-push:19–20 | When the word list is missing, the hook suggests `PUMP_LEAK_SKIP=1` to bypass the scan, contradicting the README rule (never for this repo). | Contributors are steered to the bypass. | tools/hooks/pre-push; README.md "Leak guard" | deferred: code change (hook message), found in sprint 2 | deferred |
 
 ## 3. Identity inventory (facts)

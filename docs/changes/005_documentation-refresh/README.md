@@ -49,7 +49,8 @@ Each run MUST:
 - **Docs only.**  No physics, verdict, report-template or app UI change; docstring wording
   may change, signatures and behaviour may not.  A doc error that is really a code error
   becomes an entry in `docs/changes/NEXT_STEPS.md`, not a fix here.
-- **Keep URLs.**  Pages are not moved or renamed in this project.
+- **Keep URLs.**  Pages are not moved or renamed in this project.  Exception (owner,
+  2026-12-03): the project-history pages are excluded from the site and stay in the repo.
 - **Untracked `docs/_static/pump_types/`** is owner work of unknown origin: never stage,
   edit or delete it.
 - **Gates.**  `sphinx-build -W -b html docs docs/_build/html` and

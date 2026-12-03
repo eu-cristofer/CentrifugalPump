@@ -61,54 +61,10 @@ Choose your path
    multi-unit-philosophy
    BUILD
 
-.. toctree::
-   :maxdepth: 1
-   :caption: Project history
-   :titlesonly:
-
-   changes/NEXT_STEPS
-   product/audience
-   DEV_JOURNEY
-   REMOVAL_MAP
-   adr/README
-   adr/0001-establish-automated-test-harness
-   adr/0002-fix-pint-nameerror-in-units-core
-   adr/0003-correct-python-version-floor
-   adr/0004-refactor-performancecurve-god-class
-   adr/0005-consolidate-point-hierarchy
-   adr/0006-replace-hasattr-duck-typing
-   adr/0007-remove-acl-private-state-leak
-   adr/0008-separate-node-logic-from-qt-dialogs
-   adr/0009-promote-mathx-into-pump-library
-   adr/0010-align-versioning-and-declare-deps
-   adr/0011-schema-v2-value-unit-persistence
-   adr/0012-single-performance-verdict-engine
-   adr/0013-web-version-pyodide
-   changes/001_masterpiece/README
-   changes/001_masterpiece/MOTIVATION
-   changes/001_masterpiece/sprint-1
-   changes/001_masterpiece/sprint-2
-   changes/001_masterpiece/sprint-3
-   changes/001_masterpiece/sprint-4
-   changes/001_masterpiece/sprint-5
-   changes/001_masterpiece/sprint-6
-   changes/001_masterpiece/sprint-7
-   changes/001_masterpiece/sprint-8
-   changes/001_masterpiece/sprint-9
-   changes/001_masterpiece/sprint-10
-   changes/001_masterpiece/sprint-11
-   changes/001_masterpiece/sprint-12
-   changes/001_masterpiece/sprint-13
-   changes/001_masterpiece/sprint-14
-   sprints/README
-   sprints/sprint-00-product-context
-   sprints/sprint-01-test-foundation
-   sprints/sprint-02-pin-mvp-physics
-   sprints/sprint-03-gui-openable-case
-   sprints/sprint-04-docstrings-doctests
-   sprints/sprint-05-read-the-docs
-   sprints/sprint-06-readme-wrap
-   reviews/2026-07-13-next-gen-code-review
+Project history (decision records, sprint records, reviews) is kept in the
+`repository <https://github.com/eu-cristofer/CentrifugalPump/tree/main/docs>`__,
+not on this site; open items are in
+`NEXT_STEPS <https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/changes/NEXT_STEPS.md>`__.
 
 Indices and tables
 ==================

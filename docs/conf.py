@@ -35,7 +35,10 @@ extensions = [
 templates_path = ["_templates"]
 # docs/README.md is the human doc hub; index.rst is the Sphinx landing page, so
 # keep the hub out of the rendered site to avoid a duplicate, orphaned page.
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "README.md", "changes/002_web/*", "changes/003_public-split/*", "changes/005_documentation-refresh/*"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "README.md", "changes/002_web/*", "changes/003_public-split/*", "changes/005_documentation-refresh/*",
+    # Project history stays in the repository, not on the site.
+    "changes/NEXT_STEPS.md", "changes/001_masterpiece/*", "adr/*", "sprints/*",
+    "reviews/*", "DEV_JOURNEY.md", "REMOVAL_MAP.md", "product/audience.md"]
 
 source_suffix = {
     ".rst": "restructuredtext",
@@ -73,9 +76,8 @@ myst_enable_extensions = ["colon_fence", "deflist", "dollarmath"]
 myst_heading_anchors = 3
 # Render the existing ```mermaid fenced blocks via sphinxcontrib-mermaid.
 myst_fence_as_directive = ["mermaid"]
-# The hand-written guides link to source files with ../.. relative paths; those
-# are not docs pages, so don't treat them as cross-reference targets.
-suppress_warnings = ["myst.xref_missing"]
+# Links to source files or to pages kept off the site use GitHub URLs, so a
+# missing cross-reference is a real broken link: not suppressed (fails -W).
 
 # -- intersphinx -------------------------------------------------------------
 intersphinx_mapping = {
@@ -137,3 +139,5 @@ notfound_urls_prefix = "/CentrifugalPump/"
 # -- linkcheck ---------------------------------------------------------------
 # app/ is the web app, deployed beside the docs only on GitHub Pages.
 linkcheck_ignore = [r"^app/$"]
+# GitHub builds heading anchors in the browser; linkcheck cannot see them.
+linkcheck_anchors_ignore_for_url = [r"https://github\.com/"]

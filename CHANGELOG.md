@@ -356,6 +356,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   hand-copied, `tests/test_docs_tokens.py` guards it).  Dark mode keeps Furo's palette.
   CI and Pages run `node web/scripts/tokens.mjs` before Sphinx so the icon exists —
   005_documentation-refresh sprint 7.
+- Project history (decision records, sprint records, reviews, NEXT_STEPS) is no longer
+  published on the documentation site; the files stay in the repository and the landing
+  page links them on GitHub.  Broken internal links now fail the docs build
+  (`myst.xref_missing` is no longer suppressed) — 005_documentation-refresh, owner
+  decision after sprint 7.
 - Compliance table columns read **Rated | Test** (were Predicted / Actual).
 - **File > New** menu item renamed from *"New pipeline"* to *"New (empty canvas)"*
   and now calls `new_project()` instead of `build_default_pipeline()`.

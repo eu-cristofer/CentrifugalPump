@@ -210,7 +210,7 @@ into one consolidated report (the A/B two-pump case).
 The browser runs the same Python.  Graph evaluation lives in `pumpflow/engine.py`, which
 imports no Qt, so the desktop canvas, `export_cli`, the tests and the browser share it.
 `pumpflow/webapi.py` is the JSON boundary; the TypeScript side only draws and edits
-settings, and never computes (ADR [0013](adr/0013-web-version-pyodide.md), UI_SPEC §13).
+settings, and never computes (ADR [ADR 0013](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/adr/0013-web-version-pyodide.md), UI_SPEC §13).
 
 ```mermaid
 flowchart LR

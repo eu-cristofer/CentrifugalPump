@@ -104,7 +104,7 @@ worst tested speed (`test_speed_tol = 0.03`) as the **Test speed** row.
 
 Every check above is made by {py:func}`~pump.acceptance.evaluate_performance`, used by both the
 library's `PerformanceChecker` and the workbench's Compliance node
-([ADR 0012](../adr/0012-single-performance-verdict-engine.md)).  Each row is `pass`,
+([ADR 0012](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/adr/0012-single-performance-verdict-engine.md)).  Each row is `pass`,
 `fail`, `info` (reported, not judged) or `not evaluated` (required but not computable;
 the reason is in the row's note).  The verdict is:
 
