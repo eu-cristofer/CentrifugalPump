@@ -11,6 +11,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Project **005_documentation-refresh** registered (`docs/changes/005_documentation-refresh/`):
+  accurate entry points and setup, reader-based navigation, and the docs styled with the
+  existing PumpFlow tokens and icon (no new brand assets).
 - **Client NPSH limit line** (`pump.npsh.max_allowed_npshr`): the highest NPSHr the client
   margin rule allows (NPSHa − margin, or NPSHa / ratio; the lower governs), drawn on the
   desktop and web NPSH charts with its rule in the label.  None under API 610 alone.

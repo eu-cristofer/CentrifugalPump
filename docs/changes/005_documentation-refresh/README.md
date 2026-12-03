@@ -1,0 +1,61 @@
+# 005_documentation-refresh — accurate docs in the PumpFlow identity
+
+Makes the public documentation accurate, easy to navigate and visibly part of PumpFlow.
+Content comes first: one consistent introduction, commands that match the manifests,
+public setup separated from maintainer setup, and claims checked against the code and
+the standards data.  Then the site is regrouped by reader (get started, engineering and
+training, developer reference, project history) and styled with the identity that
+already exists: `pump/design/tokens.json` and the impeller icon built by
+`web/scripts/tokens.mjs`.  No new logo, palette, brand name or legal notice.
+
+See [MOTIVATION.md](MOTIVATION.md) for the why, the decisions and the risks.
+
+Status: active · Branch: docs/documentation-refresh · Baseline: origin/main 41682b4
+
+# 005_documentation-refresh — Loop Protocol
+
+Each run MUST:
+1. Read this README top to bottom. Pick the FIRST sprint whose checkbox is `[ ]`.
+    Never skip ahead; never start a sprint whose predecessor is unchecked.
+2. Open its sprint-N.md and verify the "Assumes" line against the code. If an
+   assumption fails, fix forward only if trivial; otherwise write
+   `BLOCKED: <reason>` under the tracker line and STOP (do not tick).
+3. Implement exactly the sprint's scope (via `/sprint-loop next 005_documentation-refresh` or
+   `/sprint-loop run 005_documentation-refresh`: the hosted drafter drafts, the orchestrator
+   reviews/applies). Resist scope creep.
+4. Run the sprint's Acceptance commands — all must pass.
+5. Update the changelog (one bullet per user-visible change).
+6. Tick the checkbox `[x]` and append `— done YYYY-MM-DD`.
+7. Commit in one commit: `005_documentation-refresh sprint N: <title>`.
+8. When all sprints are checked, mark the project `Status: ready to archive` and
+   archive it later with `/sprint-loop archive 005_documentation-refresh`.
+
+## Standing rules (every sprint)
+
+- **Reuse the existing identity.**  Colours, fonts, spacing and radii come only from
+  `pump/design/tokens.json`; the icon only from `web/scripts/tokens.mjs`.  No hex values
+  outside generated files, no redrawn logo, no new palette.
+- **Names.**  "CentrifugalPump" is the project, site and Python library; "PumpFlow" is the
+  desktop and web app; its subtitle stays "API 610 Pump Performance Workbench".
+- **No legal additions.**  No `™`, `®`, trademark policy or `NOTICE` file without the
+  owner's approval.  Third-party names (API 610, HI, client standards, Sphinx, Furo) only
+  describe what they are.
+- **Public repo.**  Nothing from the private data repo or the report toolkit: no real
+  names, company logos, report forms or standard text.  Quote standards by clause number
+  and short phrase only.  Leak-scan docs before each commit.
+- **Docs only.**  No physics, verdict, report-template or app UI change.  A doc error that
+  is really a code error becomes an entry in `docs/changes/NEXT_STEPS.md`, not a fix here.
+- **Keep URLs.**  Pages are not moved or renamed in this project.
+- **Untracked `docs/_static/pump_types/`** is owner work of unknown origin: never stage,
+  edit or delete it.
+- **Gates.**  `sphinx-build -W -b html docs docs/_build/html` and
+  `pytest tests/test_design_tokens.py` green after every sprint.
+
+## Tracker
+
+- [ ] [Sprint 1 — Baseline and content audit](sprint-1.md)
+- [ ] [Sprint 2 — Setup, safety and one introduction](sprint-2.md)
+- [ ] [Sprint 3 — Claims, names and links](sprint-3.md)
+- [ ] [Sprint 4 — Navigation by reader](sprint-4.md)
+- [ ] [Sprint 5 — Identity pilot: tokens, icon, two pages](sprint-5.md)
+- [ ] [Sprint 6 — Roll out, document and verify](sprint-6.md)

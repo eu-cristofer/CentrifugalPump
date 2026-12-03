@@ -156,6 +156,7 @@ purchaser specified a tolerance.
 Delivered: [002_web](docs/changes/002_web/README.md), the offline browser version (witness flow first).
 In progress: [003_public-split](docs/changes/003_public-split/README.md), public code repo + private data repo + GitHub Pages.
 How to build, serve and install it: [docs/web.md](docs/web.md).
+Active: [005_documentation-refresh](docs/changes/005_documentation-refresh/README.md), accurate docs in the PumpFlow identity.
 Published from `main` on GitHub Pages: documentation at `https://<owner>.github.io/CentrifugalPump/`,
 the web app at `…/CentrifugalPump/app/`.
 

@@ -1,0 +1,66 @@
+# 005_documentation-refresh — motivation
+
+## The problem
+
+The documentation is rich but hard to trust and hard to enter:
+
+- **Three introductions disagree.**  `README.md`, `docs/README.md` and `docs/index.rst`
+  describe the project differently; `docs/README.md` still says "7 widget nodes" while
+  `pumpflow/nodes/registry.py` registers 18, and several pages present reports as
+  `.docx`-only.
+- **Public and maintainer setup are mixed.**  The README asks every reader to clone the
+  private data repo beside this one, and lists the leak-guard bypass next to normal
+  usage, while project policy forbids it for public pushes.
+- **Commands drift from the manifests.**  Some pages install `PySide6` by hand instead of
+  the `.[gui]` extra.
+- **Claims age.**  Standards-verification sentences, project status labels and a
+  placeholder Pages URL (`<owner>`) need checking against `pump/standards/*.toml`, the
+  trackers and `pages.yml`.
+- **Navigation mixes audiences.**  Sprints, reviews and records sit beside concepts and
+  training, so a newcomer cannot tell learning material from history.
+- **The site ignores the app's identity.**  A token-driven design system exists
+  (`pump/design/tokens.json`, `docs/design-system.md`, the generated impeller icon) and
+  the web app uses it, but `docs/conf.py` runs plain Furo with no logo or brand colours.
+- **A green build hides broken references.**  `docs/conf.py` suppresses
+  `myst.xref_missing`, so a passing `-W` build does not prove the links work.
+
+## The approach
+
+1. Measure first (baseline build, link check, unsuppressed reference warnings,
+   screenshots) and audit every claim against an executable source.
+2. Fix content before style: setup and safety, one introduction, commands, claims, names.
+3. Regroup the table of contents by reader without moving files.
+4. Pilot the existing identity on two pages, then roll it out.
+
+## Decisions
+
+- 2026-12-03 — **Reuse, don't invent.**  Styling derives from `tokens.json` at build time;
+  the docs icon is the one `web/scripts/tokens.mjs` generates.  No hand-copied colours.
+- 2026-12-03 — **Names:** CentrifugalPump = project, site, library; PumpFlow = app.
+- 2026-12-03 — **No trademark claims.**  No asset or file in the repo establishes a
+  trademark; the Apache 2.0 licence (§6) grants no trademark rights.  No `™`/`®` or
+  `NOTICE` without owner approval.
+- 2026-12-03 — **Keep Furo** and its reading layout, accessibility and dark mode.  Light
+  mode uses token colours; dark mode keeps Furo's palette with a contrast-checked accent
+  (tokens define a light theme only).
+- 2026-12-03 — **Icon build order (default):** run `node web/scripts/tokens.mjs` before
+  Sphinx in the docs jobs (it uses only Node built-ins), rather than copying the icon's
+  geometry into Python.
+- 2026-12-03 — **No page moves**, so published URLs stay valid.
+- 2026-12-03 — **Status colours** (`ok-green`, `reject-red`, `banner-*`) only in
+  engineering-verdict examples, always beside the word PASS, FAIL or unverified.
+- Open: the external "PumpFlow design-system artifact" (brand book) named in
+  `docs/design-system.md` is not in the repo; it is a reference only if the owner provides
+  it, and the repo's tokens stay the source of truth.
+
+## Risks
+
+| Risk | Mitigation |
+|---|---|
+| Unsuppressed checks surface many old broken links | Fix those on main reading paths; list the rest as deferred in NEXT_STEPS |
+| Moving pages breaks published URLs | No moves in this project |
+| Styling scope grows | Pilot on two pages, reviewed before roll-out |
+| A doc error is really a code error | Separate NEXT_STEPS entry; docs state only verified behaviour |
+| Polished pages make stale claims look authoritative | Content sprints precede the style sprints |
+| Generated CSS or icon drifts from the tokens | Generated at build time, git-ignored, never edited |
+| Confidential material reaches the public site | Leak scan of sources and built site before each commit |
