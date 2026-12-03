@@ -1,6 +1,5 @@
 """
-pump
-====
+Engineering library for API 610 centrifugal pump testing and acceptance.
 
 This module provides tools for API 610 pumping system
 calculations.

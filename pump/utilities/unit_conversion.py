@@ -1,6 +1,5 @@
 """
-unit_conversion
-===============
+Pint unit conversion into the library's predefined standard units.
 
 This submodule provides utilities for handling unit conversions using the Pint library.
 

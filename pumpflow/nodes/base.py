@@ -1,6 +1,5 @@
 """
-nodes.base
-==========
+Qt-agnostic base class for the logic of a workbench node.
 
 The Qt-agnostic logic of a widget node.  A node declares typed input/output
 ports, owns its ``settings`` dict, and implements :meth:`compute` — which reads
@@ -26,6 +25,23 @@ class PortSpec:
 
 
 class BaseNode:
+    """Logic of one canvas node, independent of Qt.
+
+    Subclasses override the class-level metadata: ``kind`` (registry key),
+    ``title``, ``glyph``, ``is_source`` (node has no upstream inputs) and the
+    ``inputs`` / ``outputs`` lists of :class:`PortSpec`.
+
+    Each instance owns a ``settings`` dict (seeded by
+    :meth:`default_settings`, saved by :meth:`serialize_settings`) and
+    implements :meth:`compute`, which maps gathered input payloads to
+    ``{output_port: payload}``.  After a run the node exposes ``status``
+    (one-line text), ``state`` (``idle`` / ``ok`` / ``invalid`` / ``error`` /
+    ``reject``) and, for judging nodes, ``badge`` and ``badge_notes``.
+
+    :meth:`create_dialog` is the only place a node touches Qt; it imports Qt
+    locally, so the rest of the class runs headless.
+    """
+
     # class-level metadata (overridden by subclasses)
     kind: str = "base"
     title: str = "Node"

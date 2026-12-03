@@ -345,6 +345,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   The training README is a learning path with prerequisites; TR-01 and TR-02 gain a scope
   section, and every lesson links the concept pages it relies on —
   005_documentation-refresh sprint 5.
+- API reference: every section opens with where to start and links its concept page;
+  the `pumpflow` reference now covers the engine, the library binding, the browser API
+  and the headless export, and no longer claims that node classes need Qt; module
+  docstrings open with a one-line summary instead of a bare module name —
+  005_documentation-refresh sprint 6.
 - Compliance table columns read **Rated | Test** (were Predicted / Actual).
 - **File > New** menu item renamed from *"New pipeline"* to *"New (empty canvas)"*
   and now calls `new_project()` instead of `build_default_pipeline()`.

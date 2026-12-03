@@ -109,14 +109,14 @@ Columns: `ID | file:line | problem | reader impact | source checked | fix | spri
 
 | ID | file:line | problem | reader impact | source checked | fix | sprint |
 |---|---|---|---|---|---|---|
-| F-54 | docs/api/pump.rst | Six section headings with no introduction. | Readers do not know where to start. | pump.rst | One or two sentences each. | 6 |
-| F-55 | docs/api/pumpflow.rst | Only `signals`, `sample_data`, `persistence`, `nodes.base`; missing `engine`, `webapi`, `binding`, `export_cli`. | Key boundaries undocumented. | pumpflow.rst | Add them. | 6 |
-| F-56 | docs/api/pumpflow.rst:23–25 | Says concrete nodes subclass Qt dialogs and cannot be imported under mocked Qt. Stale: `BaseNode` imports no Qt (pumpflow/nodes/base.py:15–28); nodes import Qt only in `create_dialog`. | Misleads about the architecture. | pumpflow/nodes/base.py; tests/test_qt_free_engine.py | Correct the text; document node classes if they import cleanly. | 6 |
-| F-57 | docs/api/pumpflow.rst | Unchecked anchor `#pump.utilities.pressure.Pressure`. | Possible dead jump. | linkcheck | `:py:class:` role. | 6 |
-| F-58 | 24 modules (pump, unit_conversion, pressure, constants, quantity_io, point, fitting, viscosity, trim, acceptance, npsh, mechanical_run, system_curve, operating_point, catalogue, compare, vibration, test_summary, annex_m_charts, design, signals, sample_data, persistence, nodes.base) | First docstring line is only the module name. | API pages open with a bare word. | Module docstrings | One-line summary each. | 6 |
-| F-59 | pump/performance_curve.py | First docstring line "peroformance_curve" (misspelt). | Looks careless. | Module docstring | Real summary. | 6 |
-| F-60 | pump/utilities/report.py | No module docstring. | Empty page header. | report.py | Add one. | 6 |
-| F-61 | pump.design.rgba_hex; pumpflow.persistence.write_json; pumpflow.nodes.base.BaseNode | Public objects without docstrings. | Undocumented entries. | Introspection | Add docstrings. | 6 |
+| F-54 | docs/api/pump.rst | Six section headings with no introduction. | Readers do not know where to start. | pump.rst | fixed (sprint 6) — One or two sentences each. | 6 |
+| F-55 | docs/api/pumpflow.rst | Only `signals`, `sample_data`, `persistence`, `nodes.base`; missing `engine`, `webapi`, `binding`, `export_cli`. | Key boundaries undocumented. | pumpflow.rst | fixed (sprint 6) — Add them. | 6 |
+| F-56 | docs/api/pumpflow.rst:23–25 | Says concrete nodes subclass Qt dialogs and cannot be imported under mocked Qt. Stale: `BaseNode` imports no Qt (pumpflow/nodes/base.py:15–28); nodes import Qt only in `create_dialog`. | Misleads about the architecture. | pumpflow/nodes/base.py; tests/test_qt_free_engine.py | fixed (sprint 6) — Correct the text; document node classes if they import cleanly. | 6 |
+| F-57 | docs/api/pumpflow.rst | Unchecked anchor `#pump.utilities.pressure.Pressure`. | Possible dead jump. | linkcheck | fixed (sprint 6) — `:py:class:` role. | 6 |
+| F-58 | 24 modules (pump, unit_conversion, pressure, constants, quantity_io, point, fitting, viscosity, trim, acceptance, npsh, mechanical_run, system_curve, operating_point, catalogue, compare, vibration, test_summary, annex_m_charts, design, signals, sample_data, persistence, nodes.base) | First docstring line is only the module name. | API pages open with a bare word. | Module docstrings | fixed (sprint 6) — One-line summary each. | 6 |
+| F-59 | pump/performance_curve.py | First docstring line "peroformance_curve" (misspelt). | Looks careless. | Module docstring | fixed (sprint 6) — Real summary. | 6 |
+| F-60 | pump/utilities/report.py | No module docstring. | Empty page header. | report.py | fixed (sprint 6) — Add one. | 6 |
+| F-61 | pump.design.rgba_hex; pumpflow.persistence.write_json; pumpflow.nodes.base.BaseNode | Public objects without docstrings. | Undocumented entries. | Introspection | fixed (sprint 6) — Add docstrings. | 6 |
 
 ### Sprint 7: identity
 
