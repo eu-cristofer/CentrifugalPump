@@ -6,9 +6,13 @@ myst:
 
 # Affinity laws
 
+This page shows how a pump curve changes when the speed or impeller diameter changes. A
+witness needs it whenever a test runs at a slightly different speed from rated and the results
+must be corrected to rated speed, or when a trim or VFD speed is proposed for a duty.
+
 How a pump's curve changes with **speed** (a VFD, or a test run at a slightly
 different speed than rated) and with **impeller diameter** (a trim).  The library
-applies them in `PerformanceCurve.to_speed` and `PerformanceCurve.to_diameter`.
+applies them in {py:meth}`~pump.performance_curve.PerformanceCurve.to_speed` and `PerformanceCurve.to_diameter`.
 
 ## The laws
 
@@ -28,7 +32,7 @@ diameter ratio $D_2/D_1$ in place of the speed ratio.
 |---|---|---|
 | Capacity | $Q$ | m³/h |
 | Head | $H$ | m |
-| Breaking power | $P$ | kW |
+| Power input (brake power; library attribute `breaking_power`) | $P$ | kW |
 | Efficiency | $\eta$ | % |
 | Speed | $N$ | rpm |
 | Impeller diameter | $D$ | mm (any length unit is accepted) |
@@ -63,12 +67,19 @@ and trim candidates of a pump selection.
 
 ## Worked notebooks
 
-- [UC-06 - affinity speed change](../../use_cases/UC-06_affinity_speed_change.ipynb)
-- [UC-07 - impeller trim](../../use_cases/UC-07_trim.ipynb)
-- [UC-01 - pump selection](../../use_cases/UC-01_selection.ipynb)
+- [UC-06 - affinity speed change](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/UC-06_affinity_speed_change.ipynb)
+- [UC-07 - impeller trim](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/UC-07_trim.ipynb)
+- [UC-01 - pump selection](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/UC-01_selection.ipynb)
 
 ## API
 
 See the {doc}`API reference <../api/pump>`: `pump.PerformanceCurve.to_speed`,
 `pump.PerformanceCurve.to_diameter`, `pump.trim`.  In the workbench the formula is
 available as a tooltip (`pumpflow/explain.py`).
+
+## See also
+
+- {doc}`head-components`, {doc}`viscosity`, {doc}`system-curve`
+- Training: {doc}`../training/TR-01-witness-performance-test`
+- [UC-06 notebook](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/UC-06_affinity_speed_change.ipynb) and [UC-07 notebook](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/UC-07_trim.ipynb)
+- API: {py:mod}`pump.performance_curve`, {py:mod}`pump.trim`

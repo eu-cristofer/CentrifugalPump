@@ -6,6 +6,10 @@ myst:
 
 # NPSH
 
+This page answers whether the suction conditions leave the pump a safe margin against
+cavitation, and how the tested NPSH3 is judged. A witness needs it for the NPSH test and
+whenever the datasheet sets an NPSH margin.
+
 Net Positive Suction Head compares what the **system** offers at the suction
 ($NPSH_a$) with what the **pump** needs ($NPSH_r$) to avoid cavitation.
 
@@ -23,7 +27,7 @@ $$
 | $v_s$ | suction velocity, $Q / (\pi D^2/4)$ | m/s (zero without the suction ID) |
 | $z_s$ | elevation of the pressure tap above the pump reference | m |
 
-The result is a length in metres.  `pump.npsh.npsh_available` takes a `pump.Pressure`
+The result is a length in metres.  {py:func}`~pump.npsh.npsh_available` takes a `pump.Pressure`
 so the gauge or absolute reference is never ambiguous.
 
 ## NPSH required, NPSH3 and the margin
@@ -51,6 +55,10 @@ so the gauge or absolute reference is never ambiguous.
    it differently (0.8 m or ratio 1.25, whichever is greater, over the whole range from
    minimum flow to rated flow), so check the revision named on the datasheet.
 
+**Verification status.**  The +0 % rule is verified for the 8th, 11th and 12th editions;
+the 10th edition was not checked, so a verdict under it is **provisional**.  The N-553
+rev E NPSH margin is verified.
+
 With no rule at all, `check_npsh` reports ratio and margin with the status `info`, never
 pass or fail.  A rule changed in the node is labelled *unverified criteria*.  See
 {doc}`acceptance-tolerances`.
@@ -66,7 +74,7 @@ P-9001A (N-553 rev E): NPSHa 2.40 m, NPSHr about 1.08 m at rated flow, so the ma
 
 ## Worked notebook
 
-[UC-05 - NPSH](../../use_cases/UC-05_npsh.ipynb): NPSHa from suction conditions with a hand
+[UC-05 - NPSH](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/UC-05_npsh.ipynb): NPSHa from suction conditions with a hand
 check, NPSHr points typed in feet and gpm, NPSH3 from a sweep, ratio, margin and verdicts
 with an illustrative rule.
 
@@ -74,3 +82,10 @@ with an illustrative rule.
 
 {doc}`API reference <../api/pump>`: `pump.npsh` (`npsh_available`, `npsh3_from_sweep`,
 `NPSHrCurve`, `npsh_margin`, `NPSHCriteria`, `check_npsh`, `plot_npsh`).
+
+## See also
+
+- {doc}`head-components`, {doc}`acceptance-tolerances`
+- Training: {doc}`../training/TR-01-witness-performance-test`, {doc}`../training/TR-03-canonical-case-vendor-record-to-report`
+- [UC-05 notebook](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/UC-05_npsh.ipynb)
+- API: {py:mod}`pump.npsh`

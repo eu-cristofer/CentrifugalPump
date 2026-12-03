@@ -96,14 +96,14 @@ Columns: `ID | file:line | problem | reader impact | source checked | fix | spri
 
 | ID | file:line | problem | reader impact | source checked | fix | sprint |
 |---|---|---|---|---|---|---|
-| F-41 | docs/concepts/*.md | No links to other concepts, training lessons or notebooks; no "See also". | Dead ends. | Matrix §4 | Add "See also". | 5 |
-| F-42 | docs/concepts/*.md | API names are backticked code, not links to `api/pump`. | Cannot jump to the reference. | Matrix §4 | MyST `{py:class}` / `{py:meth}` roles. | 5 |
-| F-43 | docs/concepts/acceptance-tolerances.md; mechanical-run.md | No assumptions/limits section. | Limits hidden in prose. | Matrix §4 | Add one. | 5 |
-| F-44 | docs/concepts/vibration.md | No note that 11th/12th vibration limits (incl. high-speed) are unverified. | Witnesses may trust provisional limits. | api610.toml:208, 220, 306, 318 | Add a provisional note; check mechanical-run.md too. | 5 |
-| F-45 | docs/concepts/affinity.md:25 | Table label "Breaking power". | Non-standard term (brake power / power input). | affinity.md | Label wording only; `breaking_power` stays. | 5 |
-| F-51 | docs/training/README.md | "Before you start" omits system-curve, viscosity, vibration; no order or prerequisites per module. | No learning path. | Matrix §4 | Learning-path table. | 5 |
-| F-52 | docs/training/TR-01, TR-02 | No limits section; no "See also". | As F-41/F-43. | Matrix §4 | Add both. | 5 |
-| F-53 | docs/training/*.md | Steps do not link the concept pages they rely on. | Lost context. | Matrix §4 | Link each step. | 5 |
+| F-41 | docs/concepts/*.md | No links to other concepts, training lessons or notebooks; no "See also". | Dead ends. | Matrix §4 | fixed (sprint 5) — Add "See also". | 5 |
+| F-42 | docs/concepts/*.md | API names are backticked code, not links to `api/pump`. | Cannot jump to the reference. | Matrix §4 | fixed (sprint 5) — MyST `{py:class}` / `{py:meth}` roles. | 5 |
+| F-43 | docs/concepts/acceptance-tolerances.md; mechanical-run.md | No assumptions/limits section. | Limits hidden in prose. | Matrix §4 | fixed (sprint 5) — Add one. | 5 |
+| F-44 | docs/concepts/vibration.md | No note that 11th/12th vibration limits (incl. high-speed) are unverified. | Witnesses may trust provisional limits. | api610.toml:208, 220, 306, 318 | fixed (sprint 5) — Add a provisional note; check mechanical-run.md too. | 5 |
+| F-45 | docs/concepts/affinity.md:25 | Table label "Breaking power". | Non-standard term (brake power / power input). | affinity.md | fixed (sprint 5) — Label wording only; `breaking_power` stays. | 5 |
+| F-51 | docs/training/README.md | "Before you start" omits system-curve, viscosity, vibration; no order or prerequisites per module. | No learning path. | Matrix §4 | fixed (sprint 5) — Learning-path table. | 5 |
+| F-52 | docs/training/TR-01, TR-02 | No limits section; no "See also". | As F-41/F-43. | Matrix §4 | fixed (sprint 5) — Add both. | 5 |
+| F-53 | docs/training/*.md | Steps do not link the concept pages they rely on. | Lost context. | Matrix §4 | fixed (sprint 5) — Link each step. | 5 |
 
 ### Sprint 6: API reference
 

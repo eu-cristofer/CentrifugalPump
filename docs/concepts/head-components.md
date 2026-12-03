@@ -6,8 +6,11 @@ myst:
 
 # Head components and efficiency
 
+This page explains how total head and efficiency are worked out from the test readings. A
+witness needs it to check the head and efficiency on each row of the test sheet.
+
 The head a pump develops is measured with two pressure gauges, but it has three
-components.  `pump.TestPoint` computes all of them.
+components.  {py:class}`~pump.point.TestPoint` computes all of them.
 
 ## Total head
 
@@ -50,15 +53,16 @@ $$
 \eta = \frac{P_{hyd}}{P_{shaft}} = \frac{\rho\, g\, Q\, H}{P_{shaft}}
 $$
 
-$P_{shaft}$ is the breaking (motor output) power; `TestPoint.hydraulic_power` is
-$\rho g Q H$.  The efficiency is expressed in percent.
+$P_{shaft}$ is the power input (brake power, motor output power; library attribute
+`breaking_power`); `TestPoint.hydraulic_power` is $\rho g Q H$.  The efficiency is
+expressed in percent.
 
 ## Worked notebooks
 
-- [UC-02 - performance verification (P-9001A, native units)](../../use_cases/UC-02_performance_verification.ipynb)
+- [UC-02 - performance verification (P-9001A, native units)](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/UC-02_performance_verification.ipynb)
   computes the head per row, the complete head with velocity and elevation, and the
   efficiency.
-- [UC-00 - working in the engineer's units](../../use_cases/UC-00_utilities_demo.ipynb)
+- [UC-00 - working in the engineer's units](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/UC-00_utilities_demo.ipynb)
 
 ## API
 
@@ -66,3 +70,10 @@ $\rho g Q H$.  The efficiency is expressed in percent.
 `elevation_head`, `compute_head`, `compute_hydraulic_power`, `compute_efficiency`) and
 `pump.Pressure`.  In the workbench the *Head* column header of the Test Points table
 and the formula tooltips use the text of `pumpflow/explain.py`.
+
+## See also
+
+- {doc}`affinity`, {doc}`acceptance-tolerances`, {doc}`npsh`
+- Training: {doc}`../training/TR-01-witness-performance-test`
+- [UC-02 notebook](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/UC-02_performance_verification.ipynb)
+- API: {py:mod}`pump.point`

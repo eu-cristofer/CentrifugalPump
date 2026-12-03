@@ -6,8 +6,12 @@ myst:
 
 # Viscosity correction (HI 9.6.7)
 
+This page answers how a curve measured on water translates to the viscous liquid the pump
+will actually handle.  A witness needs it when the test was on water but the service liquid
+is viscous.
+
 A pump tested on water performs differently on a viscous liquid: less head and
-efficiency, more power.  `PerformanceCurve.to_viscous` corrects a water curve with the
+efficiency, more power.  {py:meth}`~pump.performance_curve.PerformanceCurve.to_viscous` corrects a water curve with the
 Hydraulic Institute method (ANSI/HI 9.6.7, ISO TR 17766).
 
 ## Equations
@@ -26,9 +30,9 @@ C_\eta = B^{-0.0547\,B^{0.69}}
 $$
 
 Each point of the water curve becomes $Q\,C_Q$, $H\,C_H(Q/Q_{BEP})$ and $\eta\,C_\eta$;
-the breaking power is recomputed from the viscous density,
-$P = \rho\, g\, Q_{vis}\, H_{vis}/\eta_{vis}$.  At the BEP $C_H = C_Q$, and at shut-off
-$C_H = 1$.
+the power input (brake power, library attribute `breaking_power`) is recomputed from the
+viscous density, $P = \rho\, g\, Q_{vis}\, H_{vis}/\eta_{vis}$.  At the BEP $C_H = C_Q$, and
+at shut-off $C_H = 1$.
 
 | Symbol | Meaning | Library unit |
 |---|---|---|
@@ -53,7 +57,7 @@ $C_H = 1$.
 
 ## Worked notebook
 
-[Viscosity HI 9.6.7](../../use_cases/viscosity_HI967.ipynb): B and the factors for a 100 cSt oil
+[Viscosity HI 9.6.7](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/viscosity_HI967.ipynb): B and the factors for a 100 cSt oil
 (checked by hand), the corrected curve and BEP, the $B \le 1$ identity, the effect of the
 number of stages and the $B \ge 40$ warning.
 
@@ -62,3 +66,9 @@ number of stages and the $B \ge 40$ warning.
 {doc}`API reference <../api/pump>`: `pump.viscosity` (`b_parameter`, `correction_factors`),
 `pump.PerformanceCurve.bep`, `pump.PerformanceCurve.to_viscous`.  The Correction node of the
 workbench shows $B$ and the factors, with the formula as a tooltip.
+
+## See also
+
+- {doc}`affinity`, {doc}`head-components`
+- [Viscosity HI 9.6.7 notebook](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/viscosity_HI967.ipynb)
+- API: {py:mod}`pump.viscosity`

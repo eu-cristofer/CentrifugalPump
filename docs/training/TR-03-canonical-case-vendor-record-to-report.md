@@ -75,6 +75,8 @@ the datasheet is not defensible.
 
 ## 4 · Lesson 3: the NPSH curve fit
 
+Concept: {doc}`../concepts/npsh`.
+
 API 610 fixes the fit for **head and power** only: least squares, "typically, not less
 than a third order" (12th 8.3.3.4; the 11th says third or fourth order).  The NPSH3-vs-flow
 curve is left to HI 14.6 / ISO 9906, and HI 14.6 (14.6.3.4) asks only for a "best-fit"
@@ -107,6 +109,8 @@ N-553 rev E 7.3 (≥ 0.8 m and ≥ 1.15).
 
 ## 5 · Lesson 4: a limit the tool marks *unverified*
 
+Concept: {doc}`../concepts/vibration`.
+
 P-9001B runs at about 10 200 r/min, so the 12th edition's high-speed rule (Figure 35)
 raises the vibration limit above the basic 3.0 / 2.0 mm/s of Table 8.  The tool computed
 4.1 mm/s overall and 2.7 mm/s discrete, but marks the 12th-edition vibration table as
@@ -121,6 +125,8 @@ Also note the frequency band: the vendor's overall value covered 0-10 kHz, wider
 5-1000 Hz of 12th 6.9.4.2, so the comparison errs on the safe side.
 
 ## 6 · Lesson 5: what is missing is a finding
+
+Concept: {doc}`../concepts/mechanical-run`.
 
 The mechanical run had pressurized lubrication but **no oil or bearing temperatures**.
 The oil-rise rule exists in every edition:
@@ -205,3 +211,10 @@ workbench appendix (node status lines and charts) · the vendor record as an ann
 6. Only if a rising curve is specified or parallel operation without individual flow
    control is specified (TR-01 §4).  Otherwise it is a comment: confirm the operating
    mode and ask the vendor about stability.
+
+## See also
+
+- Other modules: {doc}`TR-01-witness-performance-test`,
+  {doc}`TR-02-witness-with-the-browser`.
+- Concepts: {doc}`../concepts/acceptance-tolerances`, {doc}`../concepts/npsh`,
+  {doc}`../concepts/vibration`, {doc}`../concepts/mechanical-run`.

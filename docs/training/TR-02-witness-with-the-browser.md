@@ -11,6 +11,14 @@ no network, and export the reports.  The checks themselves (which tolerance appl
 to ask) are in [TR-01](TR-01-witness-performance-test.md); the browser gives the same
 verdicts as the desktop workbench.
 
+## Scope and limits
+
+- Covers installing, working offline and exporting in the browser version; the
+  acceptance rules themselves are taught in TR-01.
+- Exports Word, HTML (print to PDF) and the test data summary (.xlsx); the LaTeX PDF is
+  made by the desktop app only.
+- The browser does not keep your project: the saved `.pumpflow` file is the only copy.
+
 ---
 
 ## 1 · Install once, at the office
@@ -71,3 +79,10 @@ first load the app makes no network request.  The host only delivers the app fil
 never sees a project or a report.
 
 See [`docs/web.md`](../web.md) for building, serving and troubleshooting.
+
+## See also
+
+- Other modules: {doc}`TR-01-witness-performance-test`,
+  {doc}`TR-03-canonical-case-vendor-record-to-report`.
+- Concepts: {doc}`../concepts/acceptance-tolerances`, {doc}`../concepts/mechanical-run`.
+- The web version: {doc}`../web`.

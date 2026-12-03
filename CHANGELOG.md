@@ -338,6 +338,13 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   addresses show a 404 page with links home (`sphinx-notfound-page`, added to the
   `docs` extra), and the main pages carry a search description —
   005_documentation-refresh sprint 4.
+- Concept and training pages read as one course: each concept page says when a witness
+  needs it, has an "Assumptions and limits" section, marks unverified criteria as
+  provisional (the 11th/12th-edition vibration limits now say so), links its API entries,
+  and ends with "See also" (related concepts, the lesson, the notebook, the module).
+  The training README is a learning path with prerequisites; TR-01 and TR-02 gain a scope
+  section, and every lesson links the concept pages it relies on —
+  005_documentation-refresh sprint 5.
 - Compliance table columns read **Rated | Test** (were Predicted / Actual).
 - **File > New** menu item renamed from *"New pipeline"* to *"New (empty canvas)"*
   and now calls `new_project()` instead of `build_default_pipeline()`.

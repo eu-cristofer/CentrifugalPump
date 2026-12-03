@@ -61,7 +61,7 @@ Each run MUST:
 - [x] [Sprint 2 — Setup, safety and one introduction](sprint-2.md) — done 2026-12-03
 - [x] [Sprint 3 — Claims, names and links](sprint-3.md) — done 2026-12-03
 - [x] [Sprint 4 — Navigation and site features](sprint-4.md) — done 2026-12-03
-- [ ] [Sprint 5 — Concept and training page quality](sprint-5.md)
+- [x] [Sprint 5 — Concept and training page quality](sprint-5.md) — done 2026-12-03
 - [ ] [Sprint 6 — API reference quality](sprint-6.md)
 - [ ] [Sprint 7 — Identity pilot: tokens, icon, two pages](sprint-7.md)
 - [ ] [Sprint 8 — Roll out, reader-test and verify](sprint-8.md)
