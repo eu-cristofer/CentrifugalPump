@@ -11,6 +11,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Edition-12 classification source contracts and semantic requirements for original
+  subtype schematics (007 sprint 1); no runtime or acceptance behavior changed.
 - Project **007_api610-pump-type-schematics** registered: original subtype-specific
   construction schematics, edition-12 source review, scoped measurement guidance,
   special-consideration notices and shared training integration; five planned sprints.

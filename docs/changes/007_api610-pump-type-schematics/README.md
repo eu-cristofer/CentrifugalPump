@@ -2,7 +2,7 @@
 
 Build on the completed visual guide with original subtype-specific engineering schematics for OH1–OH6, BB1–BB5 and VS1–VS7, including BB1-A/BB1-B presentation variants. Verify defining features, special considerations and measurement guidance against API 610, 12th edition, then share them across web, desktop, documentation and training. Classification is not proof of full equipment compliance; drawings are independently designed, not traced or reproduced API figures.
 
-Status: registered · Approved: 2026-12-03 · Branch: feat/api610-pump-type-schematics
+Status: active · Approved: 2026-12-03 · Branch: feat/api610-pump-type-schematics
 
 Baseline: `f6768ff`, parent `feat/pump-type-visual-guide`. The highest active/archive number found is 006. Keep [006](../006_pump-type-visual-guide/README.md) and its completed tracker/evidence unchanged. See [MOTIVATION.md](MOTIVATION.md).
 
@@ -42,11 +42,11 @@ Commands below run from `CentrifugalPump/` in `pump`, Python 3.12+, editable `.[
 
 Every sprint runs `git diff --check` and leak-scans all actual edited public paths with the private word list. Never publish private scan matches/case logs. Black-check new clean helpers and add them to the CI allowlist; avoid unrelated formatting. Required GUI checks execute, not silently skip; long-running tests need sufficient timeout/background execution. Real-case check runs from workspace root with the verified interpreter; aggregate evidence only.
 
-Registration authorizes sprint 0 and its commit only, not implementation or push. New test/helper paths in specs are planned deliverables. Root README/changelog and Sphinx planning-folder exclusion are registration integration, not completed functionality.
+Registration authorized sprint 0; the subsequent run invocation authorizes implementation and sprint commits, not push. New test/helper paths in specs are planned deliverables. Root README/changelog and Sphinx planning-folder exclusion are registration integration, not completed functionality.
 
 ## Tracker
 
-- [ ] [Sprint 1 — Technical definitions and source contracts](sprint-1.md)
+- [x] [Sprint 1 — Technical definitions and source contracts](sprint-1.md) — done 2026-12-03
 - [ ] [Sprint 2 — Original parametric construction schematics](sprint-2.md)
 - [ ] [Sprint 3 — Measurement-view verification](sprint-3.md)
 - [ ] [Sprint 4 — Shared guide, documentation and training](sprint-4.md)
