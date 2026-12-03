@@ -63,5 +63,8 @@ Each run MUST:
 - [x] [Sprint 4 — Navigation and site features](sprint-4.md) — done 2026-12-03
 - [x] [Sprint 5 — Concept and training page quality](sprint-5.md) — done 2026-12-03
 - [x] [Sprint 6 — API reference quality](sprint-6.md) — done 2026-12-03
-- [ ] [Sprint 7 — Identity pilot: tokens, icon, two pages](sprint-7.md)
+- [x] [Sprint 7 — Identity pilot: tokens, icon, two pages](sprint-7.md) — done 2026-12-03
+  Owner review: PENDING (pilot pages: landing page and TR-01; build with
+  `node web/scripts/tokens.mjs` then `sphinx-build -b html docs docs/_build/html`).
 - [ ] [Sprint 8 — Roll out, reader-test and verify](sprint-8.md)
+  BLOCKED: awaiting the owner's review of the sprint 7 identity pilot (sprint 8 Assumes).

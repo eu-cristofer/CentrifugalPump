@@ -350,6 +350,12 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   and the headless export, and no longer claims that node classes need Qt; module
   docstrings open with a one-line summary instead of a bare module name —
   005_documentation-refresh sprint 6.
+- The documentation site wears PumpFlow's identity: the impeller icon as logo and
+  favicon, and Furo's light-mode colours and fonts mapped onto CSS properties generated
+  at build time from `pump/design/tokens.json` (`docs/_ext/pumpflow_theme.py`; nothing
+  hand-copied, `tests/test_docs_tokens.py` guards it).  Dark mode keeps Furo's palette.
+  CI and Pages run `node web/scripts/tokens.mjs` before Sphinx so the icon exists —
+  005_documentation-refresh sprint 7.
 - Compliance table columns read **Rated | Test** (were Predicted / Actual).
 - **File > New** menu item renamed from *"New pipeline"* to *"New (empty canvas)"*
   and now calls `new_project()` instead of `build_default_pipeline()`.

@@ -30,6 +30,8 @@ Not verified by this audit (no browser available): search quality, mobile layout
 
 **After sprint 3:** hidden reference warnings 30 → 17, none on the reading paths (the rest are history pages, F-46–F-50); linkcheck 48 working, 0 redirected, 0 broken, 1 ignored (`app/`), 7 unchecked anchors (history pages and `api/pumpflow`, F-57).
 
+**Sprint 7 contrast (WCAG, light mode, from `pump.design` values):** links `accent` on `surface` 5.2:1, hover `accent-hover` 6.1:1, body text 13.0:1, secondary text 5.9:1, headings `title-bg` 11.6:1, code text on `mono-bg` 12.2:1, table text on `surface-muted` 11.6:1 — all above 4.5:1.  Dark mode: `accent` on Furo's dark background is 3.5:1 (below 4.5:1), so dark mode keeps Furo's palette.  Screenshots were not taken by the agent (no browser); the owner reviews the pilot in a local build.
+
 Pages reviewed in detail: `README.md`, `docs/README.md`, `docs/index.rst`, `docs/overview.md`, `docs/RUN_AND_TEST.md`, `docs/BUILD.md`, `docs/web.md`, `docs/ARCHITECTURE.md`, `docs/concepts/*.md`, `docs/training/*.md`, `docs/api/pump.rst`, `docs/api/pumpflow.rst`. Historical pages (ADRs, sprints, `changes/001_masterpiece`, product, reviews, `REMOVAL_MAP`) were checked through the build and linkcheck output only.
 
 ## 2. Findings
@@ -122,8 +124,8 @@ Columns: `ID | file:line | problem | reader impact | source checked | fix | spri
 
 | ID | file:line | problem | reader impact | source checked | fix | sprint |
 |---|---|---|---|---|---|---|
-| F-38 | docs/conf.py:86–87; docs/_static | No logo or favicon; brand is plain text; no token colours. | The site does not look like PumpFlow. | Identity inventory §3 | Logo/favicon from the generated impeller icon; token CSS. | 7 |
-| F-63 | web/public/icon.svg | Generated icon is git-ignored (.gitignore:238); the docs need a build step to reuse it. | Affects F-38. | tokens.mjs:72–81 | Run `node web/scripts/tokens.mjs` before Sphinx in CI and Pages. | 7 |
+| F-38 | docs/conf.py:86–87; docs/_static | No logo or favicon; brand is plain text; no token colours. | The site does not look like PumpFlow. | Identity inventory §3 | fixed (sprint 7) — Logo/favicon from the generated impeller icon; token CSS. | 7 |
+| F-63 | web/public/icon.svg | Generated icon is git-ignored (.gitignore:238); the docs need a build step to reuse it. | Affects F-38. | tokens.mjs:72–81 | fixed (sprint 7) — Run `node web/scripts/tokens.mjs` before Sphinx in CI and Pages. | 7 |
 
 ### Sprint 8: verification
 
