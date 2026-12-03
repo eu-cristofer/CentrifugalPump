@@ -11,6 +11,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Project **007_api610-pump-type-schematics** registered: original subtype-specific
+  construction schematics, edition-12 source review, scoped measurement guidance,
+  special-consideration notices and shared training integration; five planned sprints.
 - Pump-type visual-guide delivery verified (006 sprint 6): full Python suite,
   web parity, cached-browser and native desktop checks; public evaluation protocol.
 - Source-derived 18-code documentation gallery and TR-04 hands-on identification

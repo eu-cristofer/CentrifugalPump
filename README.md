@@ -161,6 +161,8 @@ Delivered: [006_pump-type-visual-guide](docs/changes/006_pump-type-visual-guide/
 shared pump-type illustrations for web/desktop selection, a
 [visual gallery](docs/concepts/pump-types.md) and
 [TR-04 training](docs/training/TR-04-pump-types-and-measurement-locations.md).
+Planned follow-up: [007_api610-pump-type-schematics](docs/changes/007_api610-pump-type-schematics/README.md),
+original subtype schematics and technical review against API 610, 12th edition.
 Published from `main` on GitHub Pages: documentation at `https://<owner>.github.io/CentrifugalPump/`,
 the web app at `…/CentrifugalPump/app/`.
 
