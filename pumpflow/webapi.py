@@ -1051,6 +1051,14 @@ def pump_types() -> list:
     return [[code, desc] for code, desc in PUMP_TYPES.items()]
 
 
+def pump_type_catalog(lang: str = "en") -> dict:
+    """Shared original-artwork catalog; no evaluation or settings changes."""
+    from pump.pump_types import catalog, guide_labels
+
+    language = "pt" if (lang or "").lower().replace("_", "-").strip().split("-")[0] == "pt" else "en"
+    return {"language": language, "entries": catalog(language), "labels": guide_labels(language)}
+
+
 def pump_type_hint(code: Optional[str]) -> str:
     """Vibration locations and limit table of a pump type (the Rated Point hint)."""
     from pump.vibration import PUMP_TYPES

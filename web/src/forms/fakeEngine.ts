@@ -29,6 +29,7 @@ export function fakeEngine(): { [K in keyof FormEngine]: ReturnType<typeof vi.fn
     waterDensity: vi.fn(async () => 998.2),
     waterProperties: vi.fn(async () => ({ density: 997, kinematic_cst: 0.9, dynamic_cp: 0.9 })),
     pumpTypes: vi.fn(async () => [["BB2", "Between bearings"]]),
+    pumpTypeCatalog: vi.fn(async (lang: string) => ({ language: lang, entries: [], labels: {} })),
     atmosphere: vi.fn(async () => 1.01325),
     parsePaste: vi.fn(async (text: string, columns: Record<string, string>, ref: string) => ({
       rows: text

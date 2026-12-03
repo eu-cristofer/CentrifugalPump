@@ -11,6 +11,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Web pump-type preview and visual comparison with explicit confirmation,
+  read-only inherited values, guide-local en/pt and cached artwork (006 sprint 3).
 - Shared bilingual pump-type presentation catalog and five original generic
   configuration diagrams with measurement overlays and packaged provenance
   (006 sprint 2); unknown values never infer a type.

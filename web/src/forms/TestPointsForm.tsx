@@ -19,6 +19,7 @@ import type { FormProps } from "./forms.types";
 import { getNumOrNull, getStr } from "./settings";
 import { useLoaded } from "./useLoaded";
 import { useNodeForm } from "./useNodeForm";
+import PumpTypeGuide from "./PumpTypeGuide";
 
 const DEFAULT_FLUID = "__default__";
 const DEFAULT_LABEL = "Water at T_water";
@@ -322,6 +323,12 @@ export default function TestPointsForm({ nodeId, doc, result, dispatch }: FormPr
         />
       </Row>
       {view.pump_type_note && <p className="field-hint">{view.pump_type_note}</p>}
+      <PumpTypeGuide
+        value={view.pump_type_source === "rated" ? (view.pump_type ?? "") : getStr(s, "pump_type")}
+        readonly={view.pump_type_source === "rated"}
+        origin={view.pump_type_note}
+        onConfirm={(code) => update({ pump_type: code === "" ? undefined : code })}
+      />
       {fluids.length > 0 && (
         <Row label="Fluid source">
           <Select

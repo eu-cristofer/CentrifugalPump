@@ -71,6 +71,20 @@ def test_fresh_metadata():
     assert guide_labels()
 
 
+def test_web_catalog_boundary():
+    from pumpflow.webapi import pump_type_catalog, pump_types
+
+    assert pump_types() == [[code, desc] for code, desc in PUMP_TYPES.items()]
+    for lang in ("en", "pt"):
+        response = pump_type_catalog(lang)
+        assert response == {
+            "language": lang,
+            "entries": catalog(lang),
+            "labels": guide_labels(lang),
+        }
+        assert json.loads(json.dumps(response)) == response
+
+
 def test_missing_art_retains_metadata(monkeypatch):
     import pump.pump_types as module
 
