@@ -29,4 +29,12 @@ Canonical SVGs/metadata travel in the wheel via package-data and `importlib.reso
 
 ## Gates
 
+Sprint 2 adds independent original templates and per-asset metadata at
+`pump/design/pump_types/provenance.json`. The orchestrator reviewed the actual
+existing Apache-2.0 LICENSE and the source-only drafting route on 2026-12-03.
+No owner geometry or external figures were inputs. Each diagram remains generic;
+automated safety and wheel-resource checks are required before closing sprint 2.
+The artifact check extracts a wheel and imports it independently of the checkout,
+matching normal installation; direct ZIP imports are not a new supported runtime.
+
 Review source evidence category, 18-code coverage and actual clearance for every adopted asset. Confirm owner files untouched. Leak-scan only explicit public deliverables with the private word list, never copy its contents. Build Sphinx with warnings as errors and run `git diff --check`. Independent standard verification, external artwork adoption and HI taxonomy expansion are outside this delivery.

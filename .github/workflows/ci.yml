@@ -50,6 +50,9 @@ jobs:
           pump/utilities/pressure.py
           pump/utilities/test_summary.py
           pump/vibration.py
+          pump/pump_types.py
+          tests/test_pump_types.py
+          tests/test_pump_type_assets.py
           pump/utilities/annex_m_charts.py
           pumpflow/binding/
           pumpflow/signals.py

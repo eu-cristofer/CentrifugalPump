@@ -1,0 +1,24 @@
+{
+  "origin": "original-project-artwork",
+  "creator": "Hosted AI drafting agent; reviewed and adapted by the orchestrator",
+  "created": "2026-12-03",
+  "license": "Apache-2.0",
+  "license_basis": "Original project contributions under the existing repository LICENSE; no external rights asserted.",
+  "review_status": "reviewed-original-project-artwork",
+  "review": "2026-12-03: orchestrator reviewed source-only drafting context, independently devised symbolic geometry, existing Apache-2.0 LICENSE and token-only rendering. Automated safety/artifact checks are separate acceptance gates, not inferred external-artwork rights.",
+  "owner_geometry_consumed": false,
+  "external_figure_geometry_consumed": false,
+  "private_materials_consumed": false,
+  "method": "Independent symbolic rectangles, circles and open paths from abstract construction descriptions; not traced figures.",
+  "inputs": ["pump/vibration.py construction descriptions and existing location adapters", "pump.design tokens"],
+  "standards_status": "code-recorded-unverified",
+  "measurement_anchors": "Explanatory graphic positions only; not physical sensor coordinates.",
+  "derivatives": "pump/pump_types.py resolves packaged templates, localized titles and existing location overlays deterministically; no independent copies.",
+  "assets": {
+    "oh.svg": {"path": "pump/design/pump_types/oh.svg", "codes": ["OH1", "OH2"], "generic": true, "omitted": "Foot versus centreline mounting; exact construction, scale and dimensions"},
+    "oh_vil.svg": {"path": "pump/design/pump_types/oh_vil.svg", "codes": ["OH3", "OH4", "OH5"], "generic": true, "omitted": "Coupling and subtype-specific bearing-bracket arrangements"},
+    "oh6.svg": {"path": "pump/design/pump_types/oh6.svg", "codes": ["OH6"], "generic": true, "omitted": "Gear teeth, ratio, speeds and exact casing/bearings"},
+    "bb.svg": {"path": "pump/design/pump_types/bb.svg", "codes": ["BB1", "BB2", "BB3", "BB4", "BB5"], "generic": true, "omitted": "Stage count, axial/radial split, single/double casing"},
+    "vs.svg": {"path": "pump/design/pump_types/vs.svg", "codes": ["VS1", "VS2", "VS3", "VS4", "VS5", "VS6", "VS7"], "generic": true, "omitted": "Casing, flow, shaft and discharge route differences"}
+  }
+}

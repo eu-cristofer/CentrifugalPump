@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="240" viewBox="0 0 440 240" role="img">
+  <title><!-- TITLE --></title>
+  <rect width="440" height="240" fill="@surface"/>
+  <g stroke="@chart-ink" stroke-width="2" stroke-linejoin="round">
+    <rect x="191" y="34" width="58" height="54" fill="@surface-muted"/>
+    <rect x="179" y="88" width="82" height="8" fill="@surface"/>
+    <path d="M220 96V171M191 96V147M249 96V147" fill="none"/>
+    <rect x="207" y="116" width="26" height="24" fill="@surface-muted"/>
+    <circle cx="220" cy="171" r="31" fill="@surface"/>
+    <circle cx="220" cy="171" r="11" fill="@surface-muted"/>
+    <path d="M121 171H189M251 171H319" fill="none"/>
+    <rect x="110" y="158" width="11" height="26" fill="@surface"/>
+    <rect x="319" y="158" width="11" height="26" fill="@surface"/>
+  </g>
+  <!-- MEASUREMENTS -->
+</svg>

@@ -54,4 +54,11 @@ Commands: `python use_cases/build_notebooks.py` rewrites all generated notebooks
 
 ## Evidence and planned tests
 
+Sprint 2 implements the shared catalog, bilingual guide labels, five original
+generic templates and provenance. `get_type` exposes both rendered SVG views;
+no separate top-level SVG accessor was needed. All 91 catalog/resource/baseline
+tests pass, including loading an extracted wheel outside the checkout. Black,
+mypy and source safety gates pass. QtSvg rendered a measurement image and the
+orchestrator inspected it; this is artwork verification, not a UI smoke claim.
+
 Verified `pump` environment: Python 3.12.16, editable public checkout, PySide6 6.11.3. Baseline acceptance: **76 passed** (`test_design_tokens`, `test_qt_free_engine`, `test_persistence_roundtrip`). Sphinx, leak scan and whitespace gates still apply to final sprint changes. New catalog/assets/UI/docs tests and Vitest coverage are planned, not recorded passes. No expected-verdict regeneration.
