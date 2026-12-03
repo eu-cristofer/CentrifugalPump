@@ -15,16 +15,12 @@ correction → curve fit → plots, an API 610 APPROVED/REJECTED verdict, and a
 ## Install & run
 
 ```bash
-# 1) install the engineering library (brings pint, python-docx, tabulate)
+# 1) clone and install the library with the PumpFlow desktop extra
 git clone https://github.com/eu-cristofer/CentrifugalPump.git
 cd CentrifugalPump
-git checkout orange
-pip install -e .
+pip install -e ".[gui]"
 
-# 2) install the UI deps and drop this `pumpflow/` package at the repo root
-pip install PySide6 matplotlib numpy
-
-# 3) run
+# 2) run
 python -m pumpflow
 ```
 

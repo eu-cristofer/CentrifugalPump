@@ -28,6 +28,8 @@ Site: https://eu-cristofer.github.io/CentrifugalPump/ (web app at https://eu-cri
 
 Not verified by this audit (no browser available): search quality, mobile layout, dark mode, and whether the web app links back to the docs. These are checked in the sprint 8 reader journeys.
 
+**After sprint 3:** hidden reference warnings 30 → 17, none on the reading paths (the rest are history pages, F-46–F-50); linkcheck 48 working, 0 redirected, 0 broken, 1 ignored (`app/`), 7 unchecked anchors (history pages and `api/pumpflow`, F-57).
+
 Pages reviewed in detail: `README.md`, `docs/README.md`, `docs/index.rst`, `docs/overview.md`, `docs/RUN_AND_TEST.md`, `docs/BUILD.md`, `docs/web.md`, `docs/ARCHITECTURE.md`, `docs/concepts/*.md`, `docs/training/*.md`, `docs/api/pump.rst`, `docs/api/pumpflow.rst`. Historical pages (ADRs, sprints, `changes/001_masterpiece`, product, reviews, `REMOVAL_MAP`) were checked through the build and linkcheck output only.
 
 ## 2. Findings
@@ -58,22 +60,25 @@ Columns: `ID | file:line | problem | reader impact | source checked | fix | spri
 
 | ID | file:line | problem | reader impact | source checked | fix | sprint |
 |---|---|---|---|---|---|---|
-| F-16 | README.md:97 | "configured for Read the Docs via `.readthedocs.yaml`"; the file was removed. | Wrong host. | CHANGELOG.md:43; .github/workflows/pages.yml | Say GitHub Pages via `pages.yml`. | 3 |
-| F-17 | README.md:157 | "In progress: 003_public-split". | Stale status. | docs/changes/003_public-split/README.md:13 ("ready to archive") | Link NEXT_STEPS instead of hand-written status. | 3 |
-| F-18 | README.md:160; docs/web.md:73–74 | `https://<owner>.github.io/…` placeholders. | Not clickable. | pages.yml; live site | Real URLs. | 3 |
-| F-19 | README.md:15–19 | "8-hour sprints (docs/sprints/README.md)". | Old planning method; current work is `docs/changes/`. | AGENTS.md | Describe `docs/changes/`; mark `docs/sprints/` as history. | 3 |
-| F-20 | README.md:148–151 | Lists only the 10th edition and mechanical-run limits as open; vibration limits of the 11th and 12th (incl. high-speed) are also unverified. | Overstates verified coverage. | pump/standards/api610.toml:208, 220, 306, 318 (`verified = false`); :87 (8th vibration verified) | Add 11th/12th vibration to the open list. | 3 |
-| F-21 | README.md:148–151; docs/training/README.md:30–33 | README names only N-553 rev E; training says rev D and E were checked. Consistent with the data (overlay encodes rev E; rev D checked, differs on NPSH), but the README does not say which revision the overlay encodes. | Readers may apply the overlay to a rev D datasheet. | pump/standards/clients/n553.toml:1–13 | Say the overlay encodes rev E. | 3 |
-| F-22 | docs/overview.md:74–75 | Mermaid "renders on Read the Docs … locally a fenced code block". | False: it renders in every build. | docs/conf.py (`sphinxcontrib.mermaid`, `myst_fence_as_directive`) | Delete the sentence. | 3 |
-| F-23 | pumpflow/docs/index.md:1,7; data_formats.md:3,8; architecture.md:3 | "PumpLab" for the current app. | Two product names. | pumpflow/app.py:51; web/src/App.tsx:191 | "PumpFlow"; keep historical mentions (§3). | 3 |
-| F-24 | docs/web.md:3, 62 | Links to excluded `changes/002_web/README` and `MOTIVATION`. | Dead links. | Hidden xref warnings | GitHub URLs. | 3 |
-| F-25 | docs/training/README.md:6, 12 | Links `../../use_cases/` and the TR-01 notebook, outside the site. | Dead on Pages. | Hidden xref warnings | GitHub `blob/main/use_cases/…` URLs. | 3 |
-| F-26 | docs/ARCHITECTURE.md:37, 38, 40, 80, 82, 83, 295 | Relative links to source folders. | Dead on the site. | Hidden xref warnings | GitHub `tree/main/…` URLs. | 3 |
-| F-27 | docs/RUN_AND_TEST.md:142, 200, 313 | Links to `../pumpflow/docs/data_formats.md` and `../pumpflow/docs/index.md`, outside the site. | Dead links in the tutorial. | Hidden xref warnings; grep | GitHub URLs. | 3 |
+| F-16 | README.md:97 | "configured for Read the Docs via `.readthedocs.yaml`"; the file was removed. | Wrong host. | CHANGELOG.md:43; .github/workflows/pages.yml | fixed (sprint 3) — Say GitHub Pages via `pages.yml`. | 3 |
+| F-17 | README.md:157 | "In progress: 003_public-split". | Stale status. | docs/changes/003_public-split/README.md:13 ("ready to archive") | fixed (sprint 3) — Link NEXT_STEPS instead of hand-written status. | 3 |
+| F-18 | README.md:160; docs/web.md:73–74 | `https://<owner>.github.io/…` placeholders. | Not clickable. | pages.yml; live site | fixed (sprint 3) — Real URLs. | 3 |
+| F-19 | README.md:15–19 | "8-hour sprints (docs/sprints/README.md)". | Old planning method; current work is `docs/changes/`. | AGENTS.md | fixed (sprint 3) — Describe `docs/changes/`; mark `docs/sprints/` as history. | 3 |
+| F-20 | README.md:148–151 | Lists only the 10th edition and mechanical-run limits as open; vibration limits of the 11th and 12th (incl. high-speed) are also unverified. | Overstates verified coverage. | pump/standards/api610.toml:208, 220, 306, 318 (`verified = false`); :87 (8th vibration verified) | fixed (sprint 3) — Add 11th/12th vibration to the open list. | 3 |
+| F-21 | README.md:148–151; docs/training/README.md:30–33 | README names only N-553 rev E; training says rev D and E were checked. Consistent with the data (overlay encodes rev E; rev D checked, differs on NPSH), but the README does not say which revision the overlay encodes. | Readers may apply the overlay to a rev D datasheet. | pump/standards/clients/n553.toml:1–13 | fixed (sprint 3) — Say the overlay encodes rev E. | 3 |
+| F-22 | docs/overview.md:74–75 | Mermaid "renders on Read the Docs … locally a fenced code block". | False: it renders in every build. | docs/conf.py (`sphinxcontrib.mermaid`, `myst_fence_as_directive`) | fixed (sprint 3) — Delete the sentence. | 3 |
+| F-23 | pumpflow/docs/index.md:1,7; data_formats.md:3,8; architecture.md:3 | "PumpLab" for the current app. | Two product names. | pumpflow/app.py:51; web/src/App.tsx:191 | fixed (sprint 3) — "PumpFlow"; keep historical mentions (§3). | 3 |
+| F-24 | docs/web.md:3, 62 | Links to excluded `changes/002_web/README` and `MOTIVATION`. | Dead links. | Hidden xref warnings | fixed (sprint 3) — GitHub URLs. | 3 |
+| F-25 | docs/training/README.md:6, 12 | Links `../../use_cases/` and the TR-01 notebook, outside the site. | Dead on Pages. | Hidden xref warnings | fixed (sprint 3) — GitHub `blob/main/use_cases/…` URLs. | 3 |
+| F-26 | docs/ARCHITECTURE.md:37, 38, 40, 80, 82, 83, 295 | Relative links to source folders. | Dead on the site. | Hidden xref warnings | fixed (sprint 3) — GitHub `tree/main/…` URLs. | 3 |
+| F-27 | docs/RUN_AND_TEST.md:142, 200, 313 | Links to `../pumpflow/docs/data_formats.md` and `../pumpflow/docs/index.md`, outside the site. | Dead links in the tutorial. | Hidden xref warnings; grep | fixed (sprint 3) — GitHub URLs. | 3 |
 | F-28 | docs/RUN_AND_TEST.md:33 | Anchor `#coupling-dependencies-risk-spots` unchecked. | May land at page top. | linkcheck | fixed (sprint 2) — Verify; fix. | 3 |
-| F-29 | docs/ARCHITECTURE.md:52; docs/web.md:3 | Redirecting pint / pyodide links. | Extra hop. | linkcheck | Use `/en/stable/`. | 3 |
-| F-30 | docs/index.rst:12 | linkcheck reports `app/` broken (exists only on Pages). | Noise hides real breaks. | Live site | `linkcheck_ignore` for `app/`. | 3 |
-| F-31 | (decision) | Source-folder links on historical pages (F-46–F-50). | — | — | Fix only reading paths in sprint 3; historical pages deferred. | 3 |
+| F-29 | docs/ARCHITECTURE.md:52; docs/web.md:3 | Redirecting pint / pyodide links. | Extra hop. | linkcheck | fixed (sprint 3) — Use `/en/stable/`. | 3 |
+| F-30 | docs/index.rst:12 | linkcheck reports `app/` broken (exists only on Pages). | Noise hides real breaks. | Live site | fixed (sprint 3) — `linkcheck_ignore` for `app/`. | 3 |
+| F-31 | (decision) | Source-folder links on historical pages (F-46–F-50). | — | — | fixed (sprint 3) — Fix only reading paths in sprint 3; historical pages deferred. | 3 |
+| F-65 | docs/ARCHITECTURE.md:81, 83 | "Seven `BaseNode` widgets" and `mathx.py` "(not yet in `pump`)". | Stale architecture facts. | pumpflow/nodes/registry.py (18); pumpflow/mathx.py docstring (shim; ADR 0009) | fixed (sprint 3) — 18 kinds; mathx is a re-export shim of `pump.fitting`. | 3 |
+| F-66 | pumpflow/README.md:18–29 | Install steps check out a branch `orange` that no longer exists, tell readers to "drop this package at the repo root", and install PySide6 by hand. | The package README's install fails. | pyproject.toml `gui` extra; repo layout | fixed (sprint 3) — `pip install -e ".[gui]"` then `python -m pumpflow`. | 3 |
+| F-67 | pumpflow/docs/architecture.md:4 | "only `binding.py` is allowed to import from `pump`"; binding is now a package. | Stale path. | pumpflow/binding/ | fixed (sprint 3) — "the `binding/` package". | 3 |
 
 ### Sprint 4: navigation and site features
 

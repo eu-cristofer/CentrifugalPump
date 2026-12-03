@@ -1,11 +1,11 @@
 # Data Formats
 
-PumpLab reads and writes four artifacts. Two are inputs/interchange you will edit
+PumpFlow reads and writes four artifacts. Two are inputs/interchange you will edit
 or share; two are outputs.
 
 ```mermaid
 flowchart LR
-    DJ[".json — §6.2 data-exchange"] -->|Import| APP((PumpLab))
+    DJ[".json — §6.2 data-exchange"] -->|Import| APP((PumpFlow))
     APP -->|Export| DJ
     PF[".pumpflow — project"] <-->|Open / Save| APP
     APP -->|Report Export| DOCX[".docx"]

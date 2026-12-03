@@ -326,6 +326,12 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   installs use the `gui` extra everywhere; maintainer-only steps (the private data
   repo, `check.sh`) are labelled; the README says the leak-guard bypass is never used
   for this repository — 005_documentation-refresh sprint 2.
+- Documentation claims match the code and data: hosting is GitHub Pages (not Read the
+  Docs), the real Pages URLs replace placeholders, project status points to NEXT_STEPS,
+  the standards paragraph lists the 11th/12th vibration limits as still provisional,
+  "PumpLab" is "PumpFlow" in the package docs, the package README install works, and
+  links on the reading paths that pointed outside the site now go to GitHub —
+  005_documentation-refresh sprint 3.
 - Compliance table columns read **Rated | Test** (were Predicted / Actual).
 - **File > New** menu item renamed from *"New pipeline"* to *"New (empty canvas)"*
   and now calls `new_project()` instead of `build_default_pipeline()`.

@@ -21,8 +21,9 @@ the library (package `centrifugal-pump`). "PumpFlow" is the desktop and web app.
 
 > 📚 **Documentation:** the published site is at
 > <https://eu-cristofer.github.io/CentrifugalPump/>. Its sources live under
-> [`docs/`](docs/) (see [Documentation](#documentation)). Development is organized as
-> [8-hour sprints](docs/sprints/README.md).
+> [`docs/`](docs/) (see [Documentation](#documentation)). Larger work is planned as
+> sprint projects under [`docs/changes/`](docs/changes/); the earlier 8-hour sprints are
+> kept in [`docs/sprints/`](docs/sprints/README.md) as history.
 
 ## Repositories (maintainer information)
 
@@ -120,9 +121,9 @@ sphinx-build -b html docs docs/_build/html
 ```
 
 The site combines the hand-written guides (architecture, tutorials, ADRs, product
-docs) with an API reference auto-generated from the NumPy-style docstrings. It is
-configured for [Read the Docs](https://readthedocs.org) via
-[`.readthedocs.yaml`](.readthedocs.yaml).
+docs) with an API reference auto-generated from the NumPy-style docstrings.  Every
+merge to `main` publishes it, together with the web app, to GitHub Pages
+(`.github/workflows/pages.yml`): <https://eu-cristofer.github.io/CentrifugalPump/>.
 
 ## Installation & packaging
 
@@ -174,20 +175,20 @@ final assertions — all run in CI) and a workbench node:
 Acceptance values (API 610 tolerances, vibration, POR) are data in
 `pump/standards/api610.toml` (plus client overlays such as Petrobras N-553 in
 `pump/standards/clients/`), each with a clause-level `source` and a `verified`
-flag.  The 8th, 11th and 12th editions and N-553 rev E were checked against the
-standard texts; the 10th edition and the mechanical-run limits remain open, and
-verdicts on unverified criteria are labelled as provisional.  Efficiency is not
-a rated value in API 610, so it is reported for information unless the
-purchaser specified a tolerance.
+flag.  The performance tolerances of the 8th, 11th and 12th editions and the N-553
+overlay (it encodes rev E; rev D was also checked and differs) were checked against the
+standard texts.  Still open, and labelled provisional in every verdict that uses them:
+the 10th edition, the API 610 mechanical-run limits, and the vibration limits of the
+11th and 12th editions (including the high-speed rule).  Efficiency is not a rated
+value in API 610, so it is reported for information unless the purchaser specified a
+tolerance.
 
-**Status:** delivered by project
-[001_masterpiece](docs/changes/001_masterpiece/README.md) (14 sprints). Next steps: [docs/changes/NEXT_STEPS.md](docs/changes/NEXT_STEPS.md).
-Delivered: [002_web](docs/changes/002_web/README.md), the offline browser version (witness flow first).
-In progress: [003_public-split](docs/changes/003_public-split/README.md), public code repo + private data repo + GitHub Pages.
-How to build, serve and install it: [docs/web.md](docs/web.md).
-Active: [005_documentation-refresh](docs/changes/005_documentation-refresh/README.md), accurate docs in the PumpFlow identity.
-Published from `main` on GitHub Pages: documentation at `https://<owner>.github.io/CentrifugalPump/`,
-the web app at `…/CentrifugalPump/app/`.
+**Status:** the projects [001_masterpiece](docs/changes/001_masterpiece/README.md)
+(library and workbench), [002_web](docs/changes/002_web/README.md) (the offline browser
+version) and [003_public-split](docs/changes/003_public-split/README.md) (public code
+repo, private data repo, GitHub Pages) are delivered.  Active:
+[005_documentation-refresh](docs/changes/005_documentation-refresh/README.md).  Open
+items: [docs/changes/NEXT_STEPS.md](docs/changes/NEXT_STEPS.md).
 
 ### Leak guard (contributors)
 

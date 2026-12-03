@@ -139,7 +139,7 @@ Wrote performance_curve.png
 ### Generate a `.docx` report
 
 `ReportGenerator` needs a template (`pump/templates/template_en.docx` ships in the
-repo). See [pumpflow data formats](../pumpflow/docs/data_formats.md) for the
+repo). See [pumpflow data formats](https://github.com/eu-cristofer/CentrifugalPump/blob/main/pumpflow/docs/data_formats.md) for the
 `report_data` dict shape, or drive it through the GUI's Report Export node (§4).
 
 ### Explore the worked examples
@@ -197,7 +197,7 @@ and an APPROVED/REJECTED verdict.
 - `File ▸ Save project (.pumpflow)` — the whole canvas (nodes, positions, links, settings).
 - `File ▸ Import/Export data file (.json)` — the interchange format (rated point + rows).
 
-Both formats are specified in [pumpflow/docs/data_formats.md](../pumpflow/docs/data_formats.md).
+Both formats are specified in [pumpflow/docs/data_formats.md](https://github.com/eu-cristofer/CentrifugalPump/blob/main/pumpflow/docs/data_formats.md).
 
 ---
 
@@ -310,4 +310,4 @@ pytest -v                             # everything discoverable
 
 ---
 
-*See also: [Architecture Blueprint](ARCHITECTURE.md) · [pumpflow docs](../pumpflow/docs/index.md) · [`UI_SPEC.md`](UI_SPEC.md)*
+*See also: [Architecture Blueprint](ARCHITECTURE.md) · [pumpflow docs](https://github.com/eu-cristofer/CentrifugalPump/blob/main/pumpflow/docs/index.md) · [`UI_SPEC.md`](UI_SPEC.md)*

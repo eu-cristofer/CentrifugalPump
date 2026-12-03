@@ -85,3 +85,7 @@ intersphinx_mapping = {
 html_theme = "furo"
 html_title = "CentrifugalPump"
 html_static_path = ["_static"]
+
+# -- linkcheck ---------------------------------------------------------------
+# app/ is the web app, deployed beside the docs only on GitHub Pages.
+linkcheck_ignore = [r"^app/$"]

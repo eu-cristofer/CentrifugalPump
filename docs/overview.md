@@ -88,6 +88,3 @@ flowchart LR
         CURVE --> REPORT["Reports (Word, LaTeX/PDF, HTML)"]
     end
 ```
-
-(The Mermaid diagram renders on Read the Docs when the `sphinxcontrib-mermaid`
-extension is enabled; locally it shows as a fenced code block.)

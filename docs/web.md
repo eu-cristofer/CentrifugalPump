@@ -1,10 +1,10 @@
 # PumpFlow in the browser
 
 The web version of the PumpFlow workbench runs the same Python (`pump` and the
-`pumpflow` node logic) inside the browser through [Pyodide](https://pyodide.org), so the
+`pumpflow` node logic) inside the browser through [Pyodide](https://pyodide.org/en/stable/), so the
 verdicts are the desktop's verdicts.  Nothing is computed in JavaScript, and nothing
 leaves the machine.  It is built from the `web/` folder and described by the project
-[002_web](changes/002_web/README.md).
+[002_web](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/changes/002_web/README.md).
 
 ## Scope
 
@@ -59,8 +59,8 @@ address the browser does not run the service worker, so the app works while the 
 running but does not install for offline use; only `localhost` or HTTPS gives "Ready
 offline".  Stop the server (Ctrl+C) when you are done: anyone on that network can open it.
 
-Any static host serving `web/dist` over HTTPS (or localhost) works; the choice of host is
-open (see [MOTIVATION.md](changes/002_web/MOTIVATION.md)).  The host only delivers the
+Any static host serving `web/dist` over HTTPS (or localhost) works; the project itself
+publishes on GitHub Pages (see below).  The host only delivers the
 files: it never sees a project or a report.
 
 ## Published site (GitHub Pages)
@@ -70,8 +70,8 @@ the web app (`PUMPFLOW_BASE=/<repo>/app/ npm --prefix web run build`), scans the
 with the leak guard and deploys both as one GitHub Pages site:
 
 ```
-https://<owner>.github.io/CentrifugalPump/       documentation
-https://<owner>.github.io/CentrifugalPump/app/   web app
+https://eu-cristofer.github.io/CentrifugalPump/       documentation
+https://eu-cristofer.github.io/CentrifugalPump/app/   web app
 ```
 
 Local builds are unchanged: without `PUMPFLOW_BASE` the app is built for the root of
