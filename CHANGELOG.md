@@ -11,6 +11,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Pump-type visual-guide delivery verified (006 sprint 6): full Python suite,
+  web parity, cached-browser and native desktop checks; public evaluation protocol.
 - Source-derived 18-code documentation gallery and TR-04 hands-on identification
   training with eight exercises, answers and executable checks (006 sprint 5).
 - Desktop pump-type preview and comparison, enlarged SVG view, guide-local en/pt,

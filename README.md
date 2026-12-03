@@ -157,8 +157,10 @@ Delivered: [002_web](docs/changes/002_web/README.md), the offline browser versio
 In progress: [003_public-split](docs/changes/003_public-split/README.md), public code repo + private data repo + GitHub Pages.
 How to build, serve and install it: [docs/web.md](docs/web.md).
 Active: [005_documentation-refresh](docs/changes/005_documentation-refresh/README.md), accurate docs in the PumpFlow identity.
-Planned: [006_pump-type-visual-guide](docs/changes/006_pump-type-visual-guide/README.md),
-shared pump-type illustrations for web/desktop selection, documentation and training.
+Delivered: [006_pump-type-visual-guide](docs/changes/006_pump-type-visual-guide/README.md),
+shared pump-type illustrations for web/desktop selection, a
+[visual gallery](docs/concepts/pump-types.md) and
+[TR-04 training](docs/training/TR-04-pump-types-and-measurement-locations.md).
 Published from `main` on GitHub Pages: documentation at `https://<owner>.github.io/CentrifugalPump/`,
 the web app at `…/CentrifugalPump/app/`.
 

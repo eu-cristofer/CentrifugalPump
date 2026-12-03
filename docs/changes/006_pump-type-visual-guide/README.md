@@ -2,7 +2,7 @@
 
 Provide an original, shared visual guide to API 610 pump-type codes in the Python library, PumpFlow web and desktop, documentation, and training. Selecting a type immediately shows its illustration and distinguishing characteristics; a comparison dialog helps users who do not know the code. This is construction identification, not hydraulic selection for a service.
 
-Status: active · Approved: 2026-12-03 · Branch: feat/pump-type-visual-guide
+Status: ready to archive · Approved: 2026-12-03 · Branch: feat/pump-type-visual-guide
 
 Code baseline: `41682b4`. Registration starts from `docs/documentation-refresh`, which contains project `005`'s registration. Its implementation is not a prerequisite. Coordinate overlapping documentation without changing that project's scope or tracker.
 
@@ -59,4 +59,7 @@ authorizes implementation and one commit per sprint, not push.
 - [x] [Sprint 3 — Web preview and visual comparison](sprint-3.md) — done 2026-12-03
 - [x] [Sprint 4 — Desktop preview and visual comparison](sprint-4.md) — done 2026-12-03
 - [x] [Sprint 5 — Documentation gallery and training](sprint-5.md) — done 2026-12-03
-- [ ] [Sprint 6 — Regression, offline checks and delivery review](sprint-6.md)
+- [x] [Sprint 6 — Regression, offline checks and delivery review](sprint-6.md) — done 2026-12-03
+
+Final evidence: [verification.md](verification.md). External user feedback is
+pending; the prepared [evaluation protocol](evaluation.md) does not claim results.
