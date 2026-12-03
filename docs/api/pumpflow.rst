@@ -1,3 +1,6 @@
+.. meta::
+   :description: API reference for the PumpFlow workbench: typed signals, sample data, project persistence and Qt-agnostic node logic.
+
 ``pumpflow`` — visual workbench
 ===============================
 

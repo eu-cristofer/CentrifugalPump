@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "Mechanical running test log: channels, lubrication systems, the vibration and temperature checks, and trend plots."
+---
+
 # Mechanical running test
 
 The mechanical run is typically 4 h at rated flow, logged every 15 min.  `pump.mechanical_run`

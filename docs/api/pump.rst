@@ -1,3 +1,6 @@
+.. meta::
+   :description: API reference for the pump library: units, fluids, performance curves, corrections, acceptance, system curves and reporting.
+
 ``pump`` — engineering library
 ==============================
 

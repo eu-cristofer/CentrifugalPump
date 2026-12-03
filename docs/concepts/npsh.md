@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "NPSH available versus NPSH required, NPSH3 from a suction sweep and the margin rules applied to a pump test."
+---
+
 # NPSH
 
 Net Positive Suction Head compares what the **system** offers at the suction

@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "Overview and quickstart for CentrifugalPump: the PumpFlow browser and desktop apps and the pump Python library for API 610 acceptance tests."
+---
+
 # Overview & quickstart
 
 CentrifugalPump helps engineers witness an API 610 pump's Performance and

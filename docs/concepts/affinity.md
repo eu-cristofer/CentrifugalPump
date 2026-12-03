@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "Affinity laws for speed changes and impeller trims, and how the pump library finds the speed or diameter for a duty point."
+---
+
 # Affinity laws
 
 How a pump's curve changes with **speed** (a VFD, or a test run at a slightly

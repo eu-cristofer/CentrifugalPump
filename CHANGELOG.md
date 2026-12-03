@@ -332,6 +332,12 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   "PumpLab" is "PumpFlow" in the package docs, the package README install works, and
   links on the reading paths that pointed outside the site now go to GitHub —
   005_documentation-refresh sprint 3.
+- The documentation site is grouped by reader (Get started; Engineering & training;
+  Developer reference; Project history), the landing page offers three paths (browser,
+  desktop, Python), every page links to its source on GitHub ("Edit this page"), unknown
+  addresses show a 404 page with links home (`sphinx-notfound-page`, added to the
+  `docs` extra), and the main pages carry a search description —
+  005_documentation-refresh sprint 4.
 - Compliance table columns read **Rated | Test** (were Predicted / Actual).
 - **File > New** menu item renamed from *"New pipeline"* to *"New (empty canvas)"*
   and now calls `new_project()` instead of `build_default_pipeline()`.

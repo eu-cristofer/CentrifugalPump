@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "Self-paced training modules for engineers who witness API 610 pump Factory Acceptance Tests, with guides, notebooks and exercises."
+---
+
 # Training
 
 Self-paced training for engineers who witness API 610 pump Factory Acceptance Tests with

@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "HI 9.6.7 viscosity correction of a water performance curve: equations, factors, assumptions and validity limits."
+---
+
 # Viscosity correction (HI 9.6.7)
 
 A pump tested on water performs differently on a viscous liquid: less head and

@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "Pressure, velocity and elevation components of pump total head, and how efficiency is computed from test readings."
+---
+
 # Head components and efficiency
 
 The head a pump develops is measured with two pressure gauges, but it has three

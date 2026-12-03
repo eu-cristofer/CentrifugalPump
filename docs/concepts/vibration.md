@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "API 610 vibration limits by pump type, measurement locations, overall and filtered readings, and the high-speed chart."
+---
+
 # Vibration: by pump type, and the high-speed chart
 
 API 610 judges **bearing-housing vibration velocity, RMS**, measured at every test point

@@ -27,6 +27,7 @@ extensions = [
     "sphinx_autodoc_typehints",
     "myst_parser",
     "sphinxcontrib.mermaid",
+    "notfound.extension",
 ]
 
 templates_path = ["_templates"]
@@ -85,6 +86,17 @@ intersphinx_mapping = {
 html_theme = "furo"
 html_title = "CentrifugalPump"
 html_static_path = ["_static"]
+html_theme_options = {
+    # "Edit this page" / "View source" icons link to the repository.
+    "source_repository": "https://github.com/eu-cristofer/CentrifugalPump/",
+    "source_branch": "main",
+    "source_directory": "docs/",
+}
+
+# -- 404 page (sphinx-notfound-page) -----------------------------------------
+# GitHub Pages serves the site under /<repo>/; the 404 page's links must be
+# absolute to work at any depth.
+notfound_urls_prefix = "/CentrifugalPump/"
 
 # -- linkcheck ---------------------------------------------------------------
 # app/ is the web app, deployed beside the docs only on GitHub Pages.

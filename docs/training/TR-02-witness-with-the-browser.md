@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "Training module on witnessing with PumpFlow in the browser: install once, work offline at the bench and export reports."
+---
+
 # TR-02 · Witnessing with the browser version
 
 **Goal.** By the end you can set up the browser version once, run a witness session with

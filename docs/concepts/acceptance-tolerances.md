@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "API 610 acceptance tolerances for head, shut-off, power and efficiency, loaded from data files with client overlays."
+---
+
 # Acceptance tolerances (data-driven)
 
 A performance test is accepted when the values predicted by the fitted curve at the *rated*

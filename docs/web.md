@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "How the PumpFlow web app runs the same Python engine in the browser with Pyodide, works offline and exports reports."
+---
+
 # PumpFlow in the browser
 
 The web version of the PumpFlow workbench runs the same Python (`pump` and the
@@ -73,6 +79,9 @@ with the leak guard and deploys both as one GitHub Pages site:
 https://eu-cristofer.github.io/CentrifugalPump/       documentation
 https://eu-cristofer.github.io/CentrifugalPump/app/   web app
 ```
+
+The app does not link back to this documentation yet: keep the first address
+bookmarked next to the app.
 
 Local builds are unchanged: without `PUMPFLOW_BASE` the app is built for the root of
 the address, as `npm --prefix web run serve` expects.  To try the sub-path build:

@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "Training module on witnessing an API 610 performance test: which tolerances apply, how to judge each check, and common traps."
+---
+
 # TR-01 · Witnessing an API 610 performance test
 
 **Goal.** By the end you can say, for any test point the vendor shows you, *which*

@@ -84,13 +84,13 @@ Columns: `ID | file:line | problem | reader impact | source checked | fix | spri
 
 | ID | file:line | problem | reader impact | source checked | fix | sprint |
 |---|---|---|---|---|---|---|
-| F-32 | docs/index.rst | 10 captions, about 75 sidebar entries; history dominates. | Guide, concepts and training hard to find. | Published sidebar | Four reader groups. | 4 |
-| F-33 | docs/index.rst (`001_masterpiece` glob) | Sprint pages sort 1, 10, 11, …, 2, 3. | History out of order. | Published sidebar | Explicit order. | 4 |
-| F-34 | docs/changes/001_masterpiece/README.md | "Loop Protocol" is a separate sidebar entry. | Clutter. | Published sidebar | List the README once. | 4 |
-| F-35 | docs/conf.py | No edit-on-GitHub link. | Hard to report or fix errors. | Published HTML | Furo `source_repository` / `source_branch` / `source_directory`. | 4 |
-| F-36 | (build) | No `404.html`. | Lost readers get no way back. | Live /CentrifugalPump/no-such-page/ | 404 page that works under the sub-path. | 4 |
-| F-37 | docs/conf.py | No meta descriptions. | Poor search and link previews. | Published HTML | Per-page descriptions on main pages. | 4 |
-| F-39 | web app | Link from `/app/` back to the docs not known (not verified inside the app). | App users cannot find help. | Live `/app/` loads | Verify; if missing, deferred (code change in `web/`); docs/web.md notes the docs URL. | 4 |
+| F-32 | docs/index.rst | 10 captions, about 75 sidebar entries; history dominates. | Guide, concepts and training hard to find. | Published sidebar | fixed (sprint 4) — Four reader groups. | 4 |
+| F-33 | docs/index.rst (`001_masterpiece` glob) | Sprint pages sort 1, 10, 11, …, 2, 3. | History out of order. | Published sidebar | fixed (sprint 4) — Explicit order. | 4 |
+| F-34 | docs/changes/001_masterpiece/README.md | "Loop Protocol" is a separate sidebar entry. | Clutter. | Published sidebar | fixed (sprint 4) — List the README once. | 4 |
+| F-35 | docs/conf.py | No edit-on-GitHub link. | Hard to report or fix errors. | Published HTML | fixed (sprint 4) — Furo `source_repository` / `source_branch` / `source_directory`. | 4 |
+| F-36 | (build) | No `404.html`. | Lost readers get no way back. | Live /CentrifugalPump/no-such-page/ | fixed (sprint 4) — 404 page that works under the sub-path. | 4 |
+| F-37 | docs/conf.py | No meta descriptions. | Poor search and link previews. | Published HTML | fixed (sprint 4) — Per-page descriptions on main pages. | 4 |
+| F-39 | web app | Link from `/app/` back to the docs not known (not verified inside the app). | App users cannot find help. | Live `/app/` loads | deferred: the app has no link to the docs (web/src has none); adding one is a code change in web/. docs/web.md now tells app users to bookmark the docs address (sprint 4) — Verify; if missing, deferred (code change in `web/`); docs/web.md notes the docs URL. | 4 |
 
 ### Sprint 5: concept and training pages
 

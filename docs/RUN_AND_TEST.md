@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "Tutorial for installing, running and testing the pump library and the PumpFlow desktop workbench."
+---
+
 # Tutorial — Running & Testing CentrifugalPump
 
 A hands-on guide to installing, running, and testing both halves of the project:

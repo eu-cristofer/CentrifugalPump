@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "Canonical training case: turning a scanned vendor test record into a report with every verdict traced to record, clause and code."
+---
+
 # TR-03 · Canonical case: from the vendor test record to the report
 
 **Goal.** Take a vendor's factory-test record (a scanned PDF) and turn it into a report

@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "System curves, Darcy-Weisbach pipe losses and finding the operating point where the pump curve meets the system."
+---
+
 # System curve and operating point
 
 The **system curve** is the head the piping needs as a function of flow.  The **operating
