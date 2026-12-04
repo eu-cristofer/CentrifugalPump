@@ -1,4 +1,4 @@
-"""The docs theme takes its colours and fonts from pump/design/tokens.json."""
+"""The docs theme takes its colours, type and texts from pump/design/tokens.json."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from pump import design
 ROOT = Path(__file__).resolve().parents[1]
 EXT = ROOT / "docs" / "_ext" / "pumpflow_theme.py"
 HAND_CSS = ROOT / "docs" / "_static" / "pumpflow.css"
+BRAND = ROOT / "docs" / "_templates" / "sidebar" / "brand.html"
 CONF = ROOT / "docs" / "conf.py"
 
 #: Helpers defined per light/dark scheme in docs/conf.py.
@@ -41,6 +42,23 @@ def test_token_css_resolves_aliases():
     assert "--pf-font-sans:" in css and "--pf-font-mono:" in css
 
 
+def test_welcome_header_values_come_from_tokens():
+    variables = theme.css_variables()
+    title = design.text_style("welcome-title")
+    assert variables["fs-welcome-title"] == title["fontSize"]
+    assert variables["fw-welcome-title"] == str(title["fontWeight"])
+    assert variables["ls-welcome-title"] == title["letterSpacing"]
+    assert variables["radius-welcome"] == f"{design.length('radius-welcome'):g}px"
+
+
+def test_brand_texts_are_the_token_samples():
+    texts = theme.brand_texts()
+    assert texts["pf_wordmark"] == design.text_style("welcome-title")["sample"]
+    assert texts["pf_subtitle"] == design.text_style("subtitle")["sample"]
+    template = BRAND.read_text(encoding="utf-8")
+    assert "{{ pf_wordmark }}" in template and "{{ pf_subtitle }}" in template
+
+
 def test_write_token_css_is_idempotent(tmp_path):
     path = theme.write_token_css(tmp_path)
     assert path.read_text(encoding="utf-8") == theme.token_css()
@@ -52,7 +70,7 @@ def test_write_token_css_is_idempotent(tmp_path):
 def test_hand_css_uses_only_known_variables():
     css = HAND_CSS.read_text(encoding="utf-8")
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b", css)
-    allowed = set(theme.MAPPED_TOKENS) | {"font-sans", "font-mono"} | HELPERS
+    allowed = set(theme.css_variables()) | HELPERS
     used = set(re.findall(r"var\(--pf-([a-z0-9-]+)", css))
     assert used and used <= allowed, used - allowed
 

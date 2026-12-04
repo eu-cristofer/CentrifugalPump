@@ -355,7 +355,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   at build time from `pump/design/tokens.json` (`docs/_ext/pumpflow_theme.py`; nothing
   hand-copied, `tests/test_docs_tokens.py` guards it).  Dark mode keeps Furo's palette.
   CI and Pages run `node web/scripts/tokens.mjs` before Sphinx so the icon exists —
-  005_documentation-refresh sprint 7.
+  005_documentation-refresh sprint 7.  The sidebar brand is the PumpFlow welcome-screen
+  header (`title-bg` band, "PumpFlow" wordmark, subtitle; texts and sizes from the
+  token samples and text styles); the impeller is the favicon only.
 - Project history (decision records, sprint records, reviews, NEXT_STEPS) is no longer
   published on the documentation site; the files stay in the repository and the landing
   page links them on GitHub.  Broken internal links now fail the docs build

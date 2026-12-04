@@ -1,10 +1,42 @@
 /* PumpFlow identity on top of Furo.  Values only through var(--...): the
-   colours live in pumpflow-tokens.css (generated) and the light/dark helpers
-   --pf-heading and --pf-table-head are set in docs/conf.py. */
+   colours, sizes and spacing live in pumpflow-tokens.css (generated) and the
+   light/dark helpers --pf-heading and --pf-table-head are set in docs/conf.py. */
+
+/* Sidebar brand = the PumpFlow welcome-screen header: title-bg band, the
+   welcome-title wordmark in title-text, the subtitle in header-subtitle.
+   The band is the same in light and dark mode, as in the app. */
+.sidebar-brand.pf-brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-space-header-gap);
+  margin: 0 0 var(--pf-space-dialog-bottom);
+  padding: var(--pf-space-dialog-top) var(--pf-space-dialog-x) var(--pf-space-dialog-bottom);
+  background: var(--pf-title-bg);
+  border-radius: var(--pf-radius-welcome);
+  text-decoration: none;
+}
+.pf-brand-wordmark {
+  color: var(--pf-title-text);
+  font-size: var(--pf-fs-welcome-title);
+  font-weight: var(--pf-fw-welcome-title);
+  letter-spacing: var(--pf-ls-welcome-title);
+}
+.pf-brand-subtitle {
+  color: var(--pf-header-subtitle);
+  font-size: var(--pf-fs-subtitle);
+  font-weight: var(--pf-fw-subtitle);
+}
+.pf-brand-docs {
+  color: var(--pf-header-subtitle);
+  font-size: var(--pf-fs-section-label);
+  font-weight: var(--pf-fw-section-label);
+  letter-spacing: var(--pf-ls-section-label);
+  text-transform: uppercase;
+}
+.sidebar-brand.pf-brand:focus-visible { outline-offset: 3px; }
 
 /* Headings in the title colour (light); Furo's foreground in dark. */
 h1, h2, h3 { color: var(--pf-heading, inherit); }
-.sidebar-brand-text { color: var(--pf-heading, inherit); }
 
 /* Table headers on the muted surface, as in the app's tables. */
 table.docutils th { background: var(--pf-table-head, transparent); }
