@@ -44,6 +44,12 @@ The documentation is rich but hard to trust and hard to enter:
 - 2026-12-03 — **Reuse, don't invent.**  Styling derives from `tokens.json` at build time;
   the docs icon is the one `web/scripts/tokens.mjs` generates.  No hand-copied colours.
 - 2026-12-03 — **Names:** CentrifugalPump = project, site, library; PumpFlow = app.
+- 2026-12-04 — **Names, revised (owner):** PumpFlow is also the site title and the
+  landing page; CentrifugalPump stays the project, repository and package name.
+- 2026-12-04 — **PF logo (owner):** the letters P and F built from Tetris pieces (each
+  letter splits exactly into tetrominoes), generated as SVG at build time from two
+  existing blue tokens; it heads the sidebar brand above the wordmark.  The impeller
+  stays as the favicon.
 - 2026-12-03 — **No trademark claims.**  No asset or file in the repo establishes a
   trademark; the Apache 2.0 licence (§6) grants no trademark rights.  No `™`/`®` or
   `NOTICE` without owner approval.

@@ -358,6 +358,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   005_documentation-refresh sprint 7.  The sidebar brand is the PumpFlow welcome-screen
   header (`title-bg` band, "PumpFlow" wordmark, subtitle; texts and sizes from the
   token samples and text styles); the impeller is the favicon only.
+- The site is titled **PumpFlow** and its sidebar brand opens with a new **PF logo**: the
+  letters P and F built from Tetris pieces, generated as SVG at build time from two
+  design-token blues (every row at least 3:1 on the header band) —
+  005_documentation-refresh sprint 7, owner request.
 - Project history (decision records, sprint records, reviews, NEXT_STEPS) is no longer
   published on the documentation site; the files stay in the repository and the landing
   page links them on GitHub.  Broken internal links now fail the docs build

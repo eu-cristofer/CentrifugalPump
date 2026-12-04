@@ -15,6 +15,13 @@
   border-radius: var(--pf-radius-welcome);
   text-decoration: none;
 }
+.pf-brand-logo {
+  display: block;
+  width: 100%;
+  max-width: calc(var(--pf-fs-welcome-title) * 6);
+  height: auto;
+  margin-bottom: var(--pf-space-dialog-top);
+}
 .pf-brand-wordmark {
   color: var(--pf-title-text);
   font-size: var(--pf-fs-welcome-title);

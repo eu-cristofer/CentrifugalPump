@@ -1,12 +1,12 @@
 ---
 myst:
   html_meta:
-    "description lang=en": "Overview and quickstart for CentrifugalPump: the PumpFlow browser and desktop apps and the pump Python library for API 610 acceptance tests."
+    "description lang=en": "Overview and quickstart for PumpFlow: the browser and desktop apps and the pump Python library for API 610 acceptance tests."
 ---
 
 # Overview & quickstart
 
-CentrifugalPump helps engineers witness an API 610 pump's Performance and
+PumpFlow helps engineers witness an API 610 pump's Performance and
 Mechanical Running Test (Factory Acceptance Test). There are three ways in:
 
 - **PumpFlow in the browser**: the web app at
@@ -21,8 +21,9 @@ Mechanical Running Test (Factory Acceptance Test). There are three ways in:
   in Word, LaTeX, PDF and Excel.
 
 Both apps share one engine. `pumpflow` does not re-implement any physics: every
-verdict comes from `pump`. "CentrifugalPump" is the project, the site and the
-library (package `centrifugal-pump`); "PumpFlow" is the desktop and web app.
+verdict comes from `pump`. "PumpFlow" is the product, the desktop and web apps and
+this site; "CentrifugalPump" is the project and repository that hold it, and
+`centrifugal-pump` is the Python package of the library.
 
 This page is a short tour. For more, see the
 [Architecture blueprint](ARCHITECTURE.md), the

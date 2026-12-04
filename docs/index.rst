@@ -1,12 +1,13 @@
 .. meta::
-   :description: CentrifugalPump documentation: witness API 610 pump acceptance tests with the PumpFlow apps and the pump Python library.
+   :description: PumpFlow documentation: witness API 610 pump acceptance tests in the browser or the desktop app, or script them with the pump Python library.
 
-CentrifugalPump
-===============
+PumpFlow
+========
 
-CentrifugalPump helps engineers witness an **API 610** pump's Performance and
-Mechanical Running Test (Factory Acceptance Test). Both apps share one engine:
-``pumpflow`` re-implements no physics; every verdict comes from ``pump``.
+PumpFlow helps engineers witness an **API 610** pump's Performance and
+Mechanical Running Test (Factory Acceptance Test). Its two apps share one engine:
+``pumpflow`` re-implements no physics; every verdict comes from the ``pump``
+library of the CentrifugalPump project (package ``centrifugal-pump``).
 Three ways in:
 
 - **PumpFlow in the browser**: open the `PumpFlow web app <app/>`__; offline after the first visit, projects never leave your machine.

@@ -67,6 +67,49 @@ def test_write_token_css_is_idempotent(tmp_path):
     assert path.stat().st_mtime_ns == first
 
 
+def _cells(pieces):
+    return [cell for _, cells in pieces for cell in cells]
+
+
+def test_logo_letters_are_exact_tetromino_tilings():
+    for pieces in (theme.LOGO_P, theme.LOGO_F):
+        assert all(len(cells) == 4 for _, cells in pieces)
+        cells = _cells(pieces)
+        assert len(cells) == len(set(cells))
+        assert all(
+            0 <= r < theme.LOGO_ROWS and 0 <= c < theme.LOGO_LETTER_COLS
+            for r, c in cells
+        )
+    assert len(_cells(theme.LOGO_P)) == 28
+    assert len(_cells(theme.LOGO_F)) == 24
+
+
+def test_logo_colours_come_from_blue_tokens_and_stay_legible():
+    colours = theme.logo_row_colours()
+    assert len(colours) == theme.LOGO_ROWS
+    assert colours[0] == design.color(theme.LOGO_TOP)
+    assert colours[-1] == design.color(theme.LOGO_BOTTOM)
+    # the logo sits on the title-bg band: every row keeps the 3:1 graphics floor
+    assert all(design.contrast(c, "title-bg") >= 3.0 for c in colours)
+
+
+def test_logo_svg_is_deterministic_and_has_no_other_colours():
+    svg = theme.logo_svg()
+    assert svg == theme.logo_svg()
+    assert svg.count("<rect") == 52
+    assert set(re.findall(r'fill="(#[0-9a-f]{6})"', svg)) == set(
+        theme.logo_row_colours()
+    )
+
+
+def test_write_logo_svg_is_idempotent(tmp_path):
+    path = theme.write_logo_svg(tmp_path)
+    assert path.read_text(encoding="utf-8") == theme.logo_svg()
+    first = path.stat().st_mtime_ns
+    assert theme.write_logo_svg(tmp_path) == path
+    assert path.stat().st_mtime_ns == first
+
+
 def test_hand_css_uses_only_known_variables():
     css = HAND_CSS.read_text(encoding="utf-8")
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b", css)

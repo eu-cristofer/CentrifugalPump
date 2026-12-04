@@ -1,14 +1,18 @@
 """Sphinx extension: PumpFlow's identity for the Furo docs theme.
 
-Writes ``_static/pumpflow-tokens.css`` (git-ignored) from
-``pump/design/tokens.json`` through :mod:`pump.design`, so the site never
-hand-copies a colour, font, size or spacing.  ``docs/conf.py`` maps Furo's
-variables onto these ``--pf-*`` custom properties.
+Writes two git-ignored files into ``_static`` from ``pump/design/tokens.json``
+through :mod:`pump.design`, so the site never hand-copies a colour, font, size,
+spacing or text:
+
+- ``pumpflow-tokens.css``: the ``--pf-*`` custom properties that ``docs/conf.py``
+  maps onto Furo's variables;
+- ``pumpflow-logo.svg``: the PF logo, the letters P and F built from Tetris
+  pieces, coloured with a blend of two blue tokens.
 
 The sidebar brand (``docs/_templates/sidebar/brand.html``) is the PumpFlow
-welcome-screen header: the ``welcome-title`` wordmark and the ``subtitle`` line
-on ``title-bg``.  Their texts are the token samples, passed to the template as
-``pf_wordmark`` and ``pf_subtitle``.
+welcome-screen header: the logo, the ``welcome-title`` wordmark and the
+``subtitle`` line on ``title-bg``.  The texts are the token samples, passed to
+the template as ``pf_wordmark`` and ``pf_subtitle``.
 """
 
 from __future__ import annotations
@@ -46,6 +50,39 @@ LENGTH_TOKENS = (
 TEXT_STYLES = ("welcome-title", "subtitle", "section-label")
 
 CSS_NAME = "pumpflow-tokens.css"
+LOGO_NAME = "pumpflow-logo.svg"
+
+#: The logo's two blue tokens: the top row is ``LOGO_TOP``, the bottom row
+#: ``LOGO_BOTTOM``, the rows between are a linear blend.  Both keep at least
+#: 3:1 against ``title-bg`` (the logo always sits on that band).
+LOGO_TOP = "selection-bg"
+LOGO_BOTTOM = "port-fluid-spec"
+
+#: Each letter is 5 cells wide and 7 tall with a 2-cell stem, split exactly into
+#: Tetris pieces: ``(piece letter, ((row, column), ...))``.
+LOGO_P = (
+    ("I", ((0, 0), (1, 0), (2, 0), (3, 0))),
+    ("T", ((0, 1), (1, 1), (1, 2), (2, 1))),
+    ("J", ((0, 2), (0, 3), (0, 4), (1, 4))),
+    ("S", ((1, 3), (2, 3), (2, 4), (3, 4))),
+    ("T", ((3, 1), (4, 1), (4, 2), (5, 1))),
+    ("Z", ((3, 2), (3, 3), (4, 3), (4, 4))),
+    ("L", ((4, 0), (5, 0), (6, 0), (6, 1))),
+)
+LOGO_F = (
+    ("J", ((0, 0), (0, 1), (0, 2), (1, 0))),
+    ("O", ((0, 3), (0, 4), (1, 3), (1, 4))),
+    ("S", ((1, 1), (1, 2), (2, 0), (2, 1))),
+    ("I", ((3, 0), (4, 0), (5, 0), (6, 0))),
+    ("J", ((3, 1), (3, 2), (3, 3), (4, 3))),
+    ("L", ((4, 1), (4, 2), (5, 1), (6, 1))),
+)
+LOGO_ROWS = 7
+LOGO_LETTER_COLS = 5
+CELL = 10  # SVG units per cell
+GAP_SAME = 0.4  # inset per side between cells of one piece
+GAP_OTHER = 1.2  # inset per side between different pieces
+RADIUS = 1.5
 
 
 def css_variables() -> dict:
@@ -89,16 +126,77 @@ def token_css() -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_token_css(static_dir: Path) -> Path:
-    """Write :func:`token_css` into ``static_dir``; rewrite only on change."""
-    static_dir = Path(static_dir)
-    static_dir.mkdir(parents=True, exist_ok=True)
-    path = static_dir / CSS_NAME
-    text = token_css()
+def _rgb(value: str) -> tuple:
+    h = value.lstrip("#")
+    return tuple(int(h[i : i + 2], 16) for i in (0, 2, 4))
+
+
+def _blend(top: str, bottom: str, t: float) -> str:
+    a, b = _rgb(top), _rgb(bottom)
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
+
+
+def logo_row_colours() -> list:
+    """The colour of each of the logo's rows, from the two blue tokens."""
+    from pump import design
+
+    top, bottom = design.color(LOGO_TOP), design.color(LOGO_BOTTOM)
+    return [_blend(top, bottom, r / (LOGO_ROWS - 1)) for r in range(LOGO_ROWS)]
+
+
+def logo_svg() -> str:
+    """The PF logo as SVG text (deterministic): Tetris pieces, blue gradient."""
+    colours = logo_row_colours()
+    width = (2 * LOGO_LETTER_COLS + 1) * CELL
+    height = LOGO_ROWS * CELL
+    rects = []
+    for offset, pieces in ((0, LOGO_P), (LOGO_LETTER_COLS + 1, LOGO_F)):
+        owner = {cell: i for i, (_, cells) in enumerate(pieces) for cell in cells}
+        for i, (name, cells) in enumerate(pieces):
+            for r, c in cells:
+                insets = []
+                for dr, dc in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+                    other = owner.get((r + dr, c + dc))
+                    if other is None:
+                        insets.append(GAP_SAME)
+                    else:
+                        insets.append(GAP_SAME if other == i else GAP_OTHER)
+                left, right, up, down = insets
+                x = (c + offset) * CELL + left
+                y = r * CELL + up
+                w = CELL - left - right
+                h = CELL - up - down
+                rects.append(
+                    f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" '
+                    f'rx="{RADIUS:g}" fill="{colours[r]}"/>'
+                )
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+        'role="img" aria-labelledby="pf-logo-title">\n'
+        '<title id="pf-logo-title">PumpFlow: the letters P and F built from '
+        "Tetris blocks</title>\n" + "\n".join(rects) + "\n</svg>\n"
+    )
+
+
+def _write_if_changed(path: Path, text: str) -> Path:
     if not path.exists() or path.read_text(encoding="utf-8") != text:
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
     return path
+
+
+def write_token_css(static_dir: Path) -> Path:
+    """Write :func:`token_css` into ``static_dir``; rewrite only on change."""
+    static_dir = Path(static_dir)
+    static_dir.mkdir(parents=True, exist_ok=True)
+    return _write_if_changed(static_dir / CSS_NAME, token_css())
+
+
+def write_logo_svg(static_dir: Path) -> Path:
+    """Write :func:`logo_svg` into ``static_dir``; rewrite only on change."""
+    static_dir = Path(static_dir)
+    static_dir.mkdir(parents=True, exist_ok=True)
+    return _write_if_changed(static_dir / LOGO_NAME, logo_svg())
 
 
 def _add_brand_context(app, config) -> None:
@@ -106,9 +204,11 @@ def _add_brand_context(app, config) -> None:
 
 
 def setup(app):
-    # Written now, so the file exists before the static files are collected.
-    write_token_css(Path(app.srcdir) / "_static")
+    # Written now, so the files exist before the static files are collected.
+    static = Path(app.srcdir) / "_static"
+    write_token_css(static)
+    write_logo_svg(static)
     app.add_css_file(CSS_NAME)
     app.add_css_file("pumpflow.css")
     app.connect("config-inited", _add_brand_context)
-    return {"parallel_read_safe": True, "parallel_write_safe": True, "version": "2"}
+    return {"parallel_read_safe": True, "parallel_write_safe": True, "version": "3"}

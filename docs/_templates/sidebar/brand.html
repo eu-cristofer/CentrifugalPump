@@ -1,7 +1,8 @@
 {#- The PumpFlow welcome-screen header (pumpflow/welcome.py) as the docs brand:
-    wordmark and subtitle from the design-token samples, styled in
-    _static/pumpflow.css from the generated --pf-* properties. -#}
+    the PF logo, then wordmark and subtitle from the design-token samples,
+    styled in _static/pumpflow.css from the generated --pf-* properties. -#}
 <a class="sidebar-brand pf-brand" href="{{ pathto(master_doc) }}">
+  <img class="pf-brand-logo" src="{{ pathto('_static/pumpflow-logo.svg', 1) }}" alt="{{ pf_wordmark }} logo"/>
   <span class="pf-brand-wordmark">{{ pf_wordmark }}</span>
   <span class="pf-brand-subtitle">{{ pf_subtitle }}</span>
   <span class="pf-brand-docs">Documentation</span>

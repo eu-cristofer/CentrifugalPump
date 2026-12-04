@@ -88,7 +88,7 @@ intersphinx_mapping = {
 
 # -- HTML output -------------------------------------------------------------
 html_theme = "furo"
-html_title = "CentrifugalPump"
+html_title = "PumpFlow"
 html_static_path = ["_static"]
 html_theme_options = {
     # "Edit this page" / "View source" icons link to the repository.

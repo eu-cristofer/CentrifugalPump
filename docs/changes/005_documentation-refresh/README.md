@@ -38,8 +38,10 @@ Each run MUST:
 - **Reuse the existing identity.**  Colours, fonts, spacing and radii come only from
   `pump/design/tokens.json`; the icon only from `web/scripts/tokens.mjs`.  No hex values
   outside generated files, no redrawn logo, no new palette.
-- **Names.**  "CentrifugalPump" is the project, site and Python library; "PumpFlow" is the
-  desktop and web app; its subtitle stays "API 610 Pump Performance Workbench".
+- **Names.**  "PumpFlow" is the product, the desktop and web apps and this site (owner
+  decision 2026-12-04: the site title is PumpFlow); "CentrifugalPump" is the project and
+  repository, and `centrifugal-pump` the Python package of the `pump` library.  The
+  subtitle stays "API 610 Pump Performance Workbench".
 - **No legal additions.**  No `™`, `®`, trademark policy or `NOTICE` file without the
   owner's approval.  Third-party names (API 610, HI, client standards, Sphinx, Furo) only
   describe what they are.
