@@ -2,7 +2,7 @@
 
 Build on the completed visual guide with original subtype-specific engineering schematics for OH1–OH6, BB1–BB5 and VS1–VS7, including BB1-A/BB1-B presentation variants. Verify defining features, special considerations and measurement guidance against API 610, 12th edition, then share them across web, desktop, documentation and training. Classification is not proof of full equipment compliance; drawings are independently designed, not traced or reproduced API figures.
 
-Status: active · Approved: 2026-12-03 · Branch: feat/api610-pump-type-schematics
+Status: ready to archive · Approved: 2026-12-03 · Branch: feat/api610-pump-type-schematics
 
 Baseline: `f6768ff`, parent `feat/pump-type-visual-guide`. The highest active/archive number found is 006. Keep [006](../006_pump-type-visual-guide/README.md) and its completed tracker/evidence unchanged. See [MOTIVATION.md](MOTIVATION.md).
 
@@ -51,4 +51,7 @@ Registration authorized sprint 0; the subsequent run invocation authorizes imple
 - [x] [Sprint 3 — Measurement-view verification](sprint-3.md) — done 2026-12-05
   Source-access blocker resolved 2026-12-05: owner provided the licensed PDF; Figures 32–34 privately inspected. No source images or geometry are published.
 - [x] [Sprint 4 — Shared guide, documentation and training](sprint-4.md) — done 2026-12-05
-- [ ] [Sprint 5 — Technical and software regression evaluation](sprint-5.md)
+- [x] [Sprint 5 — Technical and software regression evaluation](sprint-5.md) — done 2026-12-05
+
+Evidence: [verification.md](verification.md). External feedback remains pending;
+[evaluation.md](evaluation.md) is a prepared protocol, not participant results.

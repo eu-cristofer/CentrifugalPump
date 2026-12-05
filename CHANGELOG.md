@@ -11,6 +11,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Original subtype schematic delivery verified (007 sprint 5): 1074 Python tests
+  passed, web parity and unchanged private-case comparison; evaluation protocol prepared.
 - Shared edition-12 scope and measurement notices, special-construction guidance,
   ephemeral BB1 mounting previews and revised training (007 sprint 4).
 - Field-scoped edition-12 measurement guidance after licensed PDF review;
