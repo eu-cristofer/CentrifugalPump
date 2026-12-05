@@ -11,6 +11,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Field-scoped edition-12 measurement guidance after licensed PDF review;
+  directions, alternatives and conditional shaft guidance remain separate from
+  unchanged application inputs and unverified OH4/OH5 extrapolation (007 sprint 3).
 - Original type-specific construction renderer for all 18 pump codes and BB1
   mounting variants, with shape-backed semantic checks (007 sprint 2).
 - Edition-12 classification source contracts and semantic requirements for original

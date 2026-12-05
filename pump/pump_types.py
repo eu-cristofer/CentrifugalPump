@@ -183,6 +183,8 @@ def get_type(code: str | None, lang: str = "en") -> dict[str, Any] | None:
     desc = _PT[known] if language == "pt" else PUMP_TYPES[known]
     manifest = json.loads(_resource_text("provenance.json"))
     classification = json.loads(_resource_text("classification.json"))["types"][known]
+    measurement = json.loads(_resource_text("measurement.json"))
+    guidance = measurement["groups"][measurement["types"][known]]
     return {
         "code": known,
         "family": known[:2],
@@ -220,6 +222,14 @@ def get_type(code: str | None, lang: str = "en") -> dict[str, Any] | None:
         },
         "construction_asset": f"pump/design/pump_types/renderer.py#{known}",
         "construction_renderer": "pump/design/pump_types/renderer.py",
+        "measurement_guidance": {
+            "metadata": measurement["metadata"],
+            "edition": 12,
+            "axes": guidance["axes"],
+            "locations": guidance["locations"],
+            "shared": measurement["shared"],
+            "note": guidance["notes"][language],
+        },
         "construction_variant": "BB1-A (illustrative)" if known == "BB1" else "",
         "construction_limitations": "Original symbolic configuration; proportions and optional arrangements are illustrative. VS stage count is unspecified; BB1/BB2 show one of the permitted stage counts. OH6 is horizontal here; BB5 inner details are schematic; VS7 shows the volute alternative.",
         "construction_svg": _render_svg(known, language, False),

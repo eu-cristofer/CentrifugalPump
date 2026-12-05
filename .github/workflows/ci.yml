@@ -60,6 +60,7 @@ jobs:
           tests/test_pump_type_semantics.py
           pump/design/pump_types/renderer.py
           tests/test_pump_schematic_rendering.py
+          tests/test_measurement_guidance.py
           pump/utilities/annex_m_charts.py
           pumpflow/binding/
           pumpflow/signals.py
