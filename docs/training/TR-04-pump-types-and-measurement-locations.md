@@ -14,6 +14,13 @@ use the `pump` environment. No licensed text or figure is needed.
 
 ## Guided practice
 
+The revised original schematics distinguish subtype features. Read edition-12
+scope notes separately from equipment conformity. BB1-A/BB1-B are temporary
+preview alternatives; confirming saves BB1 only. OH1/OH4/OH5/BB4 have special
+considerations under §6.2/Table 3, not automatic rejection. Measurement direction
+notes identify verified surfaces, conditional shaft guidance and unverified
+OH4/OH5 application extrapolation; markers are not sensor coordinates.
+
 1. A fictional datasheet says horizontal, flexibly coupled, centreline-mounted
    overhung pump. Compare OH1/OH2 text; select OH2 using the existing list.
 2. Read **General configuration; not an exact cutaway**. The picture does not

@@ -148,3 +148,14 @@ def test_node_integration_and_clearing(app):
         combo.setCurrentIndex(combo.findData(""))
         assert guide.value == "" and "pump_type" not in node.settings
         dialog.close()
+
+
+def test_review_notes_and_ephemeral_variant(make):
+    writes = []
+    guide = make("BB1", on_confirm=writes.append)
+    assert "edition 12" in guide.review_label.text()
+    guide.variant_combo.setCurrentIndex(guide.variant_combo.findData("BB1-B"))
+    assert guide.figure.renderer().isValid()
+    assert guide.value == "BB1" and not writes
+    guide.set_value("OH4")
+    assert "unverified-extrapolation" in guide.review_label.text()

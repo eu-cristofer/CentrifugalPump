@@ -50,5 +50,5 @@ Registration authorized sprint 0; the subsequent run invocation authorizes imple
 - [x] [Sprint 2 — Original parametric construction schematics](sprint-2.md) — done 2026-12-04
 - [x] [Sprint 3 — Measurement-view verification](sprint-3.md) — done 2026-12-05
   Source-access blocker resolved 2026-12-05: owner provided the licensed PDF; Figures 32–34 privately inspected. No source images or geometry are published.
-- [ ] [Sprint 4 — Shared guide, documentation and training](sprint-4.md)
+- [x] [Sprint 4 — Shared guide, documentation and training](sprint-4.md) — done 2026-12-05
 - [ ] [Sprint 5 — Technical and software regression evaluation](sprint-5.md)

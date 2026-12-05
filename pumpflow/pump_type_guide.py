@@ -61,6 +61,9 @@ class PumpTypeGuide(QWidget):
         layout.addLayout(controls)
         self.title_label = _label("PumpTypeTitle")
         self.description_label = _label("PumpTypeDescription")
+        self.review_label = _label("PumpTypeReview")
+        self.variant_combo = QComboBox(objectName="PumpTypeVariant")
+        self.variant_combo.currentIndexChanged.connect(self._refresh)
         self.origin_label = _label("PumpTypeOrigin")
         self.generic_label = _label("PumpTypeGeneric")
         self.figure = QSvgWidget(objectName="PumpTypeFigure")
@@ -95,6 +98,8 @@ class PumpTypeGuide(QWidget):
         self.language_combo.currentIndexChanged.connect(self._refresh)
         self.view_combo.currentIndexChanged.connect(self._refresh)
         self._refresh()
+        layout.addWidget(self.variant_combo)
+        layout.addWidget(self.review_label)
 
     @property
     def language(self):
@@ -127,6 +132,21 @@ class PumpTypeGuide(QWidget):
             self.view_combo.setItemText(i, labels[key])
         self.view_combo.blockSignals(blocked)
         self.title_label.setText(entry["code"] if entry else labels["title"])
+        self.review_label.setText(
+            "\n\n".join(entry.get("presentation_notes", [])) if entry else ""
+        )
+        variants = entry.get("construction_variants", []) if entry else []
+        selected = self.variant_combo.currentData() or ""
+        blocked_variant = self.variant_combo.blockSignals(True)
+        self.variant_combo.clear()
+        self.variant_combo.addItem(labels["construction"], "")
+        for variant in variants:
+            self.variant_combo.addItem(variant["label"], variant["code"])
+        self.variant_combo.setCurrentIndex(
+            max(0, self.variant_combo.findData(selected))
+        )
+        self.variant_combo.blockSignals(blocked_variant)
+        self.variant_combo.setVisible(bool(variants))
         self.description_label.setText(
             entry["description"]
             if entry
@@ -149,6 +169,15 @@ class PumpTypeGuide(QWidget):
             else None
         )
         if svg:
+            if self.view == "construction":
+                svg = next(
+                    (
+                        v["svg"]
+                        for v in variants
+                        if v["code"] == self.variant_combo.currentData()
+                    ),
+                    svg,
+                )
             self.figure.load(QByteArray(svg.encode("utf-8")))
         self.figure.setVisible(bool(svg) and self.figure.renderer().isValid())
         self.figure.setAccessibleName(entry["alt"] if entry else "")

@@ -11,6 +11,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Shared edition-12 scope and measurement notices, special-construction guidance,
+  ephemeral BB1 mounting previews and revised training (007 sprint 4).
 - Field-scoped edition-12 measurement guidance after licensed PDF review;
   directions, alternatives and conditional shaft guidance remain separate from
   unchanged application inputs and unverified OH4/OH5 extrapolation (007 sprint 3).

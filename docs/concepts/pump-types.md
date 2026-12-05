@@ -15,7 +15,7 @@ measurement rules or acceptance limits are introduced by the drawings.
 
 ## Source-shared gallery
 
-Descriptions, distinctions, both SVG views, generic captions and measurement
+Descriptions, distinctions, both SVG views, scoped review notes and measurement
 legends below are generated from `pump.pump_types.catalog()`. No separately
 authored documentation taxonomy or SVG copies exist. The directive also accepts
 `:language: pt` for Portuguese presentation.
@@ -26,10 +26,10 @@ authored documentation taxonomy or SVG copies exist. The directive also accepts
 
 ## Differences a generic drawing cannot prove
 
-- OH1/OH2: foot versus centreline mounting needs documentary confirmation.
-- OH3/OH4/OH5: coupling and bearing-bracket details are not distinguished by the shared figure.
-- BB4/BB5: single versus double casing is not shown; stage/split details also need documentation.
-- VS1/VS6: a generic suspended diffuser image cannot establish single versus double casing.
+- OH1/OH2: the original schematics now distinguish foot versus centreline support; confirm the actual mounting from vendor documents.
+- OH3/OH4/OH5: separate bracket/flexible coupling, rigid coupling and direct driver shaft have distinct schematics.
+- BB4/BB5: ring-section versus outer-barrel construction is shown symbolically, not as a manufacturing section.
+- VS1/VS6: single versus double casing is distinguished; the installed equipment still needs documentary confirmation.
 - OH6: gears, ratios, speeds and exact bearings are not depicted.
 
 Measurement markers are explanatory anchors, **not sensor coordinates**. The
@@ -62,7 +62,11 @@ external documentation may be unavailable offline. See [TR-02](../training/TR-02
 The catalog retains `source.status = "code-recorded-unverified"` and
 `source.verified = false`. Source comments refer to API 610 8th Table 1-1 and
 11th/12th Table 1 for codes; 8th Figures 2-8A/B, 11th 31–33 and 12th 32–34 for
-locations. These references were **not independently checked in this delivery**.
+locations. Earlier references were not independently checked in the first delivery;
+project 007 now records edition-12 classification text and privately reviewed
+measurement direction/surface evidence. The old entry-wide status remains for
+compatibility; the scoped classification and measurement records identify what
+was actually checked. OH4/OH5 measurement extrapolation remains unverified.
 Consult your own applicable licensed edition. No verified HI crosswalk or
 API/HI equivalence is asserted; no licensed figures/passages are reproduced.
 

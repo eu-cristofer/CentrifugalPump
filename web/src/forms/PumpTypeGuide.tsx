@@ -30,12 +30,19 @@ function svgFor(entry: PumpTypeEntry, view: View) {
 }
 
 function Preview({ value, data, view }: { value: string; data: PumpTypeCatalog; view: View }) {
+  const [variant, setVariant] = useState("");
   const entry = data.entries.find((e) => e.code === value);
   const l = data.labels;
   if (!entry) return <p>{value ? <>{l.unknown}: <span>{value}</span></> : l.none}</p>;
-  const svg = svgFor(entry, view);
+  const variants = entry.construction_variants ?? [];
+  const svg = view === "construction" ? (variants.find((v) => v.code === variant)?.svg ?? entry.construction_svg) : entry.measurement_svg;
   return <div className="pump-type-preview">
     <h3>{entry.code}</h3><p>{entry.description}</p>
+    {variants.length > 0 && <select className="field" aria-label={data.labels.construction} value={variant} onChange={(e) => setVariant(e.target.value)}>
+      <option value="">{entry.code} — {data.labels.construction}</option>
+      {variants.map((v) => <option key={v.code} value={v.code}>{v.label}</option>)}
+    </select>}
+    {(entry.presentation_notes ?? []).map((note, i) => <p className="field-hint" key={i}>{note}</p>)}
     <ul>{entry.distinctions.map((d, i) => <li key={`${i}:${d}`}>{d}</li>)}</ul>
     <figure>
       <Diagram key={`${view}:${svg}`} svg={svg} alt={`${entry.alt} ${l[view]}`} unavailable={l.unavailable ?? ""} />

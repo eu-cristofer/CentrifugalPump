@@ -642,6 +642,12 @@ in [`docs/web.md`](web.md); the design is in ADR [0013](adr/0013-web-version-pyo
 
 ## 14. Pump-type visual guide (006)
 
+Project 007 adds subtype-specific original construction schematics, explicit
+edition-12 field-scoped notes and special-consideration guidance. BB1 support
+variants are ephemeral previews; no variant is stored. Source-reviewed guidance
+is separate from unchanged application measurement channels and illustrative
+markers. No blanket equipment-compliance badge is introduced.
+
 Selecting a pump type displays a shared generic construction illustration and
 distinguishing characteristics; a comparison dialog offers explicit selection,
 with a separate measurement-location view. The existing list, empty/unknown states,

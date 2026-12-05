@@ -11,6 +11,8 @@ export interface PumpTypeEntry {
   locations: Array<{ key: string; label: string }>;
   construction_svg: string | null;
   measurement_svg: string | null;
+  presentation_notes?: string[];
+  construction_variants?: Array<{ code: string; label: string; svg: string }>;
 }
 export interface PumpTypeCatalog {
   language: "en" | "pt";

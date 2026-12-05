@@ -23,6 +23,9 @@ def render_gallery(lang="en"):
         parts.append(
             f'<article id="pump-type-{entry["code"]}" data-code="{entry["code"]}"><h3>{entry["code"]} — {escape(entry["description"])}</h3>'
         )
+        parts.extend(
+            f"<p>{escape(note)}</p>" for note in entry.get("presentation_notes", [])
+        )
         parts.append(
             "<ul>"
             + "".join(f"<li>{escape(d)}</li>" for d in entry["distinctions"])

@@ -185,6 +185,8 @@ def get_type(code: str | None, lang: str = "en") -> dict[str, Any] | None:
     classification = json.loads(_resource_text("classification.json"))["types"][known]
     measurement = json.loads(_resource_text("measurement.json"))
     guidance = measurement["groups"][measurement["types"][known]]
+    from .pump_type_notes import presentation_notes, construction_variants
+
     return {
         "code": known,
         "family": known[:2],
@@ -222,6 +224,8 @@ def get_type(code: str | None, lang: str = "en") -> dict[str, Any] | None:
         },
         "construction_asset": f"pump/design/pump_types/renderer.py#{known}",
         "construction_renderer": "pump/design/pump_types/renderer.py",
+        "presentation_notes": presentation_notes(known, language),
+        "construction_variants": construction_variants(known, language),
         "measurement_guidance": {
             "metadata": measurement["metadata"],
             "edition": 12,
