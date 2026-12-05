@@ -14,6 +14,17 @@
   "standards_status": "code-recorded-unverified",
   "measurement_anchors": "Explanatory graphic positions only; not physical sensor coordinates.",
   "derivatives": "pump/pump_types.py resolves packaged templates, localized titles and existing location overlays deterministically; no independent copies.",
+  "subtype_renderer": {
+    "path": "pump/design/pump_types/renderer.py",
+    "created": "2026-12-03",
+    "origin": "original-project-artwork",
+    "inputs": "Reviewed abstract classification facts only; independently devised shapes, no API figure geometry or owner SVG inputs",
+    "review_status": "reviewed-original-subtype-schematics",
+    "rendered_review": "2026-12-03: orchestrator inspected a QtSvg contact sheet of all 18 constructions; separate housing/support, shaft, casing and hydraulic feature contracts tested. Geometry is symbolic, not normative proportions.",
+    "codes": ["OH1", "OH2", "OH3", "OH4", "OH5", "OH6", "BB1", "BB2", "BB3", "BB4", "BB5", "VS1", "VS2", "VS3", "VS4", "VS5", "VS6", "VS7"],
+    "variants": ["BB1-A", "BB1-B"],
+    "limitations": "Symbolic key features, not manufacturing proportions. OH6 horizontal example; BB1/BB2 one-stage example; VS stage counts unspecified. Measurement views still use earlier application-group artwork pending separate review."
+  },
   "assets": {
     "oh.svg": {"path": "pump/design/pump_types/oh.svg", "codes": ["OH1", "OH2"], "generic": true, "omitted": "Foot versus centreline mounting; exact construction, scale and dimensions"},
     "oh_vil.svg": {"path": "pump/design/pump_types/oh_vil.svg", "codes": ["OH3", "OH4", "OH5"], "generic": true, "omitted": "Coupling and subtype-specific bearing-bracket arrangements"},

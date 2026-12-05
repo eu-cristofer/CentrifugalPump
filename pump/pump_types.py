@@ -119,6 +119,23 @@ def _resource_text(name: str) -> str:
 
 
 def _render_svg(code: str, lang: str, measurements: bool) -> str | None:
+    if not measurements:
+        from .design.pump_types.renderer import render_construction
+
+        try:
+            _resource_text("renderer.py")
+        except FileNotFoundError:
+            return None
+        template = render_construction(code, lang)
+        title = escape(
+            f"{code}: {_PT[code] if lang == 'pt' else PUMP_TYPES[code]}. {guide_labels(lang)['generic']}."
+        )
+        template = template.replace(
+            template[template.index("<title>") + 7 : template.index("</title>")],
+            title,
+            1,
+        )
+        return design.render(template).replace("<!-- MEASUREMENTS -->", "")
     group = pump_family(code)
     if group is None:
         return None
@@ -165,6 +182,7 @@ def get_type(code: str | None, lang: str = "en") -> dict[str, Any] | None:
     labels = guide_labels(language)
     desc = _PT[known] if language == "pt" else PUMP_TYPES[known]
     manifest = json.loads(_resource_text("provenance.json"))
+    classification = json.loads(_resource_text("classification.json"))["types"][known]
     return {
         "code": known,
         "family": known[:2],
@@ -187,6 +205,11 @@ def get_type(code: str | None, lang: str = "en") -> dict[str, Any] | None:
             "verified": False,
             "implementation": "pump/vibration.py::PUMP_TYPES, pump_family, locations_for, LOCATIONS",
             "reference": "API 610 8th Table 1-1; 11th/12th Table 1 (source-recorded, not independently checked)",
+            "classification": {
+                "edition": 12,
+                "fields": classification["fields"],
+                "reference": classification["source"],
+            },
             "artwork": {
                 "manifest": "pump/design/pump_types/provenance.json",
                 "origin": manifest["origin"],
@@ -195,7 +218,10 @@ def get_type(code: str | None, lang: str = "en") -> dict[str, Any] | None:
                 "asset": manifest["assets"][asset],
             },
         },
-        "construction_asset": f"pump/design/pump_types/{asset}",
+        "construction_asset": f"pump/design/pump_types/renderer.py#{known}",
+        "construction_renderer": "pump/design/pump_types/renderer.py",
+        "construction_variant": "BB1-A (illustrative)" if known == "BB1" else "",
+        "construction_limitations": "Original symbolic configuration; proportions and optional arrangements are illustrative. VS stage count is unspecified; BB1/BB2 show one of the permitted stage counts. OH6 is horizontal here; BB5 inner details are schematic; VS7 shows the volute alternative.",
         "construction_svg": _render_svg(known, language, False),
         "measurement_svg": _render_svg(known, language, True),
     }

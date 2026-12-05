@@ -11,6 +11,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Original type-specific construction renderer for all 18 pump codes and BB1
+  mounting variants, with shape-backed semantic checks (007 sprint 2).
 - Edition-12 classification source contracts and semantic requirements for original
   subtype schematics (007 sprint 1); no runtime or acceptance behavior changed.
 - Project **007_api610-pump-type-schematics** registered: original subtype-specific

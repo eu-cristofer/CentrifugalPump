@@ -86,7 +86,9 @@ def setup(app):
                     "pump/design/pump_types/provenance.json",
                     "docs/pump_type_gallery.py",
                 }
-                paths.update(e["construction_asset"] for e in catalog(lang))
+                paths.update(
+                    e["construction_asset"].split("#", 1)[0] for e in catalog(lang)
+                )
                 for path in sorted(paths):
                     env.note_dependency(str(root / path))
             return [nodes.raw("", render_gallery(lang), format="html")]

@@ -47,7 +47,7 @@ Registration authorized sprint 0; the subsequent run invocation authorizes imple
 ## Tracker
 
 - [x] [Sprint 1 — Technical definitions and source contracts](sprint-1.md) — done 2026-12-03
-- [ ] [Sprint 2 — Original parametric construction schematics](sprint-2.md)
+- [x] [Sprint 2 — Original parametric construction schematics](sprint-2.md) — done 2026-12-04
 - [ ] [Sprint 3 — Measurement-view verification](sprint-3.md)
 - [ ] [Sprint 4 — Shared guide, documentation and training](sprint-4.md)
 - [ ] [Sprint 5 — Technical and software regression evaluation](sprint-5.md)

@@ -46,7 +46,7 @@ assert get_type("OH3")["measurement_group"] == pump_family("OH3") == "OH_VIL"
 assert [loc.key for loc in locations_for("OH3")] == ["drv", "pbh"]
 assert "single casing" in get_type("BB4")["description"]
 assert "double casing" in get_type("BB5")["description"]
-assert get_type("VS1")["construction_asset"] == get_type("VS6")["construction_asset"]
+assert get_type("VS1")["construction_asset"] != get_type("VS6")["construction_asset"]
 assert get_type("") is None and get_type("UNKNOWN") is None
 assert get_type("OH2", "pt")["code"] == "OH2"
 assert all(e["generic"] and not e["source"]["verified"] for e in catalog())

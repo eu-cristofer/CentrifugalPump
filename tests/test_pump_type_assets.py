@@ -63,7 +63,7 @@ def test_provenance():
     assert not manifest["private_materials_consumed"]
     assert set(manifest["assets"]) == set(RESOURCES[:-1])
     for e in catalog():
-        asset = manifest["assets"][e["construction_asset"].split("/")[-1]]
+        asset = manifest["assets"][e["measurement_group"].lower() + ".svg"]
         assert e["code"] in asset["codes"] and asset["generic"] and asset["omitted"]
 
 
@@ -92,6 +92,8 @@ def test_wheel_resources_independent_of_checkout(tmp_path):
     installed = tmp_path / "installed"
     with ZipFile(wheel) as archive:
         assert "pump/pump_types.py" in archive.namelist()
+        assert "pump/design/pump_types/renderer.py" in archive.namelist()
+        assert "pump/design/pump_types/classification.json" in archive.namelist()
         for name in RESOURCES:
             path = "pump/design/pump_types/" + name
             assert archive.read(path).decode("utf-8") == files("pump.design").joinpath(

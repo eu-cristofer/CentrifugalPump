@@ -91,7 +91,7 @@ def test_missing_art_retains_metadata(monkeypatch):
     original = module._resource_text
 
     def missing(name):
-        if name.endswith(".svg"):
+        if name.endswith(".svg") or name == "renderer.py":
             raise FileNotFoundError(name)
         return original(name)
 
