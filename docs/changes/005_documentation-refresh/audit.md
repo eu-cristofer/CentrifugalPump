@@ -195,3 +195,67 @@ F-46–F-50 and F-62 (table above). F-39 becomes deferred if the app has no docs
 Total: 14 + 14 + 2 + 17 + 8 + 2 + 1 + 8 + 4 = 70.
 
 </details>
+
+## 7. Final numbers and reader journeys (sprint 8, 2026-12-04)
+
+### Baseline vs final
+
+| Measure | Sprint 1 | Final |
+|---|---|---|
+| Strict build (`sphinx-build -W`) | passes | passes, and `myst.xref_missing` is no longer suppressed |
+| Hidden reference warnings | 30 | 0 (history pages left the site; links to the repository use GitHub URLs) |
+| Content pages on the site | 70 | 28 (+ `404.html`) |
+| linkcheck | 35 working, 2 redirected, 1 broken (`app/`), 7 unchecked anchors | 66 working, 0 redirected, 0 broken, 1 ignored (`app/`), 25 unchecked page-local anchors |
+| Internal links inside articles | not measured | 0 broken (scripted check of every built page, anchors included) |
+| Sidebar | 10 captions, about 75 entries | 3 groups, 23 entries |
+| Logo / favicon / meta description | none / none / none | PF logo + welcome-style band / impeller / on 18 pages (landing page, overview, web, tutorial, concepts, training, API) |
+| Source link | "View this page" only | "Edit this page" on GitHub on every page |
+| Unknown URL | generic GitHub 404 | `404.html` with links home (rewritten to the `/CentrifugalPump/` sub-path) |
+
+### Screenshots (Microsoft Edge, headless, 1400 px wide)
+
+Taken from the local build served under `/CentrifugalPump/`: landing page in light and dark,
+TR-01 (tables, code chips, scope list) in dark, and the concept page for NPSH in light.  The
+header band and PF logo render identically in light and dark mode.  A 390 px phone-width
+render reflows to one column and shows the hamburger menu; the page itself is not wider than
+the window (measured: `scrollWidth` = `clientWidth`).  One finding came out of the
+screenshots and was fixed in this sprint: the landing page repeated the sidebar's section
+lists in its body, burying "Choose your path"; the three body lists are now hidden.
+
+### Tests (Windows, sprint 8)
+
+Full suite, mypy (29 files) and black on the CI-listed files pass.  One unrelated failure:
+`tests/test_webapi.py::test_imports_and_evaluates_without_qt` when pytest is started with
+the interpreter directly (a cp1252 console-encoding error in the test's child process); it
+fails the same way on a clean `origin/main` and passes under `conda run` or `PYTHONUTF8=1`,
+so it is recorded in NEXT_STEPS §6, not fixed here.
+
+### Reader journeys
+
+Counted on the built site by following links inside the article body, starting at the
+home page (the sidebar reaches every listed page in one click from any page):
+
+| Journey | Steps | Clicks from the home page |
+|---|---|---|
+| 1. First-time browser user | home → web app (link) → TR-02 (witnessing in the browser) → web guide | web app 1 · TR-02 1 · web guide 2 |
+| 2. Desktop user | home → Overview (install with `.[gui]`) → `python -m pumpflow` → TR-01 | install 1 · TR-01 1 |
+| 3. Python developer | home → Run & test tutorial → `pytest` → API reference → concept page | tutorial 1 · API 1 · NPSH concept 2 |
+
+Docs-only problems found and fixed: the duplicated section lists on the landing page.
+Problems not fixed (need a code change, see NEXT_STEPS §6): the web app has no link back to
+these docs (journey 1 ends at the app), and the leak hook's message still names the bypass.
+
+### Post-merge checklist (owner)
+
+1. The **Pages** workflow is green (it runs `node web/scripts/tokens.mjs`, then Sphinx `-W`,
+   the web build and the leak scan).
+2. On <https://eu-cristofer.github.io/CentrifugalPump/>: the **PF logo and header band**,
+   the browser-tab **impeller**, the **site title** "PumpFlow", **search** (try "affinity"),
+   the **Edit this page** link, and dark mode.
+3. An unknown address (for example `/CentrifugalPump/no-such-page/`) shows the new **404
+   page** with working links; `/CentrifugalPump/app/` still opens the web app.
+4. Old history addresses (`/adr/…`, `/sprints/…`, `/changes/…`) now end at the 404 page:
+   expected.
+5. The leak scan step of the Pages run reports clean.
+6. Branch `feat/pump-type-visual-guide` still carries the docs-plan commit
+   `1722d23`: rebase it onto `main` before its own PR.

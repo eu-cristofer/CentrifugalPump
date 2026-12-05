@@ -16,8 +16,9 @@ Mechanical Running Test (Factory Acceptance Test). There are three ways in:
   summary (Annex M) in Word, LaTeX, PDF and Excel.
 
 Both apps share one engine. `pumpflow` does not re-implement any physics: every
-verdict comes from `pump`. "CentrifugalPump" is the name of the project, the site and
-the library (package `centrifugal-pump`). "PumpFlow" is the desktop and web app.
+verdict comes from `pump`. "PumpFlow" is the product, the desktop and web apps and the
+documentation site; "CentrifugalPump" is the project and repository that hold it, and
+`centrifugal-pump` is the Python package of the library.
 
 > 📚 **Documentation:** the published site is at
 > <https://eu-cristofer.github.io/CentrifugalPump/>. Its sources live under

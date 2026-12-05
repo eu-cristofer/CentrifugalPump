@@ -13,7 +13,7 @@ palette, brand name or legal notice.
 
 See [MOTIVATION.md](MOTIVATION.md) for the why, the decisions and the risks.
 
-Status: active · Branch: docs/documentation-refresh · Baseline: origin/main 41682b4
+Status: ready to archive · Branch: docs/documentation-refresh · Baseline: origin/main 41682b4
 
 # 005_documentation-refresh — Loop Protocol
 
@@ -67,7 +67,7 @@ Each run MUST:
 - [x] [Sprint 5 — Concept and training page quality](sprint-5.md) — done 2026-12-03
 - [x] [Sprint 6 — API reference quality](sprint-6.md) — done 2026-12-03
 - [x] [Sprint 7 — Identity pilot: tokens, icon, two pages](sprint-7.md) — done 2026-12-03
-  Owner review: PENDING (pilot pages: landing page and TR-01; build with
-  `node web/scripts/tokens.mjs` then `sphinx-build -b html docs docs/_build/html`).
-- [ ] [Sprint 8 — Roll out, reader-test and verify](sprint-8.md)
-  BLOCKED: awaiting the owner's review of the sprint 7 identity pilot (sprint 8 Assumes).
+  Owner review: APPROVED 2026-12-04 ("fantastic", after the welcome-header brand and
+  the PF Tetris logo; the owner also asked for the site to be titled PumpFlow and for
+  the project history to be hidden).
+- [x] [Sprint 8 — Roll out, reader-test and verify](sprint-8.md) — done 2026-12-04

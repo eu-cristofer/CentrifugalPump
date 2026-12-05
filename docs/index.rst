@@ -25,6 +25,7 @@ Choose your path
    :maxdepth: 2
    :caption: Get started
    :titlesonly:
+   :hidden:
 
    overview
    web
@@ -34,6 +35,7 @@ Choose your path
    :maxdepth: 1
    :caption: Engineering & training
    :titlesonly:
+   :hidden:
 
    concepts/affinity
    concepts/head-components
@@ -53,6 +55,7 @@ Choose your path
    :maxdepth: 1
    :caption: Developer reference
    :titlesonly:
+   :hidden:
 
    ARCHITECTURE
    api/pump

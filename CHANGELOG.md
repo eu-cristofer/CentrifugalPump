@@ -362,6 +362,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   letters P and F built from Tetris pieces, generated as SVG at build time from two
   design-token blues (every row at least 3:1 on the header band) —
   005_documentation-refresh sprint 7, owner request.
+- Documentation refresh closed (005_documentation-refresh sprint 8): the landing page no
+  longer repeats the sidebar lists, the README names PumpFlow as the product, the design
+  system page documents how the site takes its identity from the tokens, three reader
+  journeys were walked on the built site (0 broken internal links), and the follow-ups
+  that need code are listed in `docs/changes/NEXT_STEPS.md` §6.
 - Project history (decision records, sprint records, reviews, NEXT_STEPS) is no longer
   published on the documentation site; the files stay in the repository and the landing
   page links them on GitHub.  Broken internal links now fail the docs build
