@@ -638,4 +638,30 @@ in [`docs/web.md`](web.md); the design is in [ADR 0013](https://github.com/eu-cr
   and in desktop Python and fails on any difference in states, statuses, badges or
   compliance limits.  CI runs it on every push (job `web`).
 - **Design tokens** apply as in §12: colours, radii and font sizes come from
-  `pump/design/tokens.json`; the web theme is light only.
+   `pump/design/tokens.json`; the web theme is light only.
+
+## 14. Pump-type visual guide (006)
+
+Project 007 adds subtype-specific original construction schematics, explicit
+edition-12 field-scoped notes and special-consideration guidance. BB1 support
+variants are ephemeral previews; no variant is stored. Source-reviewed guidance
+is separate from unchanged application measurement channels and illustrative
+markers. No blanket equipment-compliance badge is introduced.
+
+Selecting a pump type displays a shared generic construction illustration and
+distinguishing characteristics; a comparison dialog offers explicit selection,
+with a separate measurement-location view. The existing list, empty/unknown states,
+wired Rated Point precedence (including inherited-empty values), persistence and
+engineering behavior stay unchanged. The guide supports local en/pt presentation,
+not an application-wide language redesign.
+
+The detailed planned contract is in
+[`006 interaction.md`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/changes/006_pump-type-visual-guide/interaction.md), with
+[`inventory`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/changes/006_pump-type-visual-guide/inventory.md) and
+[`source clearance`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/changes/006_pump-type-visual-guide/sources.md).
+The web uses comparison cards; desktop uses a candidate list with larger preview.
+Both use the same catalog and safe packaged SVGs. The public guide and TR-04 live at
+[`pump types`](concepts/pump-types.md) and
+[`TR-04`](training/TR-04-pump-types-and-measurement-locations.md).
+The sprint-1 records retain their original planning context. Original
+or cleared artwork only; no copied/traced licensed figures or guessed classification.

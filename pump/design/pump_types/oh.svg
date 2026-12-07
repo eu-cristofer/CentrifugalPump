@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="240" viewBox="0 0 440 240" role="img">
+  <title><!-- TITLE --></title>
+  <rect width="440" height="240" fill="@surface"/>
+  <g stroke="@chart-ink" stroke-width="2" stroke-linejoin="round">
+    <rect x="42" y="96" width="94" height="48" fill="@surface-muted"/>
+    <path d="M136 120H310" fill="none"/>
+    <rect x="153" y="110" width="20" height="20" fill="@surface"/>
+    <rect x="178" y="104" width="24" height="32" fill="@surface-muted"/>
+    <rect x="228" y="104" width="24" height="32" fill="@surface-muted"/>
+    <circle cx="310" cy="120" r="38" fill="@surface"/>
+    <circle cx="310" cy="120" r="14" fill="@surface-muted"/>
+    <path d="M310 82V58H356M348 120H382M190 136V158H240V136M64 144V158M114 144V158M38 158H264" fill="none"/>
+  </g>
+  <!-- MEASUREMENTS -->
+</svg>

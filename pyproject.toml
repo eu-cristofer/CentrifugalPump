@@ -59,6 +59,8 @@ pump = [
     "standards/*.toml",
     "standards/clients/*.toml",
     "design/tokens.json",
+    "design/pump_types/*.svg",
+    "design/pump_types/*.json",
 ]
 pumpflow = ["examples/*.pumpflow"]
 

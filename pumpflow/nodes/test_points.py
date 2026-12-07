@@ -741,10 +741,18 @@ class TestPointsTableNode(BaseNode):
         type_note = QLabel("")
         type_note.setWordWrap(True)
         type_note.setObjectName("FieldHint")
+        from pumpflow.pump_type_guide import PumpTypeGuide
+
+        type_guide = PumpTypeGuide(
+            (rated_type or "") if rated_wired else (current_type() or ""),
+            readonly=rated_wired,
+            on_confirm=lambda code: type_combo.setCurrentIndex(type_combo.findData(code)),
+        )
 
         def describe_type() -> None:
             source = "rated" if rated_wired else ("node" if current_type() else None)
             type_note.setText(pump_type_note(current_type(), source))
+            type_guide.set_value(current_type() or "", readonly=rated_wired, origin=type_note.text())
             vib_chk.setText(vib_label())
 
         def on_type_change(_=None) -> None:
@@ -850,6 +858,7 @@ class TestPointsTableNode(BaseNode):
         dlg.add(ui.row("Pressure reference", ref_combo))
         dlg.add(ui.row("API 610 pump type", type_combo))
         dlg.add(type_note)
+        dlg.add(type_guide)
         if fluids:
             dlg.add(ui.row("Fluid source", fluid_pick))
         dlg.add(ui.hline())

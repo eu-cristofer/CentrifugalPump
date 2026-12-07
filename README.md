@@ -187,9 +187,15 @@ tolerance.
 **Status:** the projects [001_masterpiece](docs/changes/001_masterpiece/README.md)
 (library and workbench), [002_web](docs/changes/002_web/README.md) (the offline browser
 version) and [003_public-split](docs/changes/003_public-split/README.md) (public code
-repo, private data repo, GitHub Pages) are delivered.  Active:
-[005_documentation-refresh](docs/changes/005_documentation-refresh/README.md).  Open
-items: [docs/changes/NEXT_STEPS.md](docs/changes/NEXT_STEPS.md).
+repo, private data repo, GitHub Pages) are delivered.
+Delivered: [005_documentation-refresh](docs/changes/005_documentation-refresh/README.md), accurate docs in the PumpFlow identity.
+Delivered: [006_pump-type-visual-guide](docs/changes/006_pump-type-visual-guide/README.md),
+shared pump-type illustrations for web/desktop selection, a
+[visual gallery](docs/concepts/pump-types.md) and
+[TR-04 training](docs/training/TR-04-pump-types-and-measurement-locations.md).
+Delivered follow-up: [007_api610-pump-type-schematics](docs/changes/007_api610-pump-type-schematics/README.md),
+original subtype schematics and technical review against API 610, 12th edition.
+Open items: [docs/changes/NEXT_STEPS.md](docs/changes/NEXT_STEPS.md).
 
 ### Leak guard (contributors)
 
