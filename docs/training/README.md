@@ -26,6 +26,11 @@ TR-02 has none (hands-on); TR-03 has none (hands-on, workbench + `export_cli`).
 
 ## Before you start
 
+[TR-04 — Pump types and measurement locations](TR-04-pump-types-and-measurement-locations.md)
+adds a 30–45 minute hands-on guide with exercises and answers (no notebook), using
+the shared [visual gallery](../concepts/pump-types.md). It covers construction,
+generic-image limitations, measurement lookup and selection/inheritance.
+
 Read these concept pages first, or keep them open:
 - {doc}`../concepts/affinity`: correcting the test to rated speed;
 - {doc}`../concepts/head-components`: how head is computed from the gauges;

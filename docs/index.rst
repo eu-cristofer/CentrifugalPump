@@ -45,11 +45,13 @@ Choose your path
    concepts/system-curve
    concepts/mechanical-run
    concepts/vibration
+   concepts/pump-types
    training/README
    training/TR-01-witness-performance-test
    training/TR-02-witness-with-the-browser
    training/TR-03-canonical-case-vendor-record-to-report
    product/use-cases
+   training/TR-04-pump-types-and-measurement-locations
 
 .. toctree::
    :maxdepth: 1
