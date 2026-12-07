@@ -94,14 +94,6 @@ _LABELS = {
         "location_note": "Mapeamento existente do aplicativo, não coordenadas de sensores nem figuras normativas verificadas. Os locais de OH3 também são usados para OH4/OH5.",
     },
 }
-# Presentation anchors only; membership and order come from locations_for().
-_ANCHORS = {
-    "OH": {"de": (190, 120, 166, 72), "nde": (240, 120, 236, 190)},
-    "OH_VIL": {"drv": (220, 90, 280, 84), "pbh": (220, 128, 280, 132)},
-    "OH6": {"gb": (220, 120, 196, 68)},
-    "BB": {"de": (140, 120, 114, 72), "nde": (300, 120, 294, 72)},
-    "VS": {"tbh": (220, 96, 280, 92)},
-}
 
 
 def _language(lang: str | None) -> str:
@@ -119,55 +111,51 @@ def _resource_text(name: str) -> str:
 
 
 def _render_svg(code: str, lang: str, measurements: bool) -> str | None:
-    if not measurements:
-        from .design.pump_types.renderer import render_construction
+    """Construction or measurement view: one drawing, markers on top.
 
-        try:
-            _resource_text("renderer.py")
-        except FileNotFoundError:
-            return None
-        template = render_construction(code, lang)
-        title = escape(
-            f"{code}: {_PT[code] if lang == 'pt' else PUMP_TYPES[code]}. {guide_labels(lang)['generic']}."
-        )
-        template = template.replace(
-            template[template.index("<title>") + 7 : template.index("</title>")],
-            title,
-            1,
-        )
-        return design.render(template).replace("<!-- MEASUREMENTS -->", "")
-    group = pump_family(code)
-    if group is None:
-        return None
+    Marker positions come from the renderer; membership and order come from
+    ``locations_for()``.
+    """
     try:
-        template = _resource_text(f"{group.lower()}.svg")
+        _resource_text("renderer.py")
     except FileNotFoundError:
         return None
+    from .design.pump_types.renderer import anchors, render_construction
+
     labels = guide_labels(lang)
     desc = _PT[code] if lang == "pt" else PUMP_TYPES[code]
-    layer = labels["measurements" if measurements else "construction"]
-    title = escape(f"{code}: {desc}. {layer}. {labels['generic']}.")
+    layer = f" {labels['measurements']}." if measurements else ""
+    template = render_construction(code, lang)
+    title = escape(f"{code}: {desc}.{layer} {labels['generic']}.")
+    template = template.replace(
+        template[template.index("<title>") + 7 : template.index("</title>")],
+        title,
+        1,
+    )
     overlay = ""
     if measurements:
+        spots = anchors(code)
         markers = []
         for loc in locations_for(code):
-            x, y, tx, ty = _ANCHORS[group][loc.key]
+            x, y, tx, ty = spots[loc.key]
             label = _LOC_PT[loc.key] if lang == "pt" else loc.label
+            text = loc.key.upper()
+            tw = 9 * len(text) + 10
             markers.append(
                 f'<g data-location="{loc.key}"><title>{escape(label)}</title>'
-                f'<path d="M{x} {y} L{tx} {ty - 8}" fill="none" stroke="@accent"/>'
-                f'<circle cx="{x}" cy="{y}" r="7" fill="@surface" stroke="@accent"/>'
-                f'<text x="{tx}" y="{ty}" fill="@chart-ink">{loc.key.upper()}</text></g>'
+                f'<path d="M{x} {y} L{tx} {ty}" fill="none" stroke="@accent" stroke-width="1.4"/>'
+                f'<circle cx="{x}" cy="{y}" r="7" fill="@surface" stroke="@accent" stroke-width="2"/>'
+                f'<circle cx="{x}" cy="{y}" r="2.5" fill="@accent"/>'
+                f'<rect x="{tx - tw / 2:g}" y="{ty - 10}" width="{tw}" height="20" rx="4" '
+                f'fill="@accent" stroke="none"/>'
+                f'<text x="{tx}" y="{ty + 4.5}" fill="@surface" stroke="none" '
+                f'text-anchor="middle" font-weight="600">{text}</text></g>'
             )
         overlay = (
             f'<g font-family="{escape(design.family(), quote=True)}" '
             f'font-size="{design.font_px("body"):g}px">' + "".join(markers) + "</g>"
         )
-    return design.render(
-        template.replace("<!-- TITLE -->", title).replace(
-            "<!-- MEASUREMENTS -->", overlay
-        )
-    )
+    return design.render(template.replace("<!-- MEASUREMENTS -->", overlay))
 
 
 def get_type(code: str | None, lang: str = "en") -> dict[str, Any] | None:

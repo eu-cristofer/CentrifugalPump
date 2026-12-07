@@ -13,7 +13,12 @@ from pump import design
 from pump.pump_types import catalog
 
 ROOT = Path(__file__).resolve().parents[1]
-RESOURCES = ("oh.svg", "oh_vil.svg", "oh6.svg", "bb.svg", "vs.svg", "provenance.json")
+RESOURCES = (
+    "renderer.py",
+    "classification.json",
+    "measurement.json",
+    "provenance.json",
+)
 
 
 def test_safe_svg_and_tokens():
@@ -61,7 +66,9 @@ def test_provenance():
     assert not manifest["owner_geometry_consumed"]
     assert not manifest["external_figure_geometry_consumed"]
     assert not manifest["private_materials_consumed"]
-    assert set(manifest["assets"]) == set(RESOURCES[:-1])
+    groups = {"oh.svg", "oh_vil.svg", "oh6.svg", "bb.svg", "vs.svg"}
+    assert set(manifest["assets"]) == groups
+    assert all(a["path"].endswith("renderer.py") for a in manifest["assets"].values())
     for e in catalog():
         asset = manifest["assets"][e["measurement_group"].lower() + ".svg"]
         assert e["code"] in asset["codes"] and asset["generic"] and asset["omitted"]

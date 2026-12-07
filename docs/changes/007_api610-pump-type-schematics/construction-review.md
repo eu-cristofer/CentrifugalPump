@@ -22,3 +22,20 @@ Construction IDs now resolve to `renderer.py#<type>`, not group SVGs. Earlier
 group SVGs remain measurement-only pending sprint 3. A one-line TR-04 executable
 assertion was corrected to reflect the new distinct VS assets; full content
 revision remains sprint 4. No engine mapping or expected verdict changed.
+
+## Revision — 2026-12-07: drafting redesign
+
+The owner found the symbolic drawings too poor. `renderer.py` is now a small
+drafting kit: hatched section walls with cut-out cavities, rotating parts in the
+accent colour (closed impellers with eye and shrouds, double-suction for BB1/BB2,
+opposed groups for BB3), flanged nozzles with flow arrows, bearing and seal
+symbols, dash-dot centrelines, motors with fins and feet, and floor, pit and
+liquid-level symbols for the VS types. BB views show the upper half in section
+and the lower half in elevation, so split joints, face-on nozzle flanges and
+supports stay visible. The features still come only from `classification.json`;
+no API figure was consulted for geometry or layout. All 18 codes and both BB1
+variants were inspected as a rendered contact sheet (rsvg and QtSvg).
+
+The measurement view is now the same construction drawing with markers placed
+by `renderer.anchors()` on the real bearing housing, driver, gearbox or thrust
+bearing; the five application-group SVG templates were removed.

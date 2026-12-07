@@ -15,6 +15,7 @@ point. Conditional shaft measurements remain distinct from housing velocity.
 `measurement.json` records field-level sources, bilingual notes, alternatives
 and conditions. OH4/OH5 application reuse of OH3 is explicitly unverified.
 Application `locations_for`, channels, limits and verdicts remain unchanged.
-Earlier measurement images remain illustrative application-group diagrams,
-not newly verified sensor-position drawings. Source guidance is exposed
+Measurement images (since 2026-12-07: each type's construction drawing with
+markers from `renderer.anchors()`) are illustrative, not verified sensor-position
+drawings. Source guidance is exposed
 separately from those markers. Integration captions arrive in sprint 4.
