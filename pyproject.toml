@@ -26,6 +26,8 @@ xlsx = [
 dev = [
     "black",
     "build",
+    "setuptools>=61.0",
+    "wheel",
     "pytest",
     "nbclient",
     "ipykernel",
