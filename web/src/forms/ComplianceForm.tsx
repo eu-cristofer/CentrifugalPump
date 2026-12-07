@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ComplianceView } from "../engine/types";
 import { useEngine } from "./engineContext";
-import { Banner, Checkbox, Divider, NumberField, Row, TextField } from "./fields";
+import { Banner, Checkbox, Divider, NumberField, Row, TextField, useOnChange } from "./fields";
 import type { FormProps } from "./forms.types";
 import { getStr } from "./settings";
 import { useNodeForm } from "./useNodeForm";
@@ -49,17 +49,13 @@ export default function ComplianceForm({ nodeId, doc, result, dispatch }: FormPr
   // what is typed in Reason (null: show the stored one)
   const [typed, setTyped] = useState<string | null>(null);
   const [effDraft, setEffDraft] = useState<number | null>(null);
-  useEffect(() => {
-    // an outside change (undo) replaces what is typed; own typing is left alone
-    setTyped((r) => (r !== null && r.trim() !== storedReason ? null : r));
-  }, [storedReason]);
+  // an outside change (undo) replaces what is typed; own typing is left alone
+  useOnChange(storedReason, (v) => setTyped((r) => (r !== null && r.trim() !== v ? null : r)));
   const reason = typed ?? storedReason;
   // the shut-off waiver (TR-01 4.1), same typing rule as Reason
   const storedWaiver = s ? getStr(s, "shutoff_waiver") : "";
   const [typedWaiver, setTypedWaiver] = useState<string | null>(null);
-  useEffect(() => {
-    setTypedWaiver((r) => (r !== null && r.trim() !== storedWaiver ? null : r));
-  }, [storedWaiver]);
+  useOnChange(storedWaiver, (v) => setTypedWaiver((r) => (r !== null && r.trim() !== v ? null : r)));
   const waiver = typedWaiver ?? storedWaiver;
   if (!s) return <p className="form-loading">{error || "Loading…"}</p>;
 
