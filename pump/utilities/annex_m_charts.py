@@ -1,6 +1,5 @@
 """
-pump.utilities.annex_m_charts
-=============================
+Test charts drawn in the style of API 610 Annex M.
 
 Test charts drawn in the style of API 610 Annex M:
 

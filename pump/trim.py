@@ -1,8 +1,5 @@
 """
-trim
-====
-
-Impeller trim helpers (UC-07).
+Impeller trim helpers based on diameter affinity (UC-07).
 
 Method
 ------

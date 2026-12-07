@@ -1,6 +1,5 @@
 """
-mechanical_run
-==============
+Mechanical running test log, acceptance checks and trend plot.
 
 Mechanical running test (UC-11): a time log of measured channels (vibration,
 temperatures, pressures, process values), checked against acceptance criteria

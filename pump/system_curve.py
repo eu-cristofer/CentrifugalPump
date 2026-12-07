@@ -1,7 +1,4 @@
 """
-system_curve
-============
-
 System (pipe network) resistance curves (UC-03).
 
 Two models, both exposing ``head(q)`` and ``curve(q_array)``:

@@ -146,6 +146,34 @@ these items, in priority order.
 - [ ] mypy: `ureg` annotation error in `pump/utilities/unit_conversion.py` seen locally
       on `main` too; check the pinned pint version against CI.
 
+## 6. Documentation follow-ups (from 005_documentation-refresh, 2026-12-04)
+Found while refreshing the documentation site; they need a code change or an owner
+decision, so they were not fixed there.  The full audit is
+`docs/changes/005_documentation-refresh/audit.md`.
+- [ ] **Web app → docs link.** The web app (`web/src/`) has no link to the documentation
+      site; `docs/web.md` tells users to bookmark it (audit F-39).
+- [ ] **Leak-hook message.** `tools/hooks/pre-push` (lines 19-20) suggests
+      `PUMP_LEAK_SKIP=1` when the word list is missing, which contradicts the README rule
+      that it is never used for this repository (F-64).
+- [ ] **Link-check the history pages.** They are no longer on the site, so their internal
+      links are not built; links inside them to repository files still need a pass if the
+      pages are ever republished (F-46 to F-50).
+- [ ] **Favicon.** The browser-tab icon is still the impeller (`web/scripts/tokens.mjs`); a
+      bolder PF version is needed to read at 16 px.
+- [ ] **PF logo on light backgrounds.** The logo's blues are tuned for the dark header band
+      (at least 3.9:1); the README or a light page would need a darker variant.
+- [ ] **PF logo in the apps.** The desktop welcome screen and the web header still show text
+      only; adding the logo is an app change (separate PR).
+- [ ] **External brand book.** `docs/design-system.md` names a "PumpFlow design-system
+      artifact" that is not in the repository; sync it or remove the reference.
+- [ ] **`docs/_static/pump_types/*.svg`** (untracked, owner's work): decide where it belongs.
+- [ ] **Windows test failure.** `tests/test_webapi.py::test_imports_and_evaluates_without_qt`
+      fails when pytest is started with the interpreter directly on Windows: the child process
+      prints `⚠` through the cp1252 console encoding (`UnicodeEncodeError`).  It passes under
+      `conda run` or with `PYTHONUTF8=1`, and on Linux CI; it also fails on a clean `main`.  Fix
+      by running the child with `env={**os.environ, "PYTHONUTF8": "1"}` (or encoding its output).
+- [ ] **Dependabot / CI.** Pin `sphinx-notfound-page` if the docs job starts to drift.
+
 ## Never
 - Commit the customer PDFs in `examples/user/*.PDF`.
 - Invent standard values: ship them `verified = false` with an honest `source`.

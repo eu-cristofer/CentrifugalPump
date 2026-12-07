@@ -1,6 +1,16 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "Mechanical running test log: channels, lubrication systems, the vibration and temperature checks, and trend plots."
+---
+
 # Mechanical running test
 
-The mechanical run is typically 4 h at rated flow, logged every 15 min.  `pump.mechanical_run`
+This page answers how the mechanical running test log is judged: vibration, bearing
+temperatures, stabilisation and duration.  A witness needs it while logging the run and
+when reading its verdict.
+
+The mechanical run is typically 4 h at rated flow, logged every 15 min.  {py:mod}`pump.mechanical_run`
 models the log, checks it against criteria and plots the trends for the report.
 
 ## The log
@@ -88,6 +98,14 @@ The mechanical-run part stays **unverified**, for two reasons:
   per stage (Figures 34 / 35), and that allowance is not applied: its formula is illegible
   in the local copy.  The tool keeps the conservative 3.0 / 2.0 mm/s.
 
+:::{note}
+The mechanical-run table of every API 610 edition (8th, 10th, 11th, 12th) is stored
+`verified = false`, so a mechanical-run verdict is **provisional**.  The N-553 rev E
+mechanical-run entries are verified, but a merged table is verified only when every layer
+is.  Of the vibration limits, only the 8th edition's are verified; the 11th/12th-edition
+limits and their high-speed rule are provisional (see {doc}`vibration`).
+:::
+
 ## RMS, not peak
 
 API 610 bearing-housing limits are **RMS**.  The 8th edition says so in its own words:
@@ -114,9 +132,20 @@ power).  Custom channels stay possible, and readings already entered are never d
 curve (BEP power for the 11th/12th-edition high-speed vibration rule).  Overrides entered
 in the check mark the verdict as provisional.
 
+## Assumptions and limits
+
+- Vibration limits are RMS; peak readings are not converted.
+- The duration is first to last reading; under the 8th edition it comes from the purchase
+  order.
+- A rule whose channels are missing is not evaluated, and a log without a stated
+  lubrication system cannot be judged on temperatures.
+- The design limits at 43 °C ambient are information only; the shop test is judged on the
+  rises.
+- All shipped mechanical-run criteria are unverified, so the verdict is provisional.
+
 ## Worked notebook
 
-[UC-11 - mechanical run](../../use_cases/UC-11_mechanical_run.ipynb): a 4 h log in in/s and degF,
+[UC-11 - mechanical run](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/UC-11_mechanical_run.ipynb): a 4 h log in in/s and degF,
 the shipped criteria (not fully assessed), an illustrative full criteria set, and three failures
 (a vibration spike, a short run, an unstable oil temperature).
 
@@ -124,3 +153,10 @@ the shipped criteria (not fully assessed), an illustrative full criteria set, an
 
 {doc}`API reference <../api/pump>`: `pump.mechanical_run` (`MechanicalRunLog`, `MechanicalRunCriteria`,
 `MechanicalRunChecker`, `plot_mechanical_run`) and `pump.acceptance.AcceptanceCriteria.mechanical_run`.
+
+## See also
+
+- {doc}`vibration`, {doc}`acceptance-tolerances`
+- Training: {doc}`../training/TR-01-witness-performance-test`
+- [UC-11 notebook](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/UC-11_mechanical_run.ipynb)
+- API: {py:mod}`pump.mechanical_run`

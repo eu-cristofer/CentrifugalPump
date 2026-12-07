@@ -1,6 +1,5 @@
 """
-signals
-=======
+Typed payloads carried along the links of the PumpFlow node canvas.
 
 Typed inter-widget payloads — the "signals" that flow along the links of the
 node canvas (UI_SPEC §3).

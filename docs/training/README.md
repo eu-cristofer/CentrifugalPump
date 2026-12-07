@@ -1,26 +1,40 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "Self-paced training modules for engineers who witness API 610 pump Factory Acceptance Tests, with guides, notebooks and exercises."
+---
+
 # Training
 
 Self-paced training for engineers who witness API 610 pump Factory Acceptance Tests with
 `centrifugal-pump`.  Each module has three parts:
 - a **guide** (this folder): what to check and why, with clause references;
-- a **worked notebook** in [`use_cases/`](../../use_cases/) that runs the checks with the
+- a **worked notebook** in [`use_cases/`](https://github.com/eu-cristofer/CentrifugalPump/tree/main/use_cases) that runs the checks with the
   `pump` library and asserts the answers;
 - **exercises** with answers at the end of the guide.
 
-| Module | Topic | Notebook | Time |
-|---|---|---|---|
-| [TR-01](TR-01-witness-performance-test.md) | Witnessing an API 610 performance test: which tolerances apply, how to judge head, power, shut-off, efficiency, NPSH and vibration, and the traps | [`TR-01_witness_training.ipynb`](../../use_cases/TR-01_witness_training.ipynb) | about 2 h |
-| [TR-02](TR-02-witness-with-the-browser.md) | Witnessing with the browser version: install once, work offline at the bench, export the reports | none (hands-on) | about 30 min |
-| [TR-03](TR-03-canonical-case-vendor-record-to-report.md) | **Canonical case** P-9001B: from a scanned vendor test record to a traceable report; six lessons from the first draft (governing edition, rated-data drift, NPSH fit degree, unverified limits, missing data, shut-off and rising curve) | none (hands-on, workbench + `export_cli`) | about 1.5 h |
+## Learning path
+
+| Order | Module | You will be able to | Read first (concepts) | Time |
+|---|---|---|---|---|
+| 1 | [TR-01](TR-01-witness-performance-test.md) | Witness an API 610 performance test: which tolerances apply, how to judge head, power, shut-off, efficiency, NPSH and vibration, and the traps | {doc}`../concepts/head-components`, {doc}`../concepts/affinity`, {doc}`../concepts/acceptance-tolerances`, {doc}`../concepts/npsh`, {doc}`../concepts/mechanical-run`, {doc}`../concepts/vibration` | about 2 h |
+| 2 | [TR-02](TR-02-witness-with-the-browser.md) | Witness with the browser version: install once, work offline at the bench, export the reports | {doc}`TR-01-witness-performance-test` | about 30 min |
+| 3 | [TR-03](TR-03-canonical-case-vendor-record-to-report.md) | Work the **canonical case** P-9001B: from a scanned vendor test record to a traceable report; six lessons from the first draft (governing edition, rated-data drift, NPSH fit degree, unverified limits, missing data, shut-off and rising curve) | {doc}`TR-01-witness-performance-test`, {doc}`../concepts/acceptance-tolerances`, {doc}`../concepts/npsh` | about 1.5 h |
+
+Notebooks: TR-01 has [`TR-01_witness_training.ipynb`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/TR-01_witness_training.ipynb);
+TR-02 has none (hands-on); TR-03 has none (hands-on, workbench + `export_cli`).
 
 ## Before you start
 
 Read these concept pages first, or keep them open:
-- {doc}`../concepts/head-components`: how head is computed from the gauges;
 - {doc}`../concepts/affinity`: correcting the test to rated speed;
-- {doc}`../concepts/acceptance-tolerances`: the tolerance tables, edition by edition;
+- {doc}`../concepts/head-components`: how head is computed from the gauges;
 - {doc}`../concepts/npsh`: NPSHa, NPSH3 and the two NPSH rules;
-- {doc}`../concepts/mechanical-run`: the running test and vibration in RMS.
+- {doc}`../concepts/viscosity`: HI 9.6.7 correction of a water curve for a viscous liquid;
+- {doc}`../concepts/acceptance-tolerances`: the tolerance tables, edition by edition;
+- {doc}`../concepts/system-curve`: system curve and operating point;
+- {doc}`../concepts/mechanical-run`: the running test and vibration in RMS;
+- {doc}`../concepts/vibration`: limits by pump type and the high-speed chart.
 
 The use-case notebooks (UC-02 performance verification, UC-05 NPSH, UC-11 mechanical
 run) are the worked examples behind each step.

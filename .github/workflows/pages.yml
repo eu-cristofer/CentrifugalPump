@@ -38,6 +38,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[docs,dev]" build
 
+      - name: Generate design tokens and icon
+        run: node web/scripts/tokens.mjs
+
       - name: Build docs
         run: sphinx-build -W -b html docs _site
 

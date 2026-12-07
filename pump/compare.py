@@ -1,6 +1,5 @@
 """
-compare
-=======
+Side-by-side comparison of several fitted performance curves.
 
 Side-by-side comparison of several fitted :class:`~pump.PerformanceCurve`
 objects (e.g. twin pumps A and B tested for the same service).

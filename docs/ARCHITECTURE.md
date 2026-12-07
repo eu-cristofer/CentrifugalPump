@@ -34,11 +34,11 @@ seam. The two subsystems are deliberately different paradigms:
 
 | Subsystem | Paradigm | Role |
 |---|---|---|
-| [`pump/`](../pump) | **Layered domain library** (rich domain model) | The engine: API 610 pump physics — units, fluids, points, performance curves, compliance checking, `.docx` reporting. No UI, no Qt. |
-| [`pumpflow/`](../pumpflow) | **Pipes-and-filters / reactive dataflow** (Orange3-inspired) on a **PySide6 MVC** shell | The workbench: a visual node graph where engineers wire widgets; typed signals flow downstream with topological recompute. Delegates *all* physics to `pump`. |
+| [`pump/`](https://github.com/eu-cristofer/CentrifugalPump/tree/main/pump) | **Layered domain library** (rich domain model) | The engine: API 610 pump physics — units, fluids, points, performance curves, compliance checking, Word, LaTeX/PDF and HTML reporting. No UI, no Qt. |
+| [`pumpflow/`](https://github.com/eu-cristofer/CentrifugalPump/tree/main/pumpflow) | **Pipes-and-filters / reactive dataflow** (Orange3-inspired) on a **PySide6 MVC** shell | The workbench: a visual node graph where engineers wire widgets; typed signals flow downstream with topological recompute. Delegates *all* physics to `pump`. |
 
 The single most important design decision is the **Anti-Corruption Layer (ACL)**
-at [`pumpflow/binding/`](../pumpflow/binding/), documented in-source as *"the
+at [`pumpflow/binding/`](https://github.com/eu-cristofer/CentrifugalPump/tree/main/pumpflow/binding), documented in-source as *"the
 single place where the UI calls into the `pump` library."* The GUI never touches
 `pump` internals except through this module. This is textbook Ports-and-Adapters
 thinking applied at the package boundary, and it is the strongest structural
@@ -49,7 +49,7 @@ property in the codebase.
 | Concern | Technology |
 |---|---|
 | Language / runtime | Python **3.12** (uses PEP 701 f-strings and `typing.Self`) |
-| Units & dimensional safety | [Pint](https://pint.readthedocs.io) |
+| Units & dimensional safety | [Pint](https://pint.readthedocs.io/en/stable/) |
 | Numerics & fitting | NumPy (`polyfit`/`polyval`), a hand-rolled natural cubic spline |
 | Plotting | Matplotlib (`Agg`/interactive) |
 | Reporting | `python-docx` + `gettext` (EN/PT localization) |
@@ -77,10 +77,10 @@ property in the codebase.
 | Layer | Module(s) | Responsibility |
 |---|---|---|
 | Wire protocol | [`signals.py`](../pumpflow/signals.py) | Immutable `@dataclass(frozen=True)` payloads passed between nodes |
-| Adapter (ACL) | [`binding/`](../pumpflow/binding/) | The **only** importer of `pump`; converts signals ↔ library objects |
-| Ported math | [`mathx.py`](../pumpflow/mathx.py) | `NaturalCubicSpline`, `water_density_kgm3` (not yet in `pump`) |
-| View (Qt) | [`canvas/`](../pumpflow/canvas) | `GraphScene` (reactive engine), `GraphView`, `NodeItem`/`PortItem`/`EdgeItem`, `theme` |
-| Filters | [`nodes/`](../pumpflow/nodes) | Seven `BaseNode` widgets: each a `compute()` (logic) + `create_dialog()` (Qt view) |
+| Adapter (ACL) | [`binding/`](https://github.com/eu-cristofer/CentrifugalPump/tree/main/pumpflow/binding) | The **only** importer of `pump`; converts signals ↔ library objects |
+| Maths shim | [`mathx.py`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/pumpflow/mathx.py) | Re-exports `NaturalCubicSpline` and `r_squared`, which now live in `pump.fitting` (ADR 0009) |
+| View (Qt) | [`canvas/`](https://github.com/eu-cristofer/CentrifugalPump/tree/main/pumpflow/canvas) | `GraphScene` (reactive engine), `GraphView`, `NodeItem`/`PortItem`/`EdgeItem`, `theme` |
+| Filters | [`nodes/`](https://github.com/eu-cristofer/CentrifugalPump/tree/main/pumpflow/nodes) | 18 `BaseNode` kinds (`registry.py`): each a `compute()` (logic) + `create_dialog()` (Qt view) |
 | Persistence | [`persistence.py`](../pumpflow/persistence.py) | `.pumpflow` project files + interchange JSON |
 | Shell | [`app.py`](../pumpflow/app.py) | `MainWindow`, menus, default pipeline, file IO, entry point |
 
@@ -210,7 +210,7 @@ into one consolidated report (the A/B two-pump case).
 The browser runs the same Python.  Graph evaluation lives in `pumpflow/engine.py`, which
 imports no Qt, so the desktop canvas, `export_cli`, the tests and the browser share it.
 `pumpflow/webapi.py` is the JSON boundary; the TypeScript side only draws and edits
-settings, and never computes (ADR [0013](adr/0013-web-version-pyodide.md), UI_SPEC §13).
+settings, and never computes (ADR [ADR 0013](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/adr/0013-web-version-pyodide.md), UI_SPEC §13).
 
 ```mermaid
 flowchart LR
@@ -293,7 +293,7 @@ The three items originally flagged Critical have been verified against the worki
 tree and closed. None remain open; details retained for traceability.
 
 1. **~~No automated tests.~~ ✅ Resolved.** A curated `pytest` suite now lives in
-   [`tests/`](../tests): `test_affinity.py`, `test_compliance.py`,
+   [`tests/`](https://github.com/eu-cristofer/CentrifugalPump/tree/main/tests): `test_affinity.py`, `test_compliance.py`,
    `test_pump_smoke.py`, `test_utilities.py`, `test_persistence_roundtrip.py` —
    **48 passing** (pinning `quantity_factory`, the affinity transforms,
    `PerformanceChecker` verdicts, the plot stream, and the `.pumpflow`

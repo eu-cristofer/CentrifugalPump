@@ -1,7 +1,4 @@
 """
-catalogue
-=========
-
 Pump selection from a catalogue of known curves (UC-01).
 
 A catalogue is a folder of ``*.pumpcurve.json`` files, one pump curve each.  Given

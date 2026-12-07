@@ -1,7 +1,7 @@
 # Architecture
 
-PumpLab is organized in four layers. Each layer depends only on the ones below
-it, and **only `binding.py` is allowed to import from the `pump` library** — this
+PumpFlow is organized in four layers. Each layer depends only on the ones below
+it, and **only the `binding/` package is allowed to import from the `pump` library** — this
 keeps the engineering physics in one auditable place.
 
 ```mermaid

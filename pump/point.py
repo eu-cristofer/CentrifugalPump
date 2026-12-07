@@ -1,6 +1,5 @@
 """
-point
-=====
+Rated and measured operating points of a pump, with Pint quantities.
 
 This module defines the `BasePoint` class and its subclasses, which represent a
 system point with converted physical quantities.
