@@ -1,6 +1,6 @@
 """Qt-free, bilingual visual guidance; engineering mappings stay in vibration.
 
-All illustrations are generic original project schematics, not exact cutaways
+All illustrations are generic original project 3D illustrations, not exact cutaways
 or official standard figures. Unknown types are never inferred from defaults.
 """
 
@@ -223,7 +223,7 @@ def get_type(code: str | None, lang: str = "en") -> dict[str, Any] | None:
             "note": guidance["notes"][language],
         },
         "construction_variant": "BB1-A (illustrative)" if known == "BB1" else "",
-        "construction_limitations": "Original symbolic configuration; proportions and optional arrangements are illustrative. VS stage count is unspecified; BB1/BB2 show one of the permitted stage counts. OH6 is horizontal here; BB5 inner details are schematic; VS7 shows the volute alternative.",
+        "construction_limitations": "Original 3D illustration of the configuration; proportions and optional arrangements are illustrative. VS stage count is unspecified; BB1/BB2 show one of the permitted stage counts; BB5 inner details are not shown; VS7 shows the volute alternative.",
         "construction_svg": _render_svg(known, language, False),
         "measurement_svg": _render_svg(known, language, True),
     }

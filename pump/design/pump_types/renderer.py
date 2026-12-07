@@ -1,10 +1,18 @@
-"""Independently devised schematic geometry, not copied standard figures.
+"""Independently devised 3D illustrations, not copied standard figures.
 
-Drafting kit for the 18 API 610 constructions: section views (hatched walls,
-white cavities), rotating parts in the accent colour, dash-dot centrelines.
+One shaded, exterior view per API 610 construction, made to tell the 18 types
+apart at a glance: the silhouette (driver, coupling, bearing housings, casing,
+supports, nozzles, pit or can) follows the real arrangement of each type.
+Models are original, built from general engineering knowledge of the
+arrangements; no standard figure was traced or used as geometry.
+
 Every defining feature is a ``data-feature`` group so tests can check that the
 drawing shows what the classification requires (``classification.json``).
-Geometry is symbolic: features, not manufacturing proportions.
+
+Layout: a small 3D kit (convex primitives, orthographic camera, back-face
+culling, three-tone shading, painter's order), the part library, one model per
+construction, the measurement anchors (projected from 3D points) and
+``render_construction``.  Colours are the ``pump-fig-*`` design tokens.
 """
 
 import math
@@ -13,1152 +21,1194 @@ from html import escape
 from pump.vibration import PUMP_TYPES
 
 W, H = 440, 240
-SW = 1.4  # outline width
-INK, THIN = "@chart-ink", "@chart-tick"
-WALL, BODY, PALE = "@surface-muted", "@surface-alt", "@surface"
-ROTOR, ROTOR_FILL = "@accent", "@selection-bg"
+MARGIN = 12
+
+# ================================================================ palette
+#: (lit, mid, shadow) per material; plain names so the token test sees them.
+PALETTE = {
+    "casing": (
+        "@pump-fig-casing-light",
+        "@pump-fig-casing-mid",
+        "@pump-fig-casing-dark",
+    ),
+    "motor": ("@pump-fig-motor-light", "@pump-fig-motor-mid", "@pump-fig-motor-dark"),
+    "base": ("@pump-fig-base-light", "@pump-fig-base-mid", "@pump-fig-base-dark"),
+    "guard": ("@pump-fig-guard-light", "@pump-fig-guard-mid", "@pump-fig-guard-dark"),
+    "steel": ("@pump-fig-steel-light", "@pump-fig-steel-mid", "@pump-fig-steel-dark"),
+    "ground": (
+        "@pump-fig-ground-light",
+        "@pump-fig-ground-mid",
+        "@pump-fig-ground-dark",
+    ),
+    "inside": (
+        "@pump-fig-inside-light",
+        "@pump-fig-inside-mid",
+        "@pump-fig-inside-dark",
+    ),
+    "liquid": (
+        "@pump-fig-liquid-light",
+        "@pump-fig-liquid-mid",
+        "@pump-fig-liquid-dark",
+    ),
+}
+LINE = "@pump-fig-line"
+
+# ================================================================ 3D kit
+_TH, _PH = math.radians(30), math.radians(22)  # yaw, pitch
+_L = math.sqrt(0.45**2 + 0.75**2 + 0.48**2)
+_LIGHT = (-0.45 / _L, 0.75 / _L, 0.48 / _L)  # towards the light, camera space
 
 
-# --------------------------------------------------------------- primitives
+def _cam(v):
+    """World (x right, y up, z towards the viewer) to camera (x, y, depth)."""
+    x, y, z = v
+    x1 = x * math.cos(_TH) - z * math.sin(_TH)
+    z1 = x * math.sin(_TH) + z * math.cos(_TH)
+    return (
+        x1,
+        y * math.cos(_PH) - z1 * math.sin(_PH),
+        z1 * math.cos(_PH) + y * math.sin(_PH),
+    )
+
+
+def _dot(a, b):
+    return sum(i * j for i, j in zip(a, b))
+
+
+def _unit(a):
+    n = math.sqrt(_dot(a, a)) or 1.0
+    return tuple(i / n for i in a)
+
+
+class Prim:
+    """A convex solid: faces as (vertices, outward normal), one material."""
+
+    def __init__(
+        self, faces, mat, tags=(), layer=None, outline=True, bias=0.0, inside=False
+    ):
+        self.faces, self.mat, self.tags = faces, mat, tuple(tags)
+        self.layer, self.outline, self.bias, self.inside = layer, outline, bias, inside
+
+    def verts(self):
+        return [v for f, _ in self.faces for v in f]
+
+
+def box(x0, x1, y0, y1, z0, z1, mat, **kw):
+    F = [
+        ([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], (0, 1, 0)),
+        ([(x0, y0, z1), (x1, y0, z1), (x1, y0, z0), (x0, y0, z0)], (0, -1, 0)),
+        ([(x0, y0, z1), (x0, y1, z1), (x1, y1, z1), (x1, y0, z1)], (0, 0, 1)),
+        ([(x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z0)], (0, 0, -1)),
+        ([(x1, y0, z1), (x1, y1, z1), (x1, y1, z0), (x1, y0, z0)], (1, 0, 0)),
+        ([(x0, y0, z0), (x0, y1, z0), (x0, y1, z1), (x0, y0, z1)], (-1, 0, 0)),
+    ]
+    return Prim(F, mat, **kw)
+
+
+_FRAMES = {
+    "x": ((0, 1, 0), (0, 0, 1), (1, 0, 0)),
+    "y": ((0, 0, 1), (1, 0, 0), (0, 1, 0)),
+    "z": ((1, 0, 0), (0, 1, 0), (0, 0, 1)),
+}
+
+
+def frustum(axis, c, r0, r1, a0, a1, mat, n=28, arc=None, **kw):
+    """Cone or cylinder along ``axis`` through ``c``, from a0 to a1.
+
+    ``arc=(t0, t1)`` in degrees keeps only that part of the round surface and
+    closes it with a flat chord face (t = 0 is the frame's first direction).
+    """
+    u, w, a = _FRAMES[axis]
+
+    def P(r, t, s):
+        return tuple(
+            c[i] + r * (math.cos(t) * u[i] + math.sin(t) * w[i]) + s * a[i]
+            for i in range(3)
+        )
+
+    if arc:
+        t0, t1 = (math.radians(v) for v in arc)
+        ts = [t0 + (t1 - t0) * k / n for k in range(n + 1)]
+        pairs = list(zip(ts, ts[1:]))
+    else:
+        ts = [2 * math.pi * k / n for k in range(n)]
+        pairs = [(ts[k], ts[(k + 1) % n]) for k in range(n)]
+    slope = (r0 - r1) / ((a1 - a0) or 1)
+    F = []
+    for t0, t1 in pairs:
+        tm = (t0 + t1) / 2
+        nr = tuple(
+            math.cos(tm) * u[i] + math.sin(tm) * w[i] + slope * a[i] for i in range(3)
+        )
+        F.append(
+            ([P(r0, t0, a0), P(r0, t1, a0), P(r1, t1, a1), P(r1, t0, a1)], _unit(nr))
+        )
+    if arc:
+        tm = (ts[0] + ts[-1]) / 2
+        nc = tuple(-(math.cos(tm) * u[i] + math.sin(tm) * w[i]) for i in range(3))
+        F.append(
+            (
+                [
+                    P(r0, ts[-1], a0),
+                    P(r0, ts[0], a0),
+                    P(r1, ts[0], a1),
+                    P(r1, ts[-1], a1),
+                ],
+                nc,
+            )
+        )
+    if r1 > 0:
+        F.append(([P(r1, t, a1) for t in ts], a))
+    if r0 > 0:
+        F.append(([P(r0, t, a0) for t in reversed(ts)], tuple(-i for i in a)))
+    return Prim(F, mat, **kw)
+
+
+def cyl(axis, c, r, a0, a1, mat, **kw):
+    return frustum(axis, c, r, r, a0, a1, mat, **kw)
+
+
+def prism(axis, c, profile, a0, a1, mat, **kw):
+    """Extrude a 2D profile (first, second frame direction) along ``axis``."""
+    u, w, a = _FRAMES[axis]
+
+    def P(p, s):
+        return tuple(c[i] + p[0] * u[i] + p[1] * w[i] + s * a[i] for i in range(3))
+
+    m = len(profile)
+    cu = sum(p[0] for p in profile) / m
+    cw = sum(p[1] for p in profile) / m
+    F = []
+    for k in range(m):
+        p, q = profile[k], profile[(k + 1) % m]
+        nu, nw = q[1] - p[1], p[0] - q[0]
+        if nu * ((p[0] + q[0]) / 2 - cu) + nw * ((p[1] + q[1]) / 2 - cw) < 0:
+            nu, nw = -nu, -nw
+        F.append(
+            (
+                [P(p, a0), P(q, a0), P(q, a1), P(p, a1)],
+                _unit(tuple(nu * u[i] + nw * w[i] for i in range(3))),
+            )
+        )
+    F.append(([P(p, a1) for p in profile], a))
+    F.append(([P(p, a0) for p in reversed(profile)], tuple(-i for i in a)))
+    return Prim(F, mat, **kw)
+
+
+def _hull(pts):
+    pts = sorted(set((round(x, 1), round(y, 1)) for x, y in pts))
+    if len(pts) < 3:
+        return pts
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    lo, up = [], []
+    for p in pts:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
+            lo.pop()
+        lo.append(p)
+    for p in reversed(pts):
+        while len(up) >= 2 and cross(up[-2], up[-1], p) <= 0:
+            up.pop()
+        up.append(p)
+    return lo[:-1] + up[:-1]
+
+
 def _n(v):
     return f"{v:.1f}".rstrip("0").rstrip(".")
 
 
-def _d(pts, close=True):
-    d = "M" + " L".join(f"{_n(x)} {_n(y)}" for x, y in pts)
-    return d + ("Z" if close else "")
+def _d(pts):
+    return "M" + "L".join(f"{_n(x)} {_n(y)}" for x, y in pts) + "Z"
 
 
-def R(x, y, w, h):
-    """Rectangle as a polygon."""
-    return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+def _fit(prims):
+    """Projection that fits every part inside the canvas, centred."""
+    cs = [_cam(v) for p in prims for v in p.verts()]
+    x0, x1 = min(c[0] for c in cs), max(c[0] for c in cs)
+    y0, y1 = min(-c[1] for c in cs), max(-c[1] for c in cs)
+    s = min((W - 2 * MARGIN) / (x1 - x0), (H - 2 * MARGIN) / (y1 - y0))
+    ox = (W - s * (x1 - x0)) / 2 - s * x0
+    oy = (H - s * (y1 - y0)) / 2 - s * y0
+
+    def proj(v):
+        c = _cam(v)
+        return (ox + s * c[0], oy - s * c[1])
+
+    return proj
 
 
-def mirror_y(pts, cy):
-    return [(x, 2 * cy - y) for x, y in pts]
+def draw(prims, proj):
+    """Painter's order: whole parts back to front, faces back to front."""
 
+    def depth(p):
+        if p.layer is not None:
+            return p.layer
+        cs = [_cam(v)[2] for v in p.verts()]
+        return sum(cs) / len(cs) + p.bias
 
-def mirror_x(pts, cx):
-    return [(2 * cx - x, y) for x, y in pts]
-
-
-def bez(p0, c, p1, n=8):
-    """Quadratic Bezier sampled as points (excluding p0)."""
     out = []
-    for i in range(1, n + 1):
-        t = i / n
-        a, b, e = (1 - t) ** 2, 2 * (1 - t) * t, t * t
-        out.append((a * p0[0] + b * c[0] + e * p1[0], a * p0[1] + b * c[1] + e * p1[1]))
-    return out
-
-
-def group(feature, shapes):
-    return f'<g data-feature="{feature}">{shapes}</g>'
-
-
-def poly(pts, fill="none", stroke=None, width=None, close=True, extra=""):
-    attrs = f' fill="{fill}"'
-    if stroke:
-        attrs += f' stroke="{stroke}"'
-    if width is not None:
-        attrs += f' stroke-width="{_n(width)}"'
-    return f'<path d="{_d(pts, close)}"{attrs}{extra}/>'
-
-
-def rect(x, y, w, h, fill=BODY, rx=0):
-    r = f' rx="{_n(rx)}"' if rx else ""
-    return f'<rect x="{_n(x)}" y="{_n(y)}" width="{_n(w)}" height="{_n(h)}"{r} fill="{fill}"/>'
-
-
-def line(*pts, stroke=INK, width=SW, extra=""):
-    return poly(pts, stroke=stroke, width=width, close=False, extra=extra)
-
-
-def circle(x, y, r, fill="none", stroke=None, width=None):
-    s = f' stroke="{stroke}"' if stroke else ""
-    w = f' stroke-width="{_n(width)}"' if width is not None else ""
-    return f'<circle cx="{_n(x)}" cy="{_n(y)}" r="{_n(r)}" fill="{fill}"{s}{w}/>'
-
-
-def centerline(x1, y1, x2, y2):
-    return line(
-        (x1, y1),
-        (x2, y2),
-        stroke=THIN,
-        width=0.7,
-        extra=' stroke-dasharray="9 2.5 1.5 2.5"',
-    )
-
-
-def _hatch(pts, step=5.0, sign=1):
-    """45-degree hatch lines clipped to a simple polygon (even-odd)."""
-    f = [(x + sign * y) for x, y in pts]
-    lo, hi = min(f), max(f)
-    segs = []
-    c = (int(lo / step) + 1) * step
-    while c < hi:
-        xs = []
-        for i, p in enumerate(pts):
-            q = pts[(i + 1) % len(pts)]
-            fp, fq = p[0] + sign * p[1] - c, q[0] + sign * q[1] - c
-            if (fp > 0) != (fq > 0):
-                t = fp / (fp - fq)
-                xs.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
-        xs.sort()
-        for a, b in zip(xs[::2], xs[1::2]):
-            segs.append(f"M{_n(a[0])} {_n(a[1])}L{_n(b[0])} {_n(b[1])}")
-        c += step
-    return "".join(segs)
-
-
-def section(solids, cavities=(), sign=1, step=5.0):
-    """Sectioned part: solids hatched, cavities cut out; overlaps merge.
-
-    Outlines are drawn at double width first and half covered by the fills,
-    so overlapping solids (or cavities) read as one outline.
-    """
-    out = [poly(p, stroke=INK, width=2 * SW) for p in solids]
-    for p in solids:
-        out.append(poly(p, fill=WALL))
-        out.append(
-            f'<path d="{_hatch(p, step, sign)}" fill="none" stroke="{THIN}" stroke-width="0.6"/>'
+    for p in sorted(prims, key=depth):
+        lit, mid, dark = PALETTE[p.mat]
+        faces = []
+        for f, nrm in p.faces:
+            nc = _cam(nrm)
+            if p.inside:  # cut-away shell: only the far inner wall shows
+                if nc[2] >= -1e-6 or len(f) != 4:
+                    continue
+                nc = tuple(-i for i in nc)
+            elif nc[2] <= 1e-6:
+                continue
+            lum = _dot(nc, _LIGHT)
+            col = lit if lum > 0.55 else mid if lum > 0.12 else dark
+            faces.append((sum(_cam(v)[2] for v in f) / len(f), f, col))
+        body = "".join(
+            f'<path d="{_d([proj(v) for v in f])}" fill="{col}" stroke="{col}" stroke-width="0.6"/>'
+            for _, f, col in sorted(faces, key=lambda t: t[0])
         )
-    out += [poly(p, stroke=INK, width=2 * SW) for p in cavities]
-    out += [poly(p, fill=PALE) for p in cavities]
+        if p.outline:
+            body += f'<path d="{_d(_hull([proj(v) for v in p.verts()]))}" fill="none" stroke="{LINE}" stroke-width="1"/>'
+        for t in reversed(p.tags):
+            body = f'<g data-feature="{t}">{body}</g>'
+        out.append(body)
     return "".join(out)
 
 
-def solid(pts, fill=BODY):
-    return poly(pts, fill=fill, stroke=INK, width=SW)
+# ============================================================ part library
+def baseplate(x0, x1, z=70, h=16):
+    return [box(x0, x1, -h, 0, -z, z, "base", layer=-1e9, tags=("baseplate",))]
 
 
-def arrow(x, y, dx, dy, size=6):
-    """Small flow arrow head at (x, y) pointing along (dx, dy)."""
-    px, py = -dy, dx
-    pts = [
-        (x + dx * size, y + dy * size),
-        (x + px * size * 0.55, y + py * size * 0.55),
-        (x - px * size * 0.55, y - py * size * 0.55),
+def motor_x(x0, x1, y, r):
+    """Horizontal foot-mounted motor, fan cowl towards -x."""
+    L = x1 - x0
+    t = ("driver",)
+    P = [
+        cyl("x", (0, y, 0), r * 0.9, x0 - 16, x0, "motor", tags=t),
+        cyl("x", (0, y, 0), r, x0, x1, "motor", tags=t),
+        frustum("x", (0, y, 0), r * 0.92, r * 0.5, x1, x1 + 12, "motor", tags=t),
+        box(
+            x0 + 0.3 * L, x0 + 0.55 * L, y + r - 6, y + r + 20, -18, 18, "motor", tags=t
+        ),
     ]
-    return poly(pts, fill=ROTOR, stroke=ROTOR, width=0.8)
+    for c in (x0 + 0.18 * L, x1 - 0.18 * L):
+        P.append(box(c - 14, c + 14, 0, y - r + 10, -r * 0.9, r * 0.9, "motor", tags=t))
+    return P
 
 
-# ------------------------------------------------------- rotating elements
-def _impeller_half(R_, b, L, re, rh):
-    """Meridional half of a closed impeller in (u axial, r radial) coordinates.
-
-    u = 0 is the back shroud; the eye faces +u.
-    """
-    front = bez((b, R_), (b + 0.15 * (L - b), re + 0.25 * (R_ - re)), (L, re), 8)
-    return [(0, rh), (0, R_), (b, R_)] + front + [(L, rh + 1), (L - 3, rh)]
-
-
-def impeller(ox, oy, axis, R_=30, b=7, L=18, re=11, rh=5, double=False, halves=(1, -1)):
-    """Closed impeller section (both halves) with a passage line.
-
-    ``axis`` is the unit vector the eye faces; ``double`` mirrors it into a
-    double-suction impeller (eyes facing both ways).
-    """
-    ax, ay = axis
-    rx, ry = (
-        (0, -1) if ax else (1, 0)
-    )  # radial: screen-up (horizontal), right (vertical)
-    out = []
-    sides = (1, -1) if double else (1,)
-    for side in sides:
-        for sr in halves:
-            half = _impeller_half(R_, b, L, re, rh)
-            pts = [
-                (ox + side * u * ax + sr * r * rx, oy + side * u * ay + sr * r * ry)
-                for u, r in half
-            ]
-            out.append(poly(pts, fill=ROTOR_FILL, stroke=ROTOR, width=1.2))
-            # vane passage line: tip mid-width to the eye
-            mid = bez(
-                (b * 0.5, R_ - 2),
-                (b * 0.5 + 0.2 * L, re + 0.35 * (R_ - re)),
-                (L - 3, re - 2.5),
-                6,
-            )
-            mid = [(b * 0.5, R_ - 2)] + mid
-            out.append(
-                line(
-                    *[
-                        (
-                            ox + side * u * ax + sr * r * rx,
-                            oy + side * u * ay + sr * r * ry,
-                        )
-                        for u, r in mid
-                    ],
-                    stroke=ROTOR,
-                    width=0.8,
-                )
-            )
-    return "".join(out)
-
-
-def shaft_h(x1, x2, cy, r=4.5):
-    return poly(R(x1, cy - r, x2 - x1, 2 * r), fill=ROTOR_FILL, stroke=ROTOR, width=1.2)
-
-
-def shaft_v(cx, y1, y2, r=4.5):
-    return poly(R(cx - r, y1, 2 * r, y2 - y1), fill=ROTOR_FILL, stroke=ROTOR, width=1.2)
-
-
-def bearing(x, y, s=8):
-    """Rolling-bearing symbol: square with crossed diagonals."""
-    return poly(R(x, y, s, s), fill=PALE, stroke=INK, width=1.0) + line(
-        (x, y), (x + s, y + s), (x + s, y), (x, y + s), width=0.8
-    )
-
-
-def bearings_h(x, cy, r=4.5, s=8):
-    return bearing(x, cy - r - s, s) + bearing(x, cy + r, s)
-
-
-def bearings_v(cx, y, r=4.5, s=8):
-    return bearing(cx - r - s, y, s) + bearing(cx + r, y, s)
-
-
-def seal_h(x, cy, r=4.5):
-    return poly(R(x, cy - r - 5, 7, 5), fill="@steel", stroke=INK, width=0.8) + poly(
-        R(x, cy + r, 7, 5), fill="@steel", stroke=INK, width=0.8
-    )
-
-
-def seal_v(cx, y, r=4.5):
-    return poly(R(cx - r - 5, y, 5, 7), fill="@steel", stroke=INK, width=0.8) + poly(
-        R(cx + r, y, 5, 7), fill="@steel", stroke=INK, width=0.8
-    )
-
-
-def coupling_flex_h(x1, x2, cy, h=11):
-    """Two hubs and a flexible element (zigzag) between them."""
-    hub = (x2 - x1 - 6) / 2
-    zig = [(x1 + hub + 0.5, cy - h + 2)]
-    for i in range(1, 7):
-        zig.append(
-            (x1 + hub + (5.5 if i % 2 else 0.5), cy - h + 2 + i * (2 * h - 4) / 6)
-        )
-    return (
-        poly(R(x1, cy - h, hub, 2 * h), fill=ROTOR_FILL, stroke=ROTOR, width=1.2)
-        + poly(
-            R(x2 - hub, cy - h, hub, 2 * h), fill=ROTOR_FILL, stroke=ROTOR, width=1.2
-        )
-        + line(*zig, stroke=ROTOR, width=1.0)
-    )
-
-
-def coupling_flex_v(cx, y1, y2, h=11):
-    hub = (y2 - y1 - 6) / 2
-    zig = [(cx - h + 2, y1 + hub + 0.5)]
-    for i in range(1, 7):
-        zig.append(
-            (cx - h + 2 + i * (2 * h - 4) / 6, y1 + hub + (5.5 if i % 2 else 0.5))
-        )
-    return (
-        poly(R(cx - h, y1, 2 * h, hub), fill=ROTOR_FILL, stroke=ROTOR, width=1.2)
-        + poly(
-            R(cx - h, y2 - hub, 2 * h, hub), fill=ROTOR_FILL, stroke=ROTOR, width=1.2
-        )
-        + line(*zig, stroke=ROTOR, width=1.0)
-    )
-
-
-def coupling_rigid_v(cx, y1, y2, h=13):
-    """Flanged rigid coupling with through-bolts."""
-    mid = (y1 + y2) / 2
-    out = poly(R(cx - h, y1, 2 * h, mid - y1), fill=ROTOR_FILL, stroke=ROTOR, width=1.2)
-    out += poly(
-        R(cx - h, mid, 2 * h, y2 - mid), fill=ROTOR_FILL, stroke=ROTOR, width=1.2
-    )
-    for bx in (cx - h + 4, cx + h - 4):
-        out += line((bx, y1 + 2), (bx, y2 - 2), stroke=INK, width=1.6)
-    return out
-
-
-# ------------------------------------------------------- stationary bodies
-def motor_h(x0, x1, cy, r, base_y=None, feet=True):
-    """Horizontal electric motor: fan cowl, finned frame, terminal box, feet."""
-    out = rect(x0, cy - r + 4, 12, 2 * r - 8, BODY, 3)
-    out += rect(x0 + 10, cy - r, x1 - x0 - 16, 2 * r, BODY, 3)
-    out += rect(x1 - 6, cy - r * 0.62, 6, r * 1.24, BODY)
-    fins = "".join(
-        f"M{_n(x)} {_n(cy - r + 4)}V{_n(cy + r - 4)}"
-        for x in range(int(x0 + 18), int(x1 - 12), 7)
-    )
-    out += f'<path d="{fins}" fill="none" stroke="{THIN}" stroke-width="0.7"/>'
-    tb = (x0 + x1) / 2
-    out += rect(tb - 12, cy - r - 9, 24, 9, BODY, 1)
-    if feet and base_y is not None:
-        for fx in (x0 + 18, x1 - 30):
-            out += solid(
-                [(fx, cy + r), (fx + 12, cy + r), (fx + 16, base_y), (fx - 4, base_y)]
-            )
-    return group("driver", f'<g stroke="{INK}" stroke-width="{SW}">{out}</g>')
-
-
-def motor_v(cx, y0, y1, r):
-    """Vertical motor: fan cowl on top, finned frame, flange at the bottom."""
-    out = rect(cx - r + 4, y0, 2 * r - 8, 10, BODY, 3)
-    out += rect(cx - r, y0 + 8, 2 * r, y1 - y0 - 14, BODY, 3)
-    fins = "".join(
-        f"M{_n(cx - r + 4)} {_n(y)}H{_n(cx + r - 4)}"
-        for y in range(int(y0 + 15), int(y1 - 8), 6)
-    )
-    out += f'<path d="{fins}" fill="none" stroke="{THIN}" stroke-width="0.7"/>'
-    out += rect(cx + r, y0 + 18, 9, 18, BODY, 1)
-    out += rect(cx - r - 6, y1 - 6, 2 * r + 12, 6, BODY)
-    return group("driver", f'<g stroke="{INK}" stroke-width="{SW}">{out}</g>')
-
-
-def baseplate(x1, x2, y):
-    return group("baseplate", solid(R(x1, y, x2 - x1, 9), WALL))
-
-
-def flange_v(x, cy, h, t=7):
-    """Flange seen edge-on on a horizontal pipe end (vertical bar)."""
-    return R(x, cy - h, t, 2 * h)
-
-
-def flange_h(cx, y, w, t=7):
-    return R(cx - w, y, 2 * w, t)
-
-
-def nozzle_face(x, y, r=12):
-    """Flange seen face-on: rim, bore and bolt circle."""
-    out = circle(x, y, r, PALE, INK, SW) + circle(x, y, r * 0.55, WALL, INK, 1.0)
-    for i in range(8):
-        a = i * math.pi / 4 + math.pi / 8
-        out += circle(x + 0.8 * r * math.cos(a), y + 0.8 * r * math.sin(a), 1.2, INK)
-    return out
-
-
-def ground(x1, x2, y):
-    """Floor line with short soil ticks under it."""
-    ticks = "".join(
-        f"M{_n(x)} {_n(y)}l-5 6" for x in range(int(x1) + 6, int(x2) + 1, 8)
-    )
-    return line((x1, y), (x2, y)) + (
-        f'<path d="{ticks}" fill="none" stroke="{THIN}" stroke-width="0.7"/>'
-    )
-
-
-def liquid(x1, x2, y):
-    """Liquid level: dashed line and the inverted-triangle level mark."""
-    tx = x2 - 16
-    return (
-        line((x1, y), (x2, y), stroke=ROTOR, width=1.0, extra=' stroke-dasharray="5 3"')
-        + poly(
-            [(tx - 5, y - 8), (tx + 5, y - 8), (tx, y - 1)],
-            fill=PALE,
-            stroke=ROTOR,
-            width=1.0,
-        )
-        + line((tx - 4, y + 4), (tx + 4, y + 4), stroke=ROTOR, width=1.0)
-        + line((tx - 2, y + 7), (tx + 2, y + 7), stroke=ROTOR, width=1.0)
-    )
-
-
-# ------------------------------------------------- horizontal overhung (OH)
-def oh_casing(x0, cy, up=None):
-    """End-suction volute casing in section: impeller chamber, top discharge,
-    axial suction to the right; ``x0`` is the back-cover face."""
-    up = up if up is not None else cy - 88
-    top, bot = cy - 54, cy + 52
-    right = x0 + 78
-    solids = [
-        [(x0, top), (right - 16, top)]
-        + bez((right - 16, top), (right, top), (right, top + 16), 4)
-        + [(right, cy + 36)]
-        + bez((right, cy + 36), (right, bot), (right - 16, bot), 4)
-        + [(x0, bot)],
-        R(x0 + 20, up + 6, 24, top - up),  # discharge neck
-        flange_h(x0 + 32, up, 21),
-        R(right - 2, cy - 21, 48, 42),  # suction neck
-        flange_v(right + 46, cy, 29),
+def motor_y(y0, y1, r):
+    """Vertical flange-mounted motor with its terminal box."""
+    t = ("driver",)
+    return [
+        cyl("y", (0, 0, 0), r * 1.12, y0, y0 + 8, "motor", tags=t),
+        cyl("y", (0, 0, 0), r, y0 + 8, y1, "motor", tags=t),
+        cyl("y", (0, 0, 0), r * 0.88, y1, y1 + 14, "motor", tags=t),
+        box(
+            r - 4,
+            r + 18,
+            y0 + 0.45 * (y1 - y0),
+            y0 + 0.75 * (y1 - y0),
+            -14,
+            14,
+            "motor",
+            tags=t,
+        ),
     ]
-    cavities = [
-        [(x0 + 8, top + 8), (right - 18, top + 8)]
-        + bez((right - 18, top + 8), (right - 8, top + 8), (right - 8, top + 18), 4)
-        + [(right - 8, cy + 34)]
-        + bez((right - 8, cy + 34), (right - 8, bot - 8), (right - 18, bot - 8), 4)
-        + [(x0 + 8, bot - 8)],
-        R(x0 + 26, up, 12, top - up + 10),
-        R(right - 10, cy - 14, 63, 28),
-    ]
-    flow = arrow(right + 62, cy, -1, 0) + arrow(x0 + 32, up - 6, 0, -1)
-    return (
-        group("pump-casing", section(solids, cavities) + flow),
-        (x0 + 6, cy),
-    )
 
 
-def horizontal_oh(code):
-    cy, base = 116, 199
-    out = [baseplate(14, 426, base), centerline(8, cy, 432, cy)]
-    if code == "OH6":
-        return gear_oh6(out, base)
-    out.append(motor_h(14, 120, cy, 27, base))
-    out.append(
-        group(
-            "flexible-coupling", shaft_h(120, 132, cy) + coupling_flex_h(130, 156, cy)
-        )
-    )
-    # single bearing housing (section): DE and NDE bearings
-    hx0, hx1 = 160, 248
-    housing = section(
-        [R(hx0, cy - 25, hx1 - hx0, 50), R(hx0 + 20, cy + 22, 48, 10)],
-        [R(hx0 + 7, cy - 15, hx1 - hx0 - 14, 30)],
-    )
-    housing += bearings_h(hx0 + 10, cy) + bearings_h(hx1 - 18, cy)
-    out.append(group("single-bearing-housing", housing))
-    if code == "OH1":
-        out.append(
-            group(
-                "bearing-frame-foot",
-                solid(
-                    [
-                        (hx0 + 30, cy + 32),
-                        (hx0 + 58, cy + 32),
-                        (hx0 + 62, base),
-                        (hx0 + 26, base),
-                    ]
-                ),
-            )
-        )
-    casing, eye = oh_casing(268, cy)
-    cover = section([R(248, cy - 32, 20, 64)], [R(252, cy - 14, 16, 28)])
-    out.append(group("back-cover", cover + seal_h(255, cy)))
-    out.append(casing)
-    rotor = shaft_h(132, 290, cy) + impeller(
-        276, cy, (1, 0), R_=40, b=8, L=26, re=14, rh=6
-    )
-    rotor += poly(R(302, cy - 5, 6, 10), fill=ROTOR_FILL, stroke=ROTOR, width=1.2)
-    out.append(group("single-stage", group("overhung-impeller", rotor)))
-    if code == "OH1":
-        feet = "".join(
-            solid([(fx, cy + 52), (fx + 16, cy + 52), (fx + 22, base), (fx - 6, base)])
-            for fx in (276, 318)
-        )
-        out.append(group("foot-support", feet))
-    else:
-        pads = solid(R(256, cy - 1, 22, 8)) + solid(R(332, cy - 1, 22, 8))
-        legs = solid(R(261, cy + 7, 11, base - cy - 7)) + solid(
-            R(337, cy + 7, 11, base - cy - 7)
-        )
-        out.append(group("centerline-support", legs + pads))
-    return "".join(out)
+def guard_x(x0, x1, y, r):
+    return [cyl("x", (0, y, 0), r, x0, x1, "guard", tags=("flexible-coupling",))]
 
 
-def gear_oh6(out, base):
-    ci, cp = 150, 98  # input and pinion (output) shaft heights
-    out[1] = centerline(8, ci, 160, ci) + centerline(150, cp, 432, cp)
-    out.append(motor_h(14, 104, ci, 23, base))
-    out.append(
-        group(
-            "flexible-driver-gear-coupling",
-            shaft_h(104, 116, ci) + coupling_flex_h(114, 138, ci, 10),
-        )
-    )
-    gx0, gx1, gy0, gy1 = 142, 262, 56, 186
-    box = section(
-        [R(gx0, gy0, gx1 - gx0, gy1 - gy0)],
-        [R(gx0 + 7, gy0 + 7, gx1 - gx0 - 14, gy1 - gy0 - 14)],
-        sign=-1,
-    )
-    bull = circle(196, ci, 36, ROTOR_FILL, ROTOR, 1.2) + circle(
-        196, ci, 31, "none", ROTOR, 0.6
-    )
-    pinion = circle(228, cp, 13, ROTOR_FILL, ROTOR, 1.2) + circle(
-        228, cp, 9.5, "none", ROTOR, 0.6
-    )
-    feet = solid(
-        [(gx0 + 8, gy1), (gx0 + 30, gy1), (gx0 + 34, base), (gx0 + 4, base)]
-    ) + solid([(gx1 - 30, gy1), (gx1 - 8, gy1), (gx1 - 4, base), (gx1 - 34, base)])
-    out.append(
-        group(
-            "integral-gearbox",
-            box
-            + feet
-            + shaft_h(138, gx1 - 6, ci)
-            + bull
-            + bearings_h(gx0 + 8, ci)
-            + bearings_h(gx1 - 15, ci)
-            + bearings_h(gx1 - 15, cp),
-        )
-    )
-    casing, _ = oh_casing(274, cp, up=22)
-    out.append(
-        group(
-            "seal",
-            section([R(262, cp - 24, 12, 48)], [R(266, cp - 12, 8, 24)])
-            + seal_h(266, cp),
-        )
-    )
-    out.append(casing)
-    rotor = (
-        shaft_h(214, 296, cp, 4)
-        + pinion
-        + impeller(282, cp, (1, 0), R_=38, b=8, L=24, re=14, rh=5)
-    )
-    out.append(
-        group(
-            "single-stage",
-            group("overhung-impeller", group("gear-output-shaft-impeller", rotor)),
-        )
-    )
-    out.append(
-        group(
-            "casing-support",
-            solid([(286, cp + 52), (330, cp + 52), (336, base), (280, base)]),
-        )
-    )
-    return "".join(out)
-
-
-# ------------------------------------------------- vertical in-line (OH3-5)
-def inline_oh(code):
-    cx, ny = 220, 204  # shaft axis, nozzle centreline
-    out = [centerline(cx, 4, cx, 236), centerline(48, ny, 392, ny)]
-    top = 154
-    solids = [
-        [
-            (172, top + 8),
-            (180, top),
-            (260, top),
-            (268, top + 8),
-            (268, 230),
-            (172, 230),
-        ],
-        R(62, ny - 16, 112, 32),
-        flange_v(56, ny, 26),
-        R(266, ny - 16, 112, 32),
-        flange_v(377, ny, 26),
-    ]
-    cavities = [
-        [(184, top + 10), (256, top + 10), (256, ny - 12), (184, ny - 12)],  # volute
-        R(56, ny - 9, 182, 18),  # suction passage under the eye
-        R(cx - 9, ny - 14, 18, 8),  # eye opening
-        R(246, ny - 14, 10, 6),
-        R(246, ny - 9, 138, 18),  # discharge passage
-    ]
-    flow = arrow(46, ny, 1, 0) + arrow(392, ny, 1, 0)
-    casing = section(solids, cavities)
-    out.append(group("pump-casing", casing))
-    out.append(
-        group(
-            "vertical-inline-connections",
-            poly(flange_v(56, ny, 26), stroke=INK, width=SW)
-            + poly(flange_v(377, ny, 26), stroke=INK, width=SW)
-            + flow,
-        )
-    )
-    out.append(group("foot", solid(R(196, 230, 48, 8), WALL)))
-    cover = section([R(196, top - 12, 48, 14)], [R(cx - 8, top - 12, 16, 14)]) + seal_v(
-        cx, top - 10
-    )
-    out.append(group("casing-cover", cover))
-    imp = impeller(cx, ny - 13, (0, 1), R_=30, b=7, L=16, re=9, rh=5)
-    if code == "OH3":
-        out.append(motor_v(cx, 6, 74, 32))
-        legs = solid(R(178, 74, 10, top - 74)) + solid(R(252, 74, 10, top - 74))
-        legs += solid(R(172, 140, 96, 6), WALL)
-        out.append(group("separate-bearing-bracket", legs))
-        bh = section([R(202, 102, 36, 40)], [R(cx - 9, 108, 18, 28)], sign=-1)
-        bh += bearings_v(cx, 110) + bearings_v(cx, 124)
-        out.append(group("integral-pump-bearing-housing", bh))
-        out.append(
-            group(
-                "flexible-coupling",
-                shaft_v(cx, 74, 82) + coupling_flex_v(cx, 80, 100, 10),
-            )
-        )
-        shaft = shaft_v(cx, 100, ny - 13)
-    elif code == "OH4":
-        out.append(motor_v(cx, 8, 84, 32))
-        legs = solid(R(182, 84, 10, top - 84 - 12)) + solid(
-            R(248, 84, 10, top - 84 - 12)
-        )
-        out.append(group("motor-bracket", legs))
-        out.append(
-            group(
-                "rigid-shaft-coupling",
-                shaft_v(cx, 84, 104) + coupling_rigid_v(cx, 102, 126),
-            )
-        )
-        shaft = shaft_v(cx, 126, ny - 13)
-    else:
-        out.append(motor_v(cx, 24, 112, 34))
-        adapter = section(
-            [[(184, 112), (256, 112), (248, top - 12), (192, top - 12)]],
-            [R(cx - 10, 112, 20, top - 124)],
-        )
-        out.append(group("motor-adapter", adapter))
-        out.append(group("direct-driver-shaft-impeller", shaft_v(cx, 112, ny - 13)))
-        shaft = ""
-    out.append(group("single-stage", group("overhung-impeller", shaft + imp)))
-    return "".join(out)
-
-
-# ----------------------------------------------------- between bearings (BB)
-def bb_bearing(x, cy, base, w=30):
-    """Bearing housing (section) on its pedestal."""
-    housing = section([R(x, cy - 22, w, 44)], [R(x + 5, cy - 13, w - 10, 26)])
-    housing += bearings_h(x + w / 2 - 4, cy)
-    ped = solid([(x + 4, cy + 22), (x + w - 4, cy + 22), (x + w, base), (x, base)])
-    return ped + housing
-
-
-def between_bearings(code, variant):
-    cy, base = 112, 199
-    multistage = code in ("BB3", "BB4", "BB5")
-    out = [baseplate(10, 430, base), centerline(6, cy, 434, cy)]
-    out.append(motor_h(10, 84, cy, 23, base))
-    out.append(
-        group(
-            "flexible-coupling", shaft_h(84, 94, cy) + coupling_flex_h(92, 114, cy, 10)
-        )
-    )
-    x0, x1 = 152, 330  # casing ends
-    if code == "BB5":
-        hr, wall = 56, 9
-    elif multistage:
-        hr, wall = 44, 8
-    else:
-        hr, wall = 52, 8
-    # casing silhouette (upper half); the lower half is shown in elevation
-    neck = 22
-    if multistage:
-        upper = [
-            (x0, cy),
-            (x0, cy - neck),
-            (x0 + 14, cy - neck),
-            (x0 + 20, cy - hr),
-            (x1 - 20, cy - hr),
-            (x1 - 14, cy - neck),
-            (x1, cy - neck),
-            (x1, cy),
-        ]
-    else:
-        mid = (x0 + x1) / 2
-        upper = [
-            (x0, cy),
-            (x0, cy - neck),
-            (x0 + 18, cy - neck),
-            (x0 + 26, cy - hr + 12),
-        ]
-        upper += bez(
-            (x0 + 26, cy - hr + 12), (mid - 30, cy - hr + 4), (mid, cy - hr), 5
-        )
-        upper += bez(
-            (mid, cy - hr), (mid + 30, cy - hr + 4), (x1 - 26, cy - hr + 12), 5
-        )
-        upper += [(x1 - 18, cy - neck), (x1, cy - neck), (x1, cy)]
-    inner = [
-        (x0 + 22, cy - 6),
-        (x0 + 24, cy - hr + wall + 6),
-        (x1 - 24, cy - hr + wall + 6),
-        (x1 - 22, cy - 6),
-    ]
-    if not multistage:
-        inner = [(x0 + 26, cy - 6), (x0 + 30, cy - hr + wall + 10)]
-        inner += bez(
-            (x0 + 30, cy - hr + wall + 10),
-            ((x0 + x1) / 2, cy - hr + wall - 6),
-            (x1 - 30, cy - hr + wall + 10),
-            8,
-        )
-        inner += [(x1 - 26, cy - 6)]
-    lower = mirror_y(upper, cy)
-    solids, cavities = [upper], [inner + [(x1 - 22, cy), (x0 + 22, cy)]]
-    nozzle_x = (x0 + 46, x1 - 46) if multistage else (x0 + 50, x1 - 50)
-    top_nozzles = code in ("BB2", "BB4", "BB5")
-    if top_nozzles:
-        ny = 24
-        for nx in nozzle_x:
-            solids += [R(nx - 13, ny + 6, 26, cy - hr - ny), flange_h(nx, ny, 20)]
-            cavities += [R(nx - 7, ny, 14, cy - hr - ny + wall + 6)]
-    casing_parts = solid(lower, BODY) + section(solids, cavities)
-    if top_nozzles:
-        casing_parts += arrow(nozzle_x[0], ny - 2, 0, 1) + arrow(
-            nozzle_x[1], ny - 6, 0, -1
-        )
-    else:
-        casing_parts += nozzle_face(nozzle_x[0], cy + hr * 0.55, 12) + nozzle_face(
-            nozzle_x[1], cy + hr * 0.55, 12
-        )
-    # stages
-    if multistage:
-        n = 6 if code != "BB4" else 5
-        pitch = (x1 - x0 - 60) / (n - 1)
-        xs = [x0 + 30 + i * pitch for i in range(n)]
-        if code == "BB3":  # opposed impellers: two groups facing outward
-            imps = "".join(
-                impeller(
-                    x - 6,
-                    cy,
-                    (-1, 0) if i < n // 2 else (1, 0),
-                    R_=hr - wall - 6,
-                    b=5,
-                    L=13,
-                    re=9,
-                    rh=5,
-                    halves=(1,),
-                )
-                for i, x in enumerate(xs)
-            )
-        else:
-            imps = "".join(
-                impeller(
-                    x + 6,
-                    cy,
-                    (-1, 0),
-                    R_=hr - wall - 6,
-                    b=5,
-                    L=13,
-                    re=9,
-                    rh=5,
-                    halves=(1,),
-                )
-                for x in xs
-            )
-        stages = group("multistage-rotor", imps)
-    else:
-        stages = group(
-            "one-or-two-stages",
-            impeller(
-                (x0 + x1) / 2,
-                cy,
-                (1, 0),
-                R_=hr - wall - 10,
-                b=5,
-                L=18,
-                re=13,
-                rh=5,
-                double=True,
-                halves=(1,),
-            ),
-        )
-    # casing kind and joint
-    if code == "BB4":
-        rings = ""
-        pitch = (x1 - x0 - 40) / 5
-        for i in range(1, 5):
-            jx = x0 + 20 + i * pitch
-            rings += line((jx, cy - hr), (jx, cy + hr), stroke=ROTOR, width=1.6)
-        bolts = solid(R(x0 + 10, cy - hr - 7, x1 - x0 - 20, 4), "@steel") + solid(
-            R(x0 + 10, cy + hr + 3, x1 - x0 - 20, 4), "@steel"
-        )
-        joint = group("radial-casing-joint", rings)
-        casing = group(
-            "single-casing",
-            group(
-                "ring-section-casing", group("tie-bolts", bolts) + casing_parts + joint
-            ),
-        )
-    elif code == "BB5":
-        cart = section(
-            [
-                [
-                    (x0 + 30, cy - 4),
-                    (x0 + 30, cy - hr + wall + 4),
-                    (x1 - 34, cy - hr + wall + 4),
-                    (x1 - 34, cy - 4),
-                ]
-            ],
-            [
-                [
-                    (x0 + 36, cy - 4),
-                    (x0 + 36, cy - hr + wall + 12),
-                    (x1 - 40, cy - hr + wall + 12),
-                    (x1 - 40, cy - 4),
-                ]
-            ],
-            sign=-1,
-            step=4,
-        )
-        cover = solid(R(x1 - 20, cy - hr - 4, 10, 2 * hr + 8), WALL)
-        studs = "".join(
-            line((x1 - 26, y), (x1 - 6, y), width=1.8)
-            for y in (cy - hr + 2, cy - hr + 16, cy + hr - 16, cy + hr - 2)
-        )
-        joint = group(
-            "radial-casing-joint",
-            cover
-            + studs
-            + line(
-                (x1 - 20, cy - hr - 4), (x1 - 20, cy + hr + 4), stroke=ROTOR, width=1.6
-            ),
-        )
-        casing = group(
-            "outer-pressure-casing", group("outer-barrel", casing_parts) + joint
-        ) + group("inner-pumping-element", cart)
-    else:
-        casing = group("pump-casing", casing_parts)
-        if code in ("BB1", "BB3"):
-            flange = solid(R(x0 + 14, cy, x1 - x0 - 28, 6), WALL)
-            nuts = "".join(
-                rect(x, cy + 6, 5, 4, "@steel")
-                for x in range(int(x0 + 22), int(x1 - 20), 18)
-            )
-            joint = group(
-                "axial-casing-joint",
-                flange
-                + f'<g stroke="{INK}" stroke-width="0.8">{nuts}</g>'
-                + line((x0, cy), (x1, cy), stroke=ROTOR, width=1.8),
-            )
-        else:
-            cover = solid(R(x1 - 22, cy - hr + 8, 8, 2 * hr - 16), WALL)
-            studs = "".join(
-                line((x1 - 26, y), (x1 - 10, y), width=1.8)
-                for y in (cy - hr + 14, cy - 26, cy + 26, cy + hr - 14)
-            )
-            joint = group(
-                "radial-casing-joint",
-                cover
-                + studs
-                + line(
-                    (x1 - 22, cy - hr + 8),
-                    (x1 - 22, cy + hr - 8),
-                    stroke=ROTOR,
-                    width=1.6,
-                ),
-            )
-        casing += joint
-    # supports
-    if code == "BB1" and variant != "BB1-B":
-        feet = "".join(
-            solid(
-                [
-                    (fx, cy + hr - 6),
-                    (fx + 18, cy + hr - 6),
-                    (fx + 24, base),
-                    (fx - 6, base),
-                ]
-            )
-            for fx in (x0 + 34, x1 - 52)
-        )
-        support = group("foot-support", feet)
-    else:
-        name = "near-centerline-support" if code == "BB1" else "illustrative-support"
-        pads = solid(R(x0 - 2, cy + 6, 20, 7)) + solid(R(x1 - 18, cy + 6, 20, 7))
-        legs = solid(R(x0 + 2, cy + 13, 11, base - cy - 13)) + solid(
-            R(x1 - 13, cy + 13, 11, base - cy - 13)
-        )
-        support = group(name, legs + pads)
-    seals = seal_h(x0 + 4, cy) + seal_h(x1 - 11, cy)
-    rotor = group(
-        "between-bearings-rotor",
-        bb_bearing(120, cy, base)
-        + bb_bearing(338, cy, base)
-        + shaft_h(94, 374, cy)
-        + seals
-        + stages,
-    )
-    out += [support, casing, rotor]
-    return "".join(out)
-
-
-# ------------------------------------------------- vertically suspended (VS)
-def suspended(code):
-    cx = 220
-    out = [centerline(cx, 2, cx, 238)]
-    double = code in ("VS6", "VS7")
-    deck = 98
-    if double:
-        out.append(ground(40, 160, deck) + ground(280, 400, deck))
-    else:
-        pit = (
-            solid(R(108, deck + 2, 8, 136), WALL)
-            + solid(R(324, deck + 2, 8, 136), WALL)
-            + solid(R(108, 232, 224, 6), WALL)
-        )
-        out.append(ground(30, 108, deck) + ground(332, 410, deck))
-        sump = pit + liquid(118, 322, 128)
-        out.append(
-            group(
-                "wet-pit-suspension" if code in ("VS1", "VS2", "VS3") else "sump", sump
-            )
-        )
-    out.append(motor_v(cx, 2, 50, 28))
-    # hydraulic end
-    if code in ("VS1", "VS6"):
-        stages = 3 if code == "VS1" else 2
-        bottom = 214 if code == "VS1" else 206
-        hyd = diffuser_bowls(cx, bottom, stages)
-        hyd_name = "diffuser-hydraulics"
-        top_of_hyd = bottom - stages * 18 - 4
-    elif code == "VS3":
-        hyd = axial_bowl(cx, 214)
-        hyd_name = "axial-flow-hydraulics"
-        top_of_hyd = 168
-    else:
-        bottom = 212 if not double else 206
-        hyd = volute_end(
-            cx,
-            bottom,
-            side_discharge=code in ("VS4", "VS5"),
-            w=44 if not double else 34,
-        )
-        hyd_name = "volute-hydraulics"
-        top_of_hyd = bottom - 40
-    if not double:
-        out.append(group("sole-plate", solid(R(110, deck - 6, 220, 8), WALL)))
-    if code in ("VS1", "VS2", "VS3"):
-        head = section(
-            [
-                R(cx - 30, 50, 60, deck - 48),
-                R(cx + 24, 58, 70, 28),
-                flange_v(cx + 92, 72, 20),
-            ],
-            [R(cx - 18, 62, 36, deck - 60), R(cx + 10, 64, 89, 16)],
-        )
-        column = section(
-            [R(cx - 17, deck - 4, 34, top_of_hyd - deck + 6), R(cx - 22, 142, 44, 6)],
-            [R(cx - 11, deck - 8, 22, top_of_hyd - deck + 12)],
-        )
-        out.append(group("column-discharge", head + column + arrow(cx + 104, 72, 1, 0)))
-        out.append(group("single-casing", group(hyd_name, hyd)))
-        out.append(
-            group(
-                "vertical-shaft",
-                shaft_v(cx, 50, top_of_hyd + 30, 3.5) + bearings_v(cx, 54, 3.5, 7),
-            )
-        )
-        out.append(group("discharge-head-seal", seal_v(cx, 88, 3.5)))
-    elif code in ("VS4", "VS5"):
-        if code == "VS4":
-            bh = section(
-                [R(cx - 18, 52, 36, deck - 58)], [R(cx - 11, 58, 22, deck - 70)]
-            )
-            bh += bearings_v(cx, 62, 3.5, 7)
-            column = section(
-                [R(cx - 15, deck + 2, 30, top_of_hyd - deck)],
-                [R(cx - 9, deck + 2, 18, top_of_hyd - deck)],
-            )
-            bushes = "".join(
-                poly(R(cx - 9, y, 18, 7), fill="@steel", stroke=INK, width=0.8)
-                for y in (124, 150)
-            )
-            shaft = group(
-                "line-shaft",
-                group("vertical-shaft", shaft_v(cx, 50, top_of_hyd + 22, 3.5))
-                + group("shaft-guide-bushings", bushes),
-            )
-            out.append(group("thrust-bearing-housing", bh))
-            out.append(group("support-column", column))
-        else:
-            bh = section(
-                [R(cx - 22, 50, 44, deck - 54)], [R(cx - 14, 56, 28, deck - 64)]
-            )
-            bh += bearings_v(cx, 58, 5, 8) + bearings_v(cx, 78, 5, 8)
-            column = section(
-                [
-                    R(cx - 24, deck + 2, 6, top_of_hyd - deck),
-                    R(cx + 18, deck + 2, 6, top_of_hyd - deck),
-                ]
-            )
-            shaft = group(
-                "cantilever-shaft",
-                group("vertical-shaft", shaft_v(cx, 50, top_of_hyd + 22, 5)),
-            )
-            out.append(group("dry-bearing-housing", bh))
-            out.append(group("open-support", column))
-        pipe = section(
-            [
-                R(cx + 40, 74, 16, top_of_hyd + 20 - 74),
-                R(cx + 40, 66, 66, 16),
-                flange_v(cx + 104, 74, 18),
-            ],
-            [R(cx + 45, 71, 6, top_of_hyd + 20 - 71), R(cx + 45, 71, 66, 6)],
-        )
-        out.append(group("separate-discharge-line", pipe + arrow(cx + 118, 74, 1, 0)))
-        out.append(group("single-casing", group(hyd_name, hyd)))
-        out.append(shaft)
-    else:
-        # double casing: suction can below grade, head with both nozzles
-        can = section(
-            [R(cx - 46, deck - 4, 92, 138), R(cx - 56, deck - 6, 112, 8)],
-            [R(cx - 38, deck + 4, 76, 126)],
-        )
-        head = section(
-            [
-                R(cx - 30, 52, 60, deck - 56),
-                R(cx - 92, 58, 66, 26),
-                flange_v(cx - 98, 71, 20),
-                R(cx + 26, 58, 66, 26),
-                flange_v(cx + 91, 71, 20),
-            ],
-            [
-                R(cx - 18, 62, 36, deck - 64),
-                R(cx - 99, 64, 80, 14),
-                R(cx + 18, 64, 81, 14),
-            ],
-        )
-        flow = arrow(cx - 112, 71, 1, 0) + arrow(cx + 104, 71, 1, 0)
-        out.append(
-            group(
-                "outer-pressure-casing",
-                can + head + flow + liquid(cx - 36, cx + 36, deck + 22),
-            )
-        )
-        column = section(
-            [R(cx - 15, deck - 4, 30, top_of_hyd - deck + 6)],
-            [R(cx - 9, deck - 8, 18, top_of_hyd - deck + 12)],
-        )
-        name = hyd_name if code == "VS6" else "volute-or-combined-hydraulics"
-        inner = column + (
-            group(name, group(hyd_name, hyd)) if code == "VS7" else group(name, hyd)
-        )
-        out.append(group("inner-pumping-element", inner))
-        out.append(
-            group(
-                "vertical-shaft",
-                shaft_v(cx, 50, top_of_hyd + 30, 3.5) + bearings_v(cx, 54, 3.5, 7),
-            )
-        )
-    return "".join(out)
-
-
-def bell(cx, y, w=30, h=12):
-    pts = [(cx - w + 10, y - 6), (cx - w + 10, y)] + bez(
-        (cx - w + 10, y), (cx - w + 8, y + h), (cx - w, y + h), 4
-    )
-    pts += (
-        [(cx - w + 6, y + h)]
-        + bez((cx - w + 6, y + h), (cx - w + 16, y + h - 2), (cx - w + 16, y), 4)
-        + [(cx - w + 16, y - 6)]
-    )
+def volute(n=40, r0=48, r1=70, start=95):
+    """Growing spiral outline closed by the discharge throat."""
+    pts = []
+    for k in range(n + 1):
+        t = math.radians(start + 335 * k / n)
+        r = r0 + (r1 - r0) * k / n
+        pts.append((r * math.cos(t), r * math.sin(t)))
     return pts
 
 
-def diffuser_bowls(cx, bottom, stages):
-    out = ""
-    h = 18
-    solids, cavs = [], []
-    for i in range(stages):
-        y = bottom - (i + 1) * h
-        solids.append(R(cx - 30, y, 60, h))
-        cavs.append(R(cx - 24, y + 3, 48, h - 3))
-    solids += [bell(cx, bottom), mirror_x(bell(cx, bottom), cx)]
-    out += section(solids, cavs)
-    for i in range(stages):
-        y = bottom - (i + 1) * h
-        out += impeller(cx, y + 5, (0, 1), R_=18, b=4, L=10, re=7, rh=4)
-        for s in (1, -1):
-            out += line(
-                (cx + s * 24, y + 14),
-                (cx + s * 20, y + 8),
-                (cx + s * 22, y + 3),
-                stroke=ROTOR,
-                width=1.0,
-            )
-    return out + shaft_v(cx, bottom - stages * h, bottom - 2, 3.5)
-
-
-def axial_bowl(cx, bottom):
-    solids = [
-        R(cx - 26, bottom - 46, 52, 46),
-        bell(cx, bottom),
-        mirror_x(bell(cx, bottom), cx),
+def nozzle(axis, c, r, a0, a1, tags=()):
+    """Pipe stub ending in a flange at a1."""
+    lo, hi = sorted((a0, a1))
+    f0, f1 = (a1 - 8, a1) if a1 > a0 else (a1, a1 + 8)
+    return [
+        cyl(axis, c, r, lo, hi, "casing", tags=tags),
+        cyl(axis, c, r * 1.5, f0, f1, "casing", tags=tags),
     ]
-    cavs = [R(cx - 20, bottom - 46, 40, 46)]
-    out = section(solids, cavs)
-    y = bottom - 14
-    blade = (
-        [(cx, y - 2)]
-        + bez((cx, y - 2), (cx + 10, y - 12), (cx + 18, y - 4), 5)
-        + bez((cx + 18, y - 4), (cx + 10, y + 4), (cx, y + 2), 5)
-    )
-    out += poly(blade, fill=ROTOR_FILL, stroke=ROTOR, width=1.2) + poly(
-        mirror_x(blade, cx), fill=ROTOR_FILL, stroke=ROTOR, width=1.2
-    )
-    out += poly(R(cx - 5, y - 8, 10, 14), fill=ROTOR_FILL, stroke=ROTOR, width=1.2)
-    for s in (1, -1):
-        out += line(
-            (cx + s * 20, bottom - 34),
-            (cx + s * 12, bottom - 28),
-            stroke=ROTOR,
-            width=1.0,
+
+
+def lantern(y0, y1, r0, r1, tag):
+    """Closed driver stand or bearing bracket with an access window."""
+    rr = (r0 + r1) / 2
+    h0, h1 = y0 + 0.22 * (y1 - y0), y0 + 0.8 * (y1 - y0)
+    return [
+        frustum("y", (0, 0, 0), r0, r1, y0, y1, "casing", tags=(tag,)),
+        cyl("y", (0, 0, 0), r1 * 1.12, y1 - 8, y1, "casing", tags=(tag,)),
+        cyl("y", (0, 0, 0), r0 * 1.15, y0, y0 + 8, "casing", tags=(tag,)),
+        frustum(
+            "y",
+            (0, 0, 0),
+            rr + 0.6,
+            rr + 0.6,
+            h0,
+            h1,
+            "inside",
+            arc=(-12, 72),
+            tags=(tag,),
+            bias=500,
+            outline=False,
+        ),
+    ]
+
+
+def seen_inside(prim, order=1000):
+    """A part inside a lantern, drawn over its window."""
+    prim.bias = order
+    return prim
+
+
+# ======================================================= horizontal OH1/OH2
+def _oh_end(y, x0, mounting):
+    """Bearing housing, end-suction volute casing, top discharge; supports."""
+    P = [
+        cyl(
+            "x", (0, y, 0), 28, x0, x0 + 96, "casing", tags=("single-bearing-housing",)
+        ),
+        box(
+            x0 + 12,
+            x0 + 84,
+            y - 44,
+            y - 8,
+            -24,
+            24,
+            "casing",
+            tags=("single-bearing-housing",),
+        ),
+        frustum("x", (0, y, 0), 28, 46, x0 + 96, x0 + 120, "casing"),
+    ]
+    xc = x0 + 120
+    prof = [(q, p) for p, q in volute()]
+    P.append(
+        prism(
+            "x",
+            (0, y, 0),
+            prof,
+            xc,
+            xc + 48,
+            "casing",
+            tags=("pump-casing", "single-stage", "overhung-impeller"),
         )
-    return out + shaft_v(cx, bottom - 46, y - 8, 3.5)
+    )
+    P += nozzle("y", (xc + 24, 0, 0), 22, y + 52, y + 104)
+    P += nozzle("x", (0, y, 0), 26, xc + 48, xc + 96)
+    if mounting == "foot":
+        P += [
+            box(
+                x0 + 30,
+                x0 + 66,
+                0,
+                y - 44,
+                -26,
+                26,
+                "base",
+                tags=("bearing-frame-foot",),
+            ),
+            box(xc + 2, xc + 46, 0, y - 60, -56, 56, "casing", tags=("foot-support",)),
+        ]
+    else:
+        for z in (-1, 1):
+            P += [
+                box(
+                    xc + 14,
+                    xc + 34,
+                    0,
+                    y - 6,
+                    z * 74 - 7,
+                    z * 74 + 7,
+                    "base",
+                    tags=("centerline-support",),
+                ),
+                box(
+                    xc + 6,
+                    xc + 42,
+                    y - 6,
+                    y + 4,
+                    min(0, z * 83),
+                    max(0, z * 83),
+                    "casing",
+                    tags=("centerline-support",),
+                ),
+            ]
+    return P
 
 
-def volute_end(cx, bottom, side_discharge=False, w=44):
-    top = bottom - 40
-    solids = [
-        [(cx - w, bottom - 8), (cx - w, top + 14)]
-        + bez((cx - w, top + 14), (cx - w, top), (cx - w + 14, top), 4)
-        + [(cx + w - 14, top)]
-        + bez((cx + w - 14, top), (cx + w, top), (cx + w, top + 14), 4)
-        + [(cx + w, bottom - 8), (cx - w, bottom - 8)],
-        R(cx - 16, bottom - 10, 32, 10),
+def oh1():
+    y = 66
+    return (
+        baseplate(-30, 450, 62)
+        + motor_x(0, 120, y, 38)
+        + guard_x(132, 172, y, 30)
+        + _oh_end(y, 178, "foot")
+    )
+
+
+def oh2():
+    y = 74
+    return (
+        baseplate(-30, 480, 66)
+        + motor_x(0, 140, y, 44)
+        + guard_x(152, 200, y, 34)
+        + _oh_end(y, 206, "centreline")
+    )
+
+
+# ============================================================ vertical OH3-OH6
+def _inline_casing(y=46, r0=40, r1=58):
+    """In-line volute casing: suction and discharge on one horizontal line."""
+    prof = [(q, -p) for p, q in volute(r0=r0, r1=r1)]
+    conn = ("vertical-inline-connections",)
+    return (
+        [
+            prism(
+                "y",
+                (0, 0, 0),
+                prof,
+                y - 24,
+                y + 26,
+                "casing",
+                tags=("pump-casing", "single-stage", "overhung-impeller"),
+            )
+        ]
+        + nozzle("x", (0, y, 0), 24, -40, -120, tags=conn)
+        + nozzle("x", (0, y, 0), 24, 40, 120, tags=conn)
+        + [
+            box(-30, 30, 0, y - 22, -30, 30, "base", tags=("foot",)),
+            box(-150, 150, -10, 0, -60, 60, "base", layer=-1e9),
+        ]
+    )
+
+
+def oh3():
+    """Bearing bracket (lantern) carries the motor; pump has its own bearings."""
+    P = _inline_casing()
+    P += [
+        cyl(
+            "y",
+            (0, 0, 0),
+            30,
+            72,
+            84,
+            "casing",
+            tags=("integral-pump-bearing-housing",),
+        )
     ]
-    cavs = [
-        [(cx - w + 8, bottom - 14), (cx - w + 8, top + 14)]
-        + bez((cx - w + 8, top + 14), (cx - w + 8, top + 7), (cx - w + 16, top + 7), 3)
-        + [(cx + w - 16, top + 7)]
-        + bez((cx + w - 16, top + 7), (cx + w - 8, top + 7), (cx + w - 8, top + 14), 3)
-        + [(cx + w - 8, bottom - 14), (cx - w + 8, bottom - 14)],
-        R(cx - 10, bottom - 16, 20, 16),
+    P += lantern(84, 214, 48, 40, "separate-bearing-bracket")
+    P += [
+        seen_inside(
+            cyl(
+                "y",
+                (0, 0, 0),
+                22,
+                110,
+                150,
+                "casing",
+                tags=("integral-pump-bearing-housing",),
+            )
+        ),
+        seen_inside(
+            cyl("y", (0, 0, 0), 18, 160, 196, "guard", tags=("flexible-coupling",))
+        ),
     ]
-    if side_discharge:
-        solids.append(R(cx + w - 4, top + 4, 16, 14))
-        cavs.append(R(cx + w - 14, top + 9, 21, 6))
-    out = section(solids, cavs)
-    out += impeller(cx, bottom - 26, (0, 1), R_=w - 16, b=6, L=12, re=9, rh=4)
-    return out
+    return P + motor_y(214, 330, 60)
 
 
-# ---------------------------------------------------------------- anchors
-#: Measurement-marker positions (point on the part, label position), per code.
-#: Presentation only: membership and order come from ``locations_for``.
-_ANCHOR = {
-    "OH1": {"de": (174, 91, 150, 58), "nde": (234, 91, 236, 58)},
-    "OH6": {"gb": (150, 64, 112, 40)},
-    "BB": {"de": (135, 90, 128, 52), "nde": (353, 90, 378, 52)},
-    "OH3": {"drv": (188, 60, 128, 60), "pbh": (238, 122, 306, 122)},
-    "OH4": {"drv": (188, 72, 128, 72), "pbh": (258, 114, 306, 114)},
-    "OH5": {"drv": (186, 98, 128, 98), "pbh": (250, 132, 306, 132)},
-    "VS": {"tbh": (248, 50, 306, 30)},
+def oh4():
+    """Motor stand on the casing; rigid coupling, no pump bearings."""
+    P = _inline_casing() + lantern(72, 190, 46, 44, "motor-bracket")
+    P += [
+        seen_inside(cyl("y", (0, 0, 0), 8, 96, 170, "steel")),
+        seen_inside(
+            cyl("y", (0, 0, 0), 20, 124, 132, "steel", tags=("rigid-shaft-coupling",)),
+            1001,
+        ),
+        seen_inside(
+            cyl("y", (0, 0, 0), 20, 133, 141, "steel", tags=("rigid-shaft-coupling",)),
+            1001,
+        ),
+    ]
+    return P + motor_y(190, 300, 58)
+
+
+def oh5():
+    """Close-coupled: impeller on the motor shaft, motor on a short adapter."""
+    P = _inline_casing()
+    P += [
+        frustum("y", (0, 0, 0), 38, 50, 72, 96, "casing", tags=("motor-adapter",)),
+        cyl(
+            "y",
+            (0, 0, 0),
+            6,
+            72,
+            96,
+            "steel",
+            tags=("direct-driver-shaft-impeller",),
+            bias=-50,
+        ),
+    ]
+    return P + motor_y(96, 210, 54)
+
+
+def oh6():
+    """Integrally geared: casing, gearbox with lube pump, motor stand, motor."""
+    P = _inline_casing(y=40)
+    P[0].tags = (
+        "pump-casing",
+        "single-stage",
+        "overhung-impeller",
+        "gear-output-shaft-impeller",
+    )
+    g = ("integral-gearbox",)
+    P += [
+        cyl("y", (0, 0, 0), 50, 66, 78, "casing", tags=g),
+        box(-72, 72, 78, 150, -62, 62, "casing", tags=g),
+        box(-78, 78, 150, 160, -68, 68, "casing", tags=g),
+        cyl("z", (30, 112, 0), 16, 62, 86, "casing", tags=g),
+    ]
+    P += lantern(160, 262, 42, 42, "integral-gearbox")
+    P += [
+        seen_inside(
+            cyl(
+                "y",
+                (0, 0, 0),
+                18,
+                196,
+                230,
+                "guard",
+                tags=("flexible-driver-gear-coupling",),
+            )
+        )
+    ]
+    return P + motor_y(262, 360, 56)
+
+
+# ====================================================== between bearings
+def _bb_drive(x_end, y):
+    return (
+        baseplate(-30, x_end + 40, 80)
+        + motor_x(0, 140, y, 44)
+        + guard_x(152, 198, y, 32)
+    )
+
+
+def _bearing_on_pedestal(x, y):
+    t = ("between-bearings-rotor",)
+    return [
+        box(x + 4, x + 34, 0, y - 20, -24, 24, "base", tags=t),
+        cyl("x", (0, y, 0), 24, x, x + 38, "casing", tags=t),
+    ]
+
+
+def _bearing_on_bracket(x, y, xc):
+    """Bearing housing carried by a bracket cast on the casing."""
+    t = ("between-bearings-rotor",)
+    lo, hi = sorted((x, xc))
+    return [
+        box(lo, hi, y - 30, y - 18, -12, 12, "casing", tags=t),
+        cyl("x", (0, y, 0), 24, x, x + 38, "casing", tags=t),
+    ]
+
+
+def _side_nozzles(xs, y, z0, radii):
+    P = []
+    for x, r in zip(xs, radii):
+        P += [
+            cyl("z", (x, y, 0), r, z0, z0 + 46, "casing"),
+            cyl("z", (x, y, 0), r * 1.5, z0 + 46, z0 + 56, "casing"),
+        ]
+    return P
+
+
+def _top_nozzles(xs, y0, radii):
+    P = []
+    for x, r in zip(xs, radii):
+        P += nozzle("y", (x, 0, 0), r, y0, y0 + 56)
+    return P
+
+
+BB1_SPAN = (300, 500)
+
+
+def bb1(variant=""):
+    """Axially split, one or two stages: deep lower half, tall upper half."""
+    y, (x0, x1) = 112, BB1_SPAN
+    P = (
+        _bb_drive(600, y)
+        + _bearing_on_bracket(214, y, x0)
+        + _bearing_on_bracket(548, y, x1)
+    )
+    P += [
+        box(x0, x1, y - 84, y, -60, 60, "casing", tags=("pump-casing",)),
+        box(
+            x0 - 10,
+            x1 + 10,
+            y - 4,
+            y + 4,
+            -72,
+            72,
+            "casing",
+            tags=("axial-casing-joint",),
+            bias=0.5,
+        ),
+        cyl(
+            "x",
+            (0, y + 4, 0),
+            60,
+            x0 + 18,
+            x1 - 18,
+            "casing",
+            arc=(-90, 90),
+            tags=("one-or-two-stages",),
+            bias=1,
+        ),
+        cyl(
+            "x",
+            (0, y + 46, 0),
+            28,
+            (x0 + x1) / 2 - 36,
+            (x0 + x1) / 2 + 36,
+            "casing",
+            tags=("one-or-two-stages",),
+            bias=1.5,
+        ),
+    ]
+    P += _side_nozzles((360, 440), y - 50, 60, (28, 24))
+    if variant == "BB1-B":
+        for x in (x0 + 6, x1 - 40):
+            for z in (-1, 1):
+                P.append(
+                    box(
+                        x,
+                        x + 34,
+                        0,
+                        y - 10,
+                        z * 84 - 8,
+                        z * 84 + 8,
+                        "base",
+                        tags=("near-centerline-support",),
+                    )
+                )
+    else:
+        P += [
+            box(x0 + 10, x0 + 56, 0, y - 84, -66, 66, "casing", tags=("foot-support",)),
+            box(x1 - 56, x1 - 10, 0, y - 84, -66, 66, "casing", tags=("foot-support",)),
+        ]
+    return P
+
+
+def bb2():
+    """Radially split, one or two stages: short tall volute, centreline feet."""
+    y, x0, x1 = 104, 330, 430
+    P = (
+        _bb_drive(600, y)
+        + _bearing_on_bracket(214, y, x0 - 40)
+        + _bearing_on_bracket(538, y, x1 + 40)
+    )
+    P += [
+        frustum("x", (0, y, 0), 30, 50, x0 - 44, x0, "casing", tags=("pump-casing",)),
+        frustum("x", (0, y, 0), 50, 30, x1, x1 + 44, "casing", tags=("pump-casing",)),
+        prism(
+            "x",
+            (0, y, 0),
+            [(q, p) for p, q in volute(r0=62, r1=86)],
+            x0,
+            x1,
+            "casing",
+            tags=("pump-casing", "one-or-two-stages"),
+        ),
+        cyl(
+            "x", (0, y, 0), 68, x1 - 2, x1 + 8, "casing", tags=("radial-casing-joint",)
+        ),
+    ]
+    P += nozzle("y", ((x0 + x1) / 2, 0, 74), 26, y + 30, y + 100)
+    P += [cyl("y", ((x0 + x1) / 2, 0, -10), 30, 10, y - 60, "casing")]
+    for z in (-1, 1):
+        P.append(
+            box(
+                x0 + 40,
+                x1 - 40,
+                0,
+                y - 6,
+                z * 96 - 7,
+                z * 96 + 7,
+                "base",
+                tags=("illustrative-support",),
+            )
+        )
+    return P
+
+
+def bb3():
+    """Axially split multistage: long casing, crossovers on the upper half."""
+    y, x0, x1 = 100, 290, 670
+    P = (
+        _bb_drive(760, y)
+        + _bearing_on_bracket(214, y, x0)
+        + _bearing_on_bracket(708, y, x1)
+    )
+    P += [
+        box(x0, x1, y - 60, y, -52, 52, "casing", tags=("pump-casing",)),
+        box(
+            x0 - 8,
+            x1 + 8,
+            y - 4,
+            y + 4,
+            -64,
+            64,
+            "casing",
+            tags=("axial-casing-joint",),
+            bias=0.5,
+        ),
+        cyl(
+            "x",
+            (0, y + 4, 0),
+            48,
+            x0 + 12,
+            x1 - 12,
+            "casing",
+            arc=(-90, 90),
+            tags=("multistage-rotor",),
+            bias=1,
+        ),
+    ]
+    for xa, xb in ((x0 + 60, x0 + 200), (x0 + 200, x1 - 40)):
+        P.append(
+            cyl(
+                "x",
+                (0, y + 40, 30),
+                16,
+                xa,
+                xb,
+                "casing",
+                tags=("multistage-rotor",),
+                bias=2,
+            )
+        )
+    P += _side_nozzles((x0 + 40, x1 - 60), y - 34, 52, (26, 22))
+    P += [
+        box(x0 + 10, x0 + 50, 0, y - 60, -56, 56, "casing"),
+        box(x1 - 50, x1 - 10, 0, y - 60, -56, 56, "casing"),
+    ]
+    return P
+
+
+BB4_STAGES, BB4_STAGE = 5, 48
+
+
+def bb4():
+    """Ring-section multistage: stage rings between heads, tie bolts."""
+    y = 96
+    P = _bb_drive(760, y) + _bearing_on_pedestal(212, y)
+    ring = ("single-casing", "ring-section-casing")
+    P += [cyl("x", (0, y, 0), 80, 262, 322, "casing", tags=ring)]
+    x = 322
+    for _ in range(BB4_STAGES):
+        P.append(
+            cyl(
+                "x",
+                (0, y, 0),
+                60,
+                x,
+                x + BB4_STAGE - 2,
+                "casing",
+                tags=ring + ("multistage-rotor",),
+            )
+        )
+        P.append(
+            cyl(
+                "x",
+                (0, y, 0),
+                64,
+                x + BB4_STAGE - 4,
+                x + BB4_STAGE,
+                "casing",
+                tags=("radial-casing-joint",),
+            )
+        )
+        x += BB4_STAGE
+    P += [cyl("x", (0, y, 0), 80, x, x + 60, "casing", tags=ring)]
+    P += _bearing_on_pedestal(x + 66, y)
+    for a in (40, 140):
+        yy, zz = y + 70 * math.sin(math.radians(a)), 70 * math.cos(math.radians(a))
+        P.append(
+            cyl("x", (0, yy, zz), 4, 256, x + 66, "steel", tags=("tie-bolts",), bias=2)
+        )
+    P += _top_nozzles((292, x + 30), y + 66, (28, 22))
+    P += [
+        box(272, 312, 0, y - 80, -60, 60, "casing"),
+        box(x + 10, x + 50, 0, y - 80, -60, 60, "casing"),
+    ]
+    return P
+
+
+def bb5():
+    """Barrel (double casing): heavy cylinder, bolted end cover, top nozzles."""
+    y = 104
+    P = _bb_drive(760, y) + _bearing_on_pedestal(212, y) + _bearing_on_pedestal(708, y)
+    oc = ("outer-pressure-casing",)
+    P += [
+        cyl("x", (0, y, 0), 46, 262, 290, "casing", tags=oc),
+        cyl(
+            "x",
+            (0, y, 0),
+            86,
+            290,
+            640,
+            "casing",
+            tags=oc + ("outer-barrel", "multistage-rotor"),
+        ),
+        cyl(
+            "x", (0, y, 0), 100, 640, 680, "casing", tags=oc + ("radial-casing-joint",)
+        ),
+        cyl("x", (0, y, 0), 46, 680, 706, "casing", tags=oc),
+    ]
+    for k in range(12):
+        a = math.radians(90 + 30 * k)
+        P.append(
+            cyl(
+                "x",
+                (0, y + 92 * math.sin(a), 92 * math.cos(a)),
+                6,
+                680,
+                690,
+                "steel",
+                tags=("radial-casing-joint",),
+                bias=3,
+            )
+        )
+    P += _top_nozzles((410, 530), y + 64, (32, 28))
+    for x in (300, 610):
+        for z in (-1, 1):
+            P.append(
+                box(
+                    x,
+                    x + 30,
+                    0,
+                    y - 6,
+                    z * 100 - 9,
+                    z * 100 + 9,
+                    "base",
+                    tags=("illustrative-support",),
+                )
+            )
+    return P
+
+
+# =================================================== vertically suspended
+def _pit(tag, depth=-240, half=120, liquid=-70):
+    """Floor cut away around a pit or sump, with the liquid level."""
+    t = (tag,)
+    return [
+        box(-270, -half, -30, 0, -150, 130, "ground", layer=-1e9, tags=t),
+        box(half, 270, -30, 0, -150, 130, "ground", layer=-1e9, tags=t),
+        box(-half, half, depth, 0, -170, -130, "ground", layer=-2e9, tags=t),
+        box(-half - 30, -half, depth, -30, -130, 130, "ground", layer=-1.5e9, tags=t),
+        box(-half, half, depth - 20, depth, -130, 130, "ground", layer=-1.8e9, tags=t),
+        box(
+            -half,
+            half,
+            liquid - 2,
+            liquid,
+            -128,
+            128,
+            "liquid",
+            layer=-1.2e9,
+            outline=False,
+        ),
+    ]
+
+
+def _sole_plate():
+    return [box(-110, 110, 0, 10, -100, 100, "base", tags=("sole-plate",), layer=-1e8)]
+
+
+def _discharge_head(col_bottom, col_r=22):
+    """Surface discharge head with side nozzle; column down to the bowls."""
+    t = ("column-discharge",)
+    return (
+        _sole_plate()
+        + [cyl("y", (0, 0, 0), 44, 10, 118, "casing", tags=t)]
+        + nozzle("x", (0, 70, 0), 26, 40, 112, tags=t)
+        + [cyl("y", (0, 0, 0), col_r, col_bottom, 0, "casing", tags=t)]
+    )
+
+
+def _bowls(y_top, n, r=36, tags=("single-casing", "diffuser-hydraulics")):
+    """Stacked diffuser bowls and the suction bell."""
+    P = []
+    y = y_top
+    for _ in range(n):
+        P += [
+            cyl("y", (0, 0, 0), r + 4, y - 6, y, "casing", tags=tags),
+            cyl("y", (0, 0, 0), r, y - 30, y - 6, "casing", tags=tags),
+        ]
+        y -= 30
+    return P + [
+        frustum("y", (0, 0, 0), r * 1.55, r * 0.9, y - 28, y, "casing", tags=tags)
+    ]
+
+
+def _volute_v(y, r0=36, r1=52, tags=("single-casing", "volute-hydraulics")):
+    """Volute casing on a vertical shaft, bottom suction."""
+    prof = [(q, -p) for p, q in volute(r0=r0, r1=r1)]
+    return [
+        prism("y", (0, 0, 0), prof, y - 20, y + 20, "casing", tags=tags),
+        frustum(
+            "y", (0, 0, 0), r0 * 0.95, r0 * 0.6, y - 40, y - 20, "casing", tags=tags
+        ),
+    ]
+
+
+def _vs_motor(y0):
+    return [
+        cyl("y", (0, 0, 0), 8, y0, y0 + 14, "steel", tags=("vertical-shaft",))
+    ] + motor_y(y0 + 14, y0 + 110, 50)
+
+
+def vs1():
+    return (
+        _pit("wet-pit-suspension")
+        + _discharge_head(-120)
+        + _bowls(-120, 3)
+        + _vs_motor(118)
+    )
+
+
+def vs2():
+    t = ("single-casing", "volute-hydraulics")
+    return (
+        _pit("wet-pit-suspension")
+        + _discharge_head(-120)
+        + [frustum("y", (0, 0, 0), 46, 22, -150, -120, "casing", tags=t)]
+        + _volute_v(-170, r0=40, r1=58, tags=t)
+        + _vs_motor(118)
+    )
+
+
+def vs3():
+    t = ("column-discharge",)
+    s = ("single-casing", "axial-flow-hydraulics")
+    P = _pit("wet-pit-suspension") + _sole_plate()
+    P += [
+        cyl("y", (0, 0, 0), 36, -130, 64, "casing", tags=t),
+        cyl("x", (0, 64, 0), 34, 0, 120, "casing", tags=t),
+        cyl("x", (0, 64, 0), 48, 120, 130, "casing", tags=t),
+        cyl("y", (0, 0, 0), 40, 64, 104, "casing", tags=t),
+        cyl("y", (0, 0, 0), 46, -176, -130, "casing", tags=s),
+        frustum("y", (0, 0, 0), 40, 46, -186, -176, "casing", tags=s),
+        frustum("y", (0, 0, 0), 72, 40, -214, -186, "casing", tags=s),
+    ]
+    return P + _vs_motor(104)
+
+
+def _separate_discharge(bottom):
+    t = ("separate-discharge-line",)
+    return [
+        cyl("y", (64, 0, 30), 14, bottom, 60, "casing", tags=t),
+        cyl("x", (0, 60, 30), 14, 64, 120, "casing", tags=t),
+        cyl("x", (0, 60, 30), 22, 120, 128, "casing", tags=t),
+        box(40, 64, bottom - 8, bottom + 8, 18, 42, "casing", tags=t),
+    ]
+
+
+def vs4():
+    """Line shaft in a support column with guide bushings; motor stand."""
+    P = _pit("sump") + _sole_plate()
+    P += [cyl("y", (0, 0, 0), 30, 10, 70, "casing", tags=("thrust-bearing-housing",))]
+    P += [
+        cyl(
+            "y", (0, 0, 0), 20, -160, 0, "casing", tags=("line-shaft", "vertical-shaft")
+        )
+    ]
+    for y in (-50, -105):
+        P.append(
+            cyl(
+                "y",
+                (0, 0, 0),
+                26,
+                y - 4,
+                y + 4,
+                "casing",
+                tags=("line-shaft", "shaft-guide-bushings"),
+            )
+        )
+    P += _volute_v(-180) + _separate_discharge(-170)
+    P += lantern(70, 160, 32, 40, "thrust-bearing-housing")
+    return P + motor_y(160, 260, 50)
+
+
+def vs5():
+    """Cantilever: short shaft from a heavy bearing housing, no bushings."""
+    P = _pit("sump", depth=-170) + _sole_plate()
+    P += [
+        cyl("y", (0, 0, 0), 38, 10, 96, "casing", tags=("dry-bearing-housing",)),
+        cyl(
+            "y",
+            (0, 0, 0),
+            26,
+            -100,
+            0,
+            "casing",
+            tags=("cantilever-shaft", "vertical-shaft"),
+        ),
+    ]
+    P += _volute_v(-120) + _separate_discharge(-110)
+    return P + _vs_motor(96)
+
+
+def _can_pump(hydraulics):
+    """VS6/VS7: suction can below grade, head with both nozzles."""
+    P = [
+        box(-260, -70, -40, 0, -150, 130, "ground", layer=-1e9),
+        box(70, 260, -40, 0, -150, 130, "ground", layer=-1e9),
+        box(-70, 70, -260, 0, -170, -60, "ground", layer=-2e9),
+        box(-100, -70, -260, -40, -60, 130, "ground", layer=-1.5e9),
+    ]
+    oc = ("outer-pressure-casing",)
+    P += [
+        cyl("y", (0, 0, 0), 56, -250, 0, "casing", tags=oc, inside=True, bias=-1e7),
+        cyl("y", (0, 0, 0), 66, 0, 10, "casing", tags=oc),
+        cyl("y", (0, 0, 0), 46, 10, 100, "casing", tags=oc),
+    ]
+    P += nozzle("x", (0, 50, 0), 26, -40, -116, tags=oc) + nozzle(
+        "x", (0, 70, 0), 22, 40, 112, tags=oc
+    )
+    P += [cyl("y", (0, 0, 0), 18, -120, 0, "casing", tags=("inner-pumping-element",))]
+    return P + hydraulics + _vs_motor(100)
+
+
+def vs6():
+    inner = ("inner-pumping-element", "diffuser-hydraulics")
+    return _can_pump(_bowls(-120, 3, r=30, tags=inner))
+
+
+def vs7():
+    inner = ("inner-pumping-element", "volute-or-combined-hydraulics")
+    return _can_pump(
+        _volute_v(-150, r0=26, r1=38, tags=inner)
+        + _volute_v(-195, r0=26, r1=38, tags=inner)
+    )
+
+
+_MODELS = {
+    "OH1": oh1,
+    "OH2": oh2,
+    "OH3": oh3,
+    "OH4": oh4,
+    "OH5": oh5,
+    "OH6": oh6,
+    "BB2": bb2,
+    "BB3": bb3,
+    "BB4": bb4,
+    "BB5": bb5,
+    "VS1": vs1,
+    "VS2": vs2,
+    "VS3": vs3,
+    "VS4": vs4,
+    "VS5": vs5,
+    "VS6": vs6,
+    "VS7": vs7,
 }
+
+
+def _model(code, variant=""):
+    return bb1(variant) if code == "BB1" else _MODELS[code]()
+
+
+# ================================================================ anchors
+#: Measurement points in model space and label offsets on screen (dx, dy).
+#: Presentation only: membership and order come from ``locations_for``.
+_OH_FRAME = {"OH1": (178, 66), "OH2": (206, 74)}  # bearing housing start, shaft height
+_BB_BEARINGS = {  # (DE housing x, NDE housing x, shaft height)
+    "BB1": (214, 548, 112),
+    "BB2": (214, 538, 104),
+    "BB3": (214, 708, 100),
+    "BB4": (212, 322 + BB4_STAGES * BB4_STAGE + 66, 96),
+    "BB5": (212, 708, 104),
+}
+_VERTICAL = {  # OH3-OH5: (motor lower bearing height, pump bearing height, radius)
+    "OH3": (222, 78, 60),
+    "OH4": (198, 100, 58),
+    "OH5": (160, 84, 54),
+}
+#: ``tbh`` (height, radius): the motor mounting flange (VS1-VS3, VS6, VS7) or
+#: the pump's own thrust bearing housing (VS4, VS5).
+_TBH = {
+    "VS1": (136, 56),
+    "VS2": (136, 56),
+    "VS3": (122, 56),
+    "VS4": (40, 30),
+    "VS5": (60, 38),
+    "VS6": (118, 56),
+    "VS7": (118, 56),
+}
+
+
+def _anchor_points(code):
+    if code in _OH_FRAME:
+        x0, y = _OH_FRAME[code]
+        return {
+            "de": ((x0 + 18, y + 28, 0), (-30, -34)),
+            "nde": ((x0 + 80, y + 28, 0), (20, -40)),
+        }
+    if code in _BB_BEARINGS:
+        xd, xn, y = _BB_BEARINGS[code]
+        return {
+            "de": ((xd + 19, y + 24, 0), (-14, -42)),
+            "nde": ((xn + 19, y + 24, 0), (16, -42)),
+        }
+    if code in _VERTICAL:
+        drv, pbh, r = _VERTICAL[code]
+        return {"drv": ((0, drv, r), (-70, -8)), "pbh": ((0, pbh, 46), (70, 8))}
+    if code == "OH6":
+        return {"gb": ((-72, 120, 30), (-50, -30))}
+    y, r = _TBH[code]
+    return {"tbh": ((0, y, r), (70, -10))}
 
 
 def anchors(code, variant=""):
     """``{key: (x, y, label_x, label_y)}``: marker point and label centre."""
     code = code.strip().upper()
-    if code in ("OH1", "OH2"):
-        return _ANCHOR["OH1"]
-    if code in _ANCHOR:
-        return _ANCHOR[code]
-    return _ANCHOR[code[:2]]
+    proj = _fit(_model(code, variant))
+    out = {}
+    for key, (pt, (dx, dy)) in _anchor_points(code).items():
+        x, y = proj(pt)
+        tx = min(max(x + dx, 28), W - 28)
+        ty = min(max(y + dy, 14), H - 14)
+        out[key] = (round(x, 1), round(y, 1), round(tx, 1), round(ty, 1))
+    return out
 
 
+# ================================================================= render
 def render_construction(code, lang="en", variant=""):
-    """Token template, original symbolic shapes; no standard image inputs."""
+    """Token template of the 3D illustration; no standard image inputs."""
     code = code.strip().upper()
     if code not in PUMP_TYPES:
         raise ValueError("Unknown pump construction")
     if variant and (code != "BB1" or variant not in ("BB1-A", "BB1-B")):
         raise ValueError("Unsupported construction variant")
-    if code in ("OH1", "OH2", "OH6"):
-        geometry = horizontal_oh(code)
-    elif code.startswith("OH"):
-        geometry = inline_oh(code)
-    elif code.startswith("BB"):
-        geometry = between_bearings(code, variant)
-    else:
-        geometry = suspended(code)
+    prims = _model(code, variant)
+    geometry = draw(prims, _fit(prims))
     title = escape(
         (variant or code)
-        + (" — esquema original" if lang == "pt" else " — original schematic")
+        + (" — ilustração original" if lang == "pt" else " — original illustration")
     )
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img"><title>'
-        + title
-        + f'</title><rect width="{W}" height="{H}" fill="@surface"/>'
-        + f'<g stroke="{INK}" stroke-width="{SW}" stroke-linejoin="round" stroke-linecap="round">'
-        + geometry
-        + "</g><!-- MEASUREMENTS --></svg>"
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
+        f'viewBox="0 0 {W} {H}" role="img"><title>{title}</title>'
+        f'<rect width="{W}" height="{H}" fill="@surface"/>'
+        f'<g stroke-linejoin="round">{geometry}</g><!-- MEASUREMENTS --></svg>'
     )

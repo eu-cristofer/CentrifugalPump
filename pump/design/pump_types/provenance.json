@@ -21,9 +21,9 @@
     "path": "pump/design/pump_types/renderer.py",
     "created": "2026-12-03",
     "origin": "original-project-artwork",
-    "inputs": "Reviewed abstract classification facts only; independently devised shapes, no API figure geometry or owner SVG inputs",
+    "inputs": "Reviewed abstract classification facts; arrangement facts (which parts each type has, where they sit, rough relative size) checked against the owner's licensed copy of ANSI/HI 14.1-14.2 nomenclature figures; independently modelled 3D shapes, no figure traced or used as geometry",
     "review_status": "reviewed-original-subtype-schematics",
-    "rendered_review": "2026-12-07: redrawn as a drafting kit (hatched section walls, white cavities, rotating parts in the accent colour, flanged nozzles, bearing and seal symbols, dash-dot centrelines); all 18 constructions, BB1-A/BB1-B and the measurement views inspected as a rendered contact sheet. Features come from the classification facts; no API figure was consulted for geometry or layout. Geometry is symbolic, not normative proportions.",
+    "rendered_review": "2026-12-07: redrawn as shaded 3D exterior illustrations to identify the type by its silhouette (driver, coupling, bearing housings, casing, supports, nozzles, pit or can); lantern windows show OH3/OH4/OH6 drive internals, VS6/VS7 cans are cut open. All 18 constructions, BB1-A/BB1-B and the measurement views inspected as rendered contact sheets.",
     "codes": [
       "OH1",
       "OH2",
@@ -48,8 +48,9 @@
       "BB1-A",
       "BB1-B"
     ],
-    "limitations": "Symbolic key features, not manufacturing proportions. OH6 horizontal example; BB1/BB2 one double-suction stage; multistage counts illustrative; BB3 opposed impellers and BB5 inner element are illustrative choices (API610:12 Annex O.2.2 allows axial or radial inner split); VS stage counts unspecified.",
-    "revised": "2026-12-07"
+    "limitations": "Illustrative proportions, not manufacturing dimensions. BB1/BB2 one stage; multistage and VS stage counts illustrative; BB5 inner element not shown; VS7 shows two volute stages; pits, sumps and cans are cut away to show the submerged end.",
+    "revised": "2026-12-07",
+    "method": "Original 3D models of convex primitives (boxes, cylinders, cones, extruded volute profiles), orthographic projection, back-face culling, three-tone shading from pump-fig-* design tokens, painter's order; each part's outline is its convex hull"
   },
   "assets": {
     "oh.svg": {
@@ -108,7 +109,7 @@
   },
   "measurement_view": {
     "path": "pump/design/pump_types/renderer.py",
-    "method": "The construction drawing of each type plus markers at renderer.anchors(); membership and order from pump.vibration.locations_for()",
+    "method": "The construction illustration of each type plus markers at renderer.anchors() (3D points projected with the drawing's own fit); membership and order from pump.vibration.locations_for()",
     "review": "2026-12-07: replaces the five application-group SVG templates"
   }
 }
