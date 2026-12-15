@@ -7,9 +7,11 @@ mocked so the ``pumpflow`` package documents without a Qt install on Read the Do
 
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.abspath(".."))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "_ext"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 # -- Project information -----------------------------------------------------
 project = "CentrifugalPump"
@@ -30,12 +32,14 @@ extensions = [
     "sphinxcontrib.mermaid",
     "notfound.extension",
     "pumpflow_theme",
+    "pump_type_gallery",
 ]
 
 templates_path = ["_templates"]
 # docs/README.md is the human doc hub; index.rst is the Sphinx landing page, so
 # keep the hub out of the rendered site to avoid a duplicate, orphaned page.
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "README.md", "changes/002_web/*", "changes/003_public-split/*", "changes/005_documentation-refresh/*",
+    "changes/006_pump-type-visual-guide/*", "changes/007_api610-pump-type-schematics/*",
     # Project history stays in the repository, not on the site.
     "changes/NEXT_STEPS.md", "changes/001_masterpiece/*", "adr/*", "sprints/*",
     "reviews/*", "DEV_JOURNEY.md", "REMOVAL_MAP.md", "product/audience.md"]

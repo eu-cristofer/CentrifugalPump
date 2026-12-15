@@ -26,6 +26,8 @@ xlsx = [
 dev = [
     "black",
     "build",
+    "setuptools>=61.0",
+    "wheel",
     "pytest",
     "nbclient",
     "ipykernel",
@@ -59,6 +61,7 @@ pump = [
     "standards/*.toml",
     "standards/clients/*.toml",
     "design/tokens.json",
+    "design/pump_types/*.json",
 ]
 pumpflow = ["examples/*.pumpflow"]
 

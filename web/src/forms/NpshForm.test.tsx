@@ -94,7 +94,7 @@ describe("NpshForm", () => {
     expect(screen.getByText(/PASSED\s+·\s+P-9001A/)).toBeTruthy();
     expect(screen.getByText(/ratio 2\.22/)).toBeTruthy();
     expect(screen.getByText(/Quoted NPSHr 1\.24 m: OK/)).toBeTruthy();
-    expect(plots).toHaveLength(1);
+    await waitFor(() => expect(plots).toHaveLength(1));
     expect(plots[0]!.opts.series.slice(1).map((s) => s.label)).toEqual([
       "NPSH3 data",
       "NPSHr fit",

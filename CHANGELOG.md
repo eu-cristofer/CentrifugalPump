@@ -11,6 +11,36 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Original subtype schematic delivery verified (007 sprint 5): 1074 Python tests
+  passed, web parity and unchanged private-case comparison; evaluation protocol prepared.
+- Shared edition-12 scope and measurement notices, special-construction guidance,
+  ephemeral BB1 mounting previews and revised training (007 sprint 4).
+- Field-scoped edition-12 measurement guidance after licensed PDF review;
+  directions, alternatives and conditional shaft guidance remain separate from
+  unchanged application inputs and unverified OH4/OH5 extrapolation (007 sprint 3).
+- Original type-specific construction renderer for all 18 pump codes and BB1
+  mounting variants, with shape-backed semantic checks (007 sprint 2).
+- Edition-12 classification source contracts and semantic requirements for original
+  subtype schematics (007 sprint 1); no runtime or acceptance behavior changed.
+- Project **007_api610-pump-type-schematics** registered: original subtype-specific
+  construction schematics, edition-12 source review, scoped measurement guidance,
+  special-consideration notices and shared training integration; five planned sprints.
+- Pump-type visual-guide delivery verified (006 sprint 6): full Python suite,
+  web parity, cached-browser and native desktop checks; public evaluation protocol.
+- Source-derived 18-code documentation gallery and TR-04 hands-on identification
+  training with eight exercises, answers and executable checks (006 sprint 5).
+- Desktop pump-type preview and comparison, enlarged SVG view, guide-local en/pt,
+  explicit confirmation and inherited-value browsing (006 sprint 4).
+- Web pump-type preview and visual comparison with explicit confirmation,
+  read-only inherited values, guide-local en/pt and cached artwork (006 sprint 3).
+- Shared bilingual pump-type presentation catalog and five original generic
+  configuration diagrams with measurement overlays and packaged provenance
+  (006 sprint 2); unknown values never infer a type.
+- Pump-type guide technical inventory, original-artwork source strategy and planned
+  interaction contract (006 sprint 1); existing calculations and UI remain unchanged.
+- Project **006_pump-type-visual-guide** registered (`docs/changes/006_pump-type-visual-guide/`):
+  shared construction/measurement illustrations, web/desktop selection previews,
+  visual comparison, documentation gallery and TR-04 training; six planned sprints.
 - Project **005_documentation-refresh** registered (`docs/changes/005_documentation-refresh/`):
   accurate entry points and setup, reader-based navigation and site features, better
   concept, training and API pages, and the site styled with the existing PumpFlow tokens

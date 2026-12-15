@@ -16,6 +16,7 @@ export type FormEngine = Pick<
   | "waterProperties"
   | "pumpTypes"
   | "pumpTypeHint"
+  | "pumpTypeCatalog"
   | "atmosphere"
   | "parsePaste"
   | "nextTime"

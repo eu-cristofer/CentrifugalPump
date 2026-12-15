@@ -383,6 +383,7 @@ export interface ApiFns {
   water_properties: { args: [tempC: number]; result: WaterProperties };
   pump_types: { args: []; result: Array<[code: string, description: string]> };
   pump_type_hint: { args: [code: string]; result: string };
+  pump_type_catalog: { args: [lang: string]; result: import("./pumpTypes").PumpTypeCatalog };
   atmosphere: { args: [unit: string]; result: number };
   parse_paste: {
     args: [text: string, columns: Record<string, string>, pressureRef: string];

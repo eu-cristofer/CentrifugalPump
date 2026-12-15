@@ -1,0 +1,115 @@
+{
+  "origin": "original-project-artwork",
+  "creator": "Hosted AI drafting agent; reviewed and adapted by the orchestrator",
+  "created": "2026-12-03",
+  "license": "Apache-2.0",
+  "license_basis": "Original project contributions under the existing repository LICENSE; no external rights asserted.",
+  "review_status": "reviewed-original-project-artwork",
+  "review": "2026-12-03: orchestrator reviewed source-only drafting context, independently devised symbolic geometry, existing Apache-2.0 LICENSE and token-only rendering. Automated safety/artifact checks are separate acceptance gates, not inferred external-artwork rights.",
+  "owner_geometry_consumed": false,
+  "external_figure_geometry_consumed": false,
+  "private_materials_consumed": false,
+  "method": "Independent symbolic rectangles, circles and open paths from abstract construction descriptions; not traced figures.",
+  "inputs": [
+    "pump/vibration.py construction descriptions and existing location adapters",
+    "pump.design tokens"
+  ],
+  "standards_status": "code-recorded-unverified",
+  "measurement_anchors": "Explanatory graphic positions only; not physical sensor coordinates.",
+  "derivatives": "pump/pump_types.py resolves packaged templates, localized titles and existing location overlays deterministically; no independent copies.",
+  "subtype_renderer": {
+    "path": "pump/design/pump_types/renderer.py",
+    "created": "2026-12-03",
+    "origin": "original-project-artwork",
+    "inputs": "Reviewed abstract classification facts; arrangement facts (which parts each type has, where they sit, rough relative size) checked against the owner's licensed copy of ANSI/HI 14.1-14.2 nomenclature figures; independently modelled 3D shapes, no figure traced or used as geometry",
+    "review_status": "reviewed-original-subtype-schematics",
+    "rendered_review": "2026-12-07: redrawn as shaded 3D exterior illustrations to identify the type by its silhouette (driver, coupling, bearing housings, casing, supports, nozzles, pit or can); lantern windows show OH3/OH4/OH6 drive internals, VS6/VS7 cans are cut open. All 18 constructions, BB1-A/BB1-B and the measurement views inspected as rendered contact sheets.",
+    "codes": [
+      "OH1",
+      "OH2",
+      "OH3",
+      "OH4",
+      "OH5",
+      "OH6",
+      "BB1",
+      "BB2",
+      "BB3",
+      "BB4",
+      "BB5",
+      "VS1",
+      "VS2",
+      "VS3",
+      "VS4",
+      "VS5",
+      "VS6",
+      "VS7"
+    ],
+    "variants": [
+      "BB1-A",
+      "BB1-B"
+    ],
+    "limitations": "Illustrative proportions, not manufacturing dimensions. BB1/BB2 one stage; multistage and VS stage counts illustrative; BB5 inner element not shown; VS7 shows two volute stages; pits, sumps and cans are cut away to show the submerged end.",
+    "revised": "2026-12-07",
+    "method": "Original 3D models of convex primitives (boxes, cylinders, cones, extruded volute profiles), orthographic projection, back-face culling, three-tone shading from pump-fig-* design tokens, painter's order; each part's outline is its convex hull"
+  },
+  "assets": {
+    "oh.svg": {
+      "path": "pump/design/pump_types/renderer.py",
+      "codes": [
+        "OH1",
+        "OH2"
+      ],
+      "generic": true,
+      "omitted": "Exact construction, scale and dimensions"
+    },
+    "oh_vil.svg": {
+      "path": "pump/design/pump_types/renderer.py",
+      "codes": [
+        "OH3",
+        "OH4",
+        "OH5"
+      ],
+      "generic": true,
+      "omitted": "Coupling and subtype-specific bearing-bracket arrangements"
+    },
+    "oh6.svg": {
+      "path": "pump/design/pump_types/renderer.py",
+      "codes": [
+        "OH6"
+      ],
+      "generic": true,
+      "omitted": "Gear teeth, ratio, speeds and exact casing/bearings"
+    },
+    "bb.svg": {
+      "path": "pump/design/pump_types/renderer.py",
+      "codes": [
+        "BB1",
+        "BB2",
+        "BB3",
+        "BB4",
+        "BB5"
+      ],
+      "generic": true,
+      "omitted": "Stage count, axial/radial split, single/double casing"
+    },
+    "vs.svg": {
+      "path": "pump/design/pump_types/renderer.py",
+      "codes": [
+        "VS1",
+        "VS2",
+        "VS3",
+        "VS4",
+        "VS5",
+        "VS6",
+        "VS7"
+      ],
+      "generic": true,
+      "omitted": "Casing, flow, shaft and discharge route differences"
+    }
+  },
+  "measurement_view": {
+    "path": "pump/design/pump_types/renderer.py",
+    "method": "The construction illustration of each type plus markers at renderer.anchors() (3D points projected with the drawing's own fit); membership and order from pump.vibration.locations_for()",
+    "review": "2026-12-07: replaces the five application-group SVG templates"
+  }
+}

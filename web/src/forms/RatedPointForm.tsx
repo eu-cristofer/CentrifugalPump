@@ -18,6 +18,7 @@ import type { FormProps } from "./forms.types";
 import { getBool, getNum, getNumOrNull, getStr } from "./settings";
 import { useLoaded } from "./useLoaded";
 import { useNodeForm } from "./useNodeForm";
+import PumpTypeGuide from "./PumpTypeGuide";
 
 const DEFAULT_FLUID = "__default__";
 const DEFAULT_LABEL = "Custom (entered below)";
@@ -150,6 +151,7 @@ export default function RatedPointForm({ nodeId, doc, result, dispatch }: FormPr
       <Row label="">
         <p className="field-hint">{typeHint}</p>
       </Row>
+      <PumpTypeGuide value={pumpType} onConfirm={(code) => update({ pump_type: code === "" ? undefined : code })} />
       <Divider />
 
       <Section title="Rated duty" />

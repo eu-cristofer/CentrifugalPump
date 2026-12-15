@@ -154,6 +154,10 @@ export class Engine {
     return this.call("pump_type_hint", code);
   }
 
+  pumpTypeCatalog(lang: string): Promise<import("./pumpTypes").PumpTypeCatalog> {
+    return this.call("pump_type_catalog", lang);
+  }
+
   atmosphere(unit: string): Promise<number> {
     return this.call("atmosphere", unit);
   }

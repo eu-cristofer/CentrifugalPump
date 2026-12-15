@@ -458,9 +458,16 @@ class RatedPointInputNode(BaseNode):
         type_hint = QLabel("")
         type_hint.setWordWrap(True)
         type_hint.setObjectName("FieldHint")
+        from pumpflow.pump_type_guide import PumpTypeGuide
+
+        type_guide = PumpTypeGuide(
+            s.get("pump_type") or "",
+            on_confirm=lambda code: type_combo.setCurrentIndex(type_combo.findData(code)),
+        )
 
         def describe_type():
             type_hint.setText(pump_type_hint(type_combo.currentData() or None))
+            type_guide.set_value(type_combo.currentData() or "")
 
         def on_type_change():
             code = type_combo.currentData() or ""
@@ -585,6 +592,7 @@ class RatedPointInputNode(BaseNode):
         )
         dlg.add(ui.row("Pump type", type_combo))
         dlg.add(ui.row("", type_hint))
+        dlg.add(type_guide)
         dlg.add(ui.hline())
         dlg.add(ui.section("Rated duty"))
         dlg.add(q_field.row("Capacity  Q"))
