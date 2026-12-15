@@ -36,6 +36,19 @@ export function parseNumber(text: string): Parsed {
   return Number.isFinite(n) ? { ok: true, value: n } : { ok: false, value: null };
 }
 
+/**
+ * Call `onChange(value)` while rendering, when `value` differs from the previous
+ * render's.  Unlike an effect it never runs late: an effect left over from the
+ * mount render can run after the user's first keystroke and undo it.
+ */
+export function useOnChange<T>(value: T, onChange: (value: T) => void): void {
+  const [prev, setPrev] = useState(value);
+  if (!Object.is(prev, value)) {
+    setPrev(value);
+    onChange(value);
+  }
+}
+
 /** Display text of a value: the viewer's decimal separator, no float noise. */
 export function formatNumber(value: number | null): string {
   return value === null ? "" : localizeNumber(String(Number(value.toPrecision(12))));
@@ -144,13 +157,13 @@ export function NumberField({
 }) {
   const row = useContext(RowContext);
   const [text, setText] = useState(() => formatNumber(value));
-  useEffect(() => {
-    // an outside change (unit conversion, reset): show it; own typing is left alone
+  // an outside change (unit conversion, reset): show it; own typing is left alone
+  useOnChange(value, (v) =>
     setText((t) => {
       const p = parseNumber(t);
-      return p.ok && p.value === value ? t : formatNumber(value);
-    });
-  }, [value]);
+      return p.ok && p.value === v ? t : formatNumber(v);
+    }),
+  );
   return (
     <input
       id={id ?? row?.id}

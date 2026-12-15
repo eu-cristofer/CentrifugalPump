@@ -11,6 +11,7 @@ import {
   UnitField,
   formatNumber,
   parseNumber,
+  useOnChange,
 } from "./fields";
 
 afterEach(cleanup);
@@ -53,6 +54,39 @@ describe("NumberField", () => {
     const { rerender } = render(<NumberField value={1} onChange={() => undefined} ariaLabel="n" />);
     rerender(<NumberField value={2.5} onChange={() => undefined} ariaLabel="n" />);
     expect((screen.getByLabelText("n") as HTMLInputElement).value).toBe("2.5");
+  });
+
+  it("keeps the typed text when its own value comes back", () => {
+    const view = (v: number) => <NumberField value={v} onChange={() => undefined} ariaLabel="n" />;
+    const { rerender } = render(view(500));
+    const input = screen.getByLabelText("n") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "12,5" } });
+    rerender(view(12.5));
+    expect(input.value).toBe("12,5");
+    rerender(view(7));
+    expect(input.value).toBe("7");
+  });
+});
+
+describe("useOnChange", () => {
+  // The value sync runs during render, never in a late effect (a mount effect run
+  // after the first keystroke used to undo it: TestPointsForm flake, 2026-12-07).
+  function Probe({ value, seen }: { value: number; seen: number[] }) {
+    useOnChange(value, (v) => seen.push(v));
+    return <span data-testid="probe">{value}</span>;
+  }
+
+  it("fires once per change, in the render that sees it, never on mount", () => {
+    const seen: number[] = [];
+    const { rerender } = render(<Probe value={1} seen={seen} />);
+    expect(seen).toEqual([]);
+    rerender(<Probe value={1} seen={seen} />);
+    expect(seen).toEqual([]);
+    rerender(<Probe value={2} seen={seen} />);
+    expect(seen).toEqual([2]);
+    rerender(<Probe value={2} seen={seen} />);
+    rerender(<Probe value={3} seen={seen} />);
+    expect(seen).toEqual([2, 3]);
   });
 });
 
