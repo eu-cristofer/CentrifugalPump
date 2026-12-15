@@ -1,7 +1,4 @@
 """
-npsh
-====
-
 Net Positive Suction Head (NPSH) tools for the Performance test (UC-05).
 
 - :func:`npsh_available` computes NPSHa from the suction conditions.

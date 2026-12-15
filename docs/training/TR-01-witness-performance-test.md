@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "Training module on witnessing an API 610 performance test: which tolerances apply, how to judge each check, and common traps."
+---
+
 # TR-01 · Witnessing an API 610 performance test
 
 **Goal.** By the end you can say, for any test point the vendor shows you, *which*
@@ -5,14 +11,27 @@ tolerance applies, *whether* it passes, and *what to ask* when it is unclear.  T
 running example is P-9001 A/B: a Vendor A Model M1 (OH6, integrally geared) to API 610 8th
 edition plus Petrobras N-553.
 
-**Companion notebook.** [`use_cases/TR-01_witness_training.ipynb`](../../use_cases/TR-01_witness_training.ipynb)
+**Companion notebook.** [`use_cases/TR-01_witness_training.ipynb`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/TR-01_witness_training.ipynb)
 runs every check below with the `pump` library and asserts the exercise answers.
+
+## Scope and limits
+
+- Covers the acceptance bands of API 610 8th, 11th and 12th editions and the Petrobras
+  N-553 overlay (rev D and rev E where they differ); the running example's client spec is
+  rev C, which the tool does not have.
+- Judges the curve fitted through the test points at the rated flow, not single raw points.
+- Efficiency is judged only when the contract guarantees it.
+- A check that cannot be computed (an extrapolated shut-off head, a missing reading) is
+  shown as *not evaluated* and the verdict as **NOT FULLY ASSESSED**, never as a pass.
+- Clause numbers and short phrases only: read your own copy of the standard for the full
+  text.
 
 ---
 
 ## 1 · Before test day: read the datasheet like an inspector
 
 Write these down; every later judgement depends on them.
+Concept: {doc}`../concepts/head-components`.
 
 | Item | Why | P-9001 |
 |---|---|---|
@@ -35,6 +54,8 @@ All checks use the curve fitted through the test points, corrected to rated spee
 density, and evaluated **at the rated flow**.  Single raw points are not judged.  The 12th
 edition says so explicitly: a least-squares spline or polynomial, typically third order or
 higher, for head and power, then corrected for speed, viscosity and density.
+Concepts: {doc}`../concepts/acceptance-tolerances`; speed correction in
+{doc}`../concepts/affinity`.
 
 | | API 610 8th (Table 4-2) | API 610 11th / 12th (Table 16) |
 |---|---|---|
@@ -157,6 +178,8 @@ datasheet shut-off head 357.4 m.  The vendor tested six points; the lowest was a
 
 ## 5 · NPSH: two separate rules
 
+Concept: {doc}`../concepts/npsh`.
+
 | Rule | From | Test |
 |---|---|---|
 | Rated NPSH +0 % | API 610 | NPSH3 tested at rated flow ≤ the **quoted** NPSHr |
@@ -168,6 +191,8 @@ below 1.20.  Rev D's rule is different (0.8 m or ratio 1.25, whichever is greate
 the whole range), so the revision matters.
 
 ## 6 · Vibration: RMS only
+
+Concept: {doc}`../concepts/vibration`.
 
 The API 610 bearing-housing limits are **RMS**.  For OH and BB pumps in the preferred
 operating region the limits are 3.0 mm/s overall and 2.0 mm/s at discrete frequencies.
@@ -198,6 +223,8 @@ has no such allowance.  See {doc}`../concepts/vibration`.
 N-553 rev E also asks for vibration at each test flow within ±5 % of that flow.
 
 ## 7 · The mechanical run
+
+Concept: {doc}`../concepts/mechanical-run`.
 
 In the workbench the run is two nodes:
 - **MRT Log**: type or paste the 15-minute readings.  First **state the lubrication
@@ -405,3 +432,13 @@ Work them by hand from §2-§7, then check with the notebook.
    (b) 66 − 25 = **41 K**: above 40 K (11th 6.10.2.4 b) and 39 K (12th 6.10.2.7 b), so it
    **fails** both.  (c) The oil rise cannot be computed: the rule is **not evaluated**
    and the run is *not fully assessed*.  Ask for the inlet temperature before signing.
+
+## See also
+
+- Other modules: {doc}`TR-02-witness-with-the-browser`,
+  {doc}`TR-03-canonical-case-vendor-record-to-report`.
+- Concepts: {doc}`../concepts/head-components`, {doc}`../concepts/affinity`,
+  {doc}`../concepts/acceptance-tolerances`, {doc}`../concepts/npsh`,
+  {doc}`../concepts/mechanical-run`, {doc}`../concepts/vibration`.
+- Worked notebook:
+  [`TR-01_witness_training.ipynb`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/TR-01_witness_training.ipynb).

@@ -1,7 +1,4 @@
 """
-viscosity
-=========
-
 Viscosity correction of a water-test performance curve (HI 9.6.7 / ISO TR 17766).
 
 Equation source

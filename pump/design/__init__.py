@@ -1,6 +1,5 @@
 """
-pump.design
-===========
+Design tokens (colours, type, spacing) shared by everything that draws.
 
 The PumpFlow design system in code: :file:`tokens.json` is the single source
 of truth for colours, type, spacing, radii and canvas sizes.  Its shape is
@@ -190,6 +189,18 @@ def _luminance(name_or_hex: str) -> float:
 
 
 def rgba_hex(value: str) -> tuple:
+    """Convert a ``#rrggbb`` string to an RGBA tuple.
+
+    Parameters
+    ----------
+    value : str
+        Colour as ``"#rrggbb"`` (the leading ``#`` is optional).
+
+    Returns
+    -------
+    tuple
+        ``(r, g, b, 1.0)``: integer channels from 0 to 255 and an opaque alpha.
+    """
     h = value.lstrip("#")
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 1.0)
 

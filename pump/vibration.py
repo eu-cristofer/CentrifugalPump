@@ -1,7 +1,4 @@
 """
-pump.vibration
-==============
-
 API 610 pump types and where their bearing-housing vibration is measured.
 
 API 610 measures vibration "on the bearing housing(s) or equivalent

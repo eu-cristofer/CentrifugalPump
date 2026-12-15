@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "Tutorial for installing, running and testing the pump library and the PumpFlow desktop workbench."
+---
+
 # Tutorial — Running & Testing CentrifugalPump
 
 A hands-on guide to installing, running, and testing both halves of the project:
@@ -30,7 +36,7 @@ the **`pump`** engineering library and the **`pumpflow`** visual workbench.
 
 | Requirement | Notes |
 |---|---|
-| **Python 3.12+** | Required despite `pyproject.toml` saying `>=3.6` — the code uses 3.12-only syntax (see [Architecture §4](ARCHITECTURE.md#4-coupling-dependencies--risk-spots)). |
+| **Python 3.12+** | `pyproject.toml` declares `requires-python = ">=3.12"`; the code uses 3.12 syntax. |
 | **pip** or **conda/mamba** | Either works; conda env file provided. |
 | **A display** | Only for the desktop GUI (§4). The library and tests run headless. |
 
@@ -70,10 +76,10 @@ pip install -e .[dev]
 
 ### Add the GUI dependencies (only if you want the desktop app)
 
-PySide6 is **not** declared in `pyproject.toml`, so install it explicitly:
+PySide6 and pyqtgraph are the optional `gui` extra in `pyproject.toml`:
 
 ```bash
-pip install PySide6 matplotlib numpy
+pip install -e ".[gui]"
 ```
 
 Verify the install:
@@ -139,7 +145,7 @@ Wrote performance_curve.png
 ### Generate a `.docx` report
 
 `ReportGenerator` needs a template (`pump/templates/template_en.docx` ships in the
-repo). See [pumpflow data formats](../pumpflow/docs/data_formats.md) for the
+repo). See [pumpflow data formats](https://github.com/eu-cristofer/CentrifugalPump/blob/main/pumpflow/docs/data_formats.md) for the
 `report_data` dict shape, or drive it through the GUI's Report Export node (§4).
 
 ### Explore the worked examples
@@ -197,7 +203,7 @@ and an APPROVED/REJECTED verdict.
 - `File ▸ Save project (.pumpflow)` — the whole canvas (nodes, positions, links, settings).
 - `File ▸ Import/Export data file (.json)` — the interchange format (rated point + rows).
 
-Both formats are specified in [pumpflow/docs/data_formats.md](../pumpflow/docs/data_formats.md).
+Both formats are specified in [pumpflow/docs/data_formats.md](https://github.com/eu-cristofer/CentrifugalPump/blob/main/pumpflow/docs/data_formats.md).
 
 ---
 
@@ -282,7 +288,7 @@ The suite ends with a TODO list. High-value additions, in order:
 
 | Symptom | Cause & fix |
 |---|---|
-| `ModuleNotFoundError: No module named 'PySide6'` | GUI deps not installed — `pip install PySide6 matplotlib numpy` (§2). |
+| `ModuleNotFoundError: No module named 'PySide6'` | GUI deps not installed — `pip install -e ".[gui]"` (§2). |
 | `SyntaxError` on import | You're on Python < 3.12. Upgrade; the code uses 3.12 syntax. |
 | `FileNotFoundError: template_en.docx` | Pass a template path to `ReportGenerator`, or set the *Template* field in the Report Export dialog. |
 | A Matplotlib window blocks a script/test | Add `import matplotlib; matplotlib.use("Agg")` **before** importing `pump`. |
@@ -296,7 +302,7 @@ The suite ends with a TODO list. High-value additions, in order:
 ```bash
 # --- install -------------------------------------------------------------
 pip install -e .[dev]                 # library + dev tools
-pip install PySide6 matplotlib numpy  # GUI deps (optional)
+pip install -e ".[gui]"               # GUI deps (optional)
 
 # --- run -----------------------------------------------------------------
 python demo.py                        # the library snippet from §3
@@ -310,4 +316,4 @@ pytest -v                             # everything discoverable
 
 ---
 
-*See also: [Architecture Blueprint](ARCHITECTURE.md) · [pumpflow docs](../pumpflow/docs/index.md) · [`UI_SPEC.md`](UI_SPEC.md)*
+*See also: [Architecture Blueprint](ARCHITECTURE.md) · [pumpflow docs](https://github.com/eu-cristofer/CentrifugalPump/blob/main/pumpflow/docs/index.md) · [`UI_SPEC.md`](UI_SPEC.md)*

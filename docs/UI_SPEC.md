@@ -610,7 +610,7 @@ enough.
 
 The browser version runs the same Python (`pump` and the node logic) in Pyodide.  This
 section lists only what differs from the desktop workbench.  Build, serve and install are
-in [`docs/web.md`](web.md); the design is in ADR [0013](adr/0013-web-version-pyodide.md).
+in [`docs/web.md`](web.md); the design is in [ADR 0013](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/adr/0013-web-version-pyodide.md).
 
 - **Scope.** Twelve witness kinds have a form: Rated Point, Fluid, Test Points, Speed
   correction, Curve fit, Performance plot, Compliance, NPSH, MRT Log, MRT Check, Report

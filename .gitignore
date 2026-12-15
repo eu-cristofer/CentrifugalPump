@@ -236,3 +236,5 @@ web/dist/
 web/src/tokens.css
 web/public/manifest.webmanifest
 web/public/icon.svg
+docs/_static/pumpflow-tokens.css
+docs/_static/pumpflow-logo.svg

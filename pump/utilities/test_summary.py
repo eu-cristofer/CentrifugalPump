@@ -1,6 +1,5 @@
 """
-pump.utilities.test_summary
-===========================
+The API 610 test data summary form, written as Word, LaTeX, PDF or Excel.
 
 The API 610 **test data summary**: Annex M of the 11th/12th editions, Appendix T
 of the 8th.  One summary per pump, written as Word, LaTeX, PDF or Excel.

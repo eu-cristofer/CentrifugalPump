@@ -13,7 +13,7 @@ See [MOTIVATION.md](MOTIVATION.md) for the why and the decisions.
 
 Status: ready to archive · Branch: `feat/masterpiece` · Baseline commit: `2e1983a`
 
-# 001_masterpiece — Loop Protocol
+## 001_masterpiece — Loop Protocol
 
 Each run MUST:
 1. Read this README top to bottom. Pick the FIRST sprint whose checkbox is `[ ]`.

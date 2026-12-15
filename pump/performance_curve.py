@@ -1,13 +1,13 @@
 """
-peroformance_curve
-==================
+Fitted head, power and efficiency curves of a pump, and their acceptance check.
 
-This module defines the PerformanceCurve class, which represents a system point with converted
-physical quantities.
+This module defines the PerformanceCurve class: test points sharing one Fluid,
+fitted by polynomial regression, with speed, density, viscosity and trim
+transforms that each return a new curve.
 
 Classes
 -------
-- PerformanceCurve: Represents a system point with capacity and inlet pressure.
+- PerformanceCurve: Fitted performance curve of test points sharing one Fluid.
 - PerformanceChecker: Check the performance of a system based on its design point and performance curve.
 - PerformanceFitter: Handles polynomial regression for performance metrics.
 """

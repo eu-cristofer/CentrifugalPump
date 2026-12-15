@@ -63,7 +63,7 @@ canonical unit. The shipped examples and the persistence round-trip test
 
 ## Pint end to end (001_masterpiece)
 
-Project [001_masterpiece](changes/001_masterpiece/README.md) extended the philosophy above
+Project [001_masterpiece](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/changes/001_masterpiece/README.md) extended the philosophy above
 from "normalise at the node boundary" to "a Pint quantity everywhere". The rules that now
 hold:
 
@@ -79,7 +79,7 @@ hold:
   quantity, so the file says what each number means whatever the active preset. Old v1
   files are upgraded on open by a lossless, idempotent migrator (`persistence.migrate`);
   results of every shipped project are bit-identical before and after. See
-  [ADR 0011](adr/0011-schema-v2-value-unit-persistence.md) and
+  [ADR 0011](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/adr/0011-schema-v2-value-unit-persistence.md) and
   [UI_SPEC §10.2](UI_SPEC.md).
 - **Per-column units.** The Test Points table has a unit per column. Changing a column's
   unit converts the stored values (it does not just relabel them), and pasted data may carry

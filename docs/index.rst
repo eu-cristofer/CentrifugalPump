@@ -1,26 +1,41 @@
-CentrifugalPump
-===============
+.. meta::
+   :description: PumpFlow documentation: witness API 610 pump acceptance tests in the browser or the desktop app, or script them with the pump Python library.
 
-Engineering tools for assessing **API 610 centrifugal pumps** during Performance
-and Mechanical Running Test (FAT) trials. The project is two stacked subsystems:
+PumpFlow
+========
 
-- **pump/** — a layered Python *library* of pump physics: units, fluids, points,
-  performance curves, API 610 compliance, and ``.docx`` reporting.
-- **pumpflow/** — a PySide6 *visual workbench* that orchestrates the library into a
-  drag-and-wire node workflow.
+PumpFlow helps engineers witness an **API 610** pump's Performance and
+Mechanical Running Test (Factory Acceptance Test). Its two apps share one engine:
+``pumpflow`` re-implements no physics; every verdict comes from the ``pump``
+library of the CentrifugalPump project (package ``centrifugal-pump``).
+Three ways in:
 
-**Web app:** open the `PumpFlow web app <app/>`__ in a browser.  It runs offline
-after the first visit; projects never leave your machine.
+- **PumpFlow in the browser**: open the `PumpFlow web app <app/>`__; offline after the first visit, projects never leave your machine.
+- **PumpFlow desktop**: the PySide6 node workbench; ``pip install -e ".[gui]"`` then ``python -m pumpflow``.
+- **The pump library**: Pint units, curve corrections, edition-aware API 610 acceptance and reports in Word, LaTeX/PDF and HTML.
+
+Choose your path
+----------------
+
+- **Witness a test in the browser**: open the `PumpFlow web app <app/>`__ and follow :doc:`training/TR-02-witness-with-the-browser`.
+- **Use the desktop workbench**: install it from :doc:`overview`, then work through :doc:`training/TR-01-witness-performance-test`.
+- **Script it in Python**: set up and run the library with :doc:`RUN_AND_TEST`, then browse :doc:`api/pump`.
 
 .. toctree::
    :maxdepth: 2
-   :caption: Guide
+   :caption: Get started
+   :titlesonly:
+   :hidden:
 
    overview
+   web
+   RUN_AND_TEST
 
 .. toctree::
    :maxdepth: 1
-   :caption: Concepts
+   :caption: Engineering & training
+   :titlesonly:
+   :hidden:
 
    concepts/affinity
    concepts/head-components
@@ -30,70 +45,30 @@ after the first visit; projects never leave your machine.
    concepts/system-curve
    concepts/mechanical-run
    concepts/vibration
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Training
-
    training/README
    training/TR-01-witness-performance-test
    training/TR-02-witness-with-the-browser
    training/TR-03-canonical-case-vendor-record-to-report
-
-.. toctree::
-   :maxdepth: 2
-   :caption: API reference
-
-   api/pump
-   api/pumpflow
-
-.. toctree::
-   :maxdepth: 2
-   :caption: Architecture & tutorials
-
-   ARCHITECTURE
-   RUN_AND_TEST
-   design-system
-   web
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Product
-
-   product/audience
    product/use-cases
 
 .. toctree::
    :maxdepth: 1
-   :caption: Sprints
-   :glob:
+   :caption: Developer reference
+   :titlesonly:
+   :hidden:
 
-   sprints/README
-   sprints/sprint-*
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Decision records
-   :glob:
-
-   adr/README
-   adr/0*
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Project records
-   :glob:
-
-   changes/NEXT_STEPS
-   changes/001_masterpiece/README
-   changes/001_masterpiece/MOTIVATION
-   changes/001_masterpiece/sprint-*
+   ARCHITECTURE
+   api/pump
+   api/pumpflow
+   design-system
    UI_SPEC
    multi-unit-philosophy
    BUILD
-   DEV_JOURNEY
-   REMOVAL_MAP
-   reviews/*
+
+Project history (decision records, sprint records, reviews) is kept in the
+`repository <https://github.com/eu-cristofer/CentrifugalPump/tree/main/docs>`__,
+not on this site; open items are in
+`NEXT_STEPS <https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/changes/NEXT_STEPS.md>`__.
 
 Indices and tables
 ==================

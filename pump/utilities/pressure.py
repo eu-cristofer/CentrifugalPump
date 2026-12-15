@@ -1,7 +1,4 @@
 """
-pressure
-========
-
 Gauge / absolute pressure with an explicit atmosphere.
 
 A bare pressure number is ambiguous: ``1 bar`` may be gauge or absolute. The

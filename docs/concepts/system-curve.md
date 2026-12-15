@@ -1,4 +1,14 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "System curves, Darcy-Weisbach pipe losses and finding the operating point where the pump curve meets the system."
+---
+
 # System curve and operating point
+
+This page answers where a pump will actually run in its piping.  A witness needs it to
+judge whether the tested curve gives the required flow in the real system, not only at the
+rated point.
 
 The **system curve** is the head the piping needs as a function of flow.  The **operating
 point** is where the pump curve meets it.
@@ -8,6 +18,8 @@ point** is where the pump curve meets it.
 $$
 H_{sys}(Q) = H_{static} + k\, Q^n
 $$
+
+The library class is {py:class}`~pump.system_curve.SystemCurve`.
 
 - `SystemCurve(static_head, k, exponent=2)` takes $k$ with units $\mathrm{m}/(\mathrm{m^3/h})^n$
   (any equivalent unit, for example ft/gpm², is accepted and normalised).
@@ -46,7 +58,7 @@ $$
 H_{pump}(Q^*) = H_{sys}(Q^*)
 $$
 
-`pump.operating_point.operating_point(pump_curve, system_curve, method="poly")` brackets the
+{py:func}`pump.operating_point.operating_point(pump_curve, system_curve, method="poly") <pump.operating_point.operating_point>` brackets the
 first sign change of $H_{pump} - H_{sys}$ on a grid over $[0, 1.5\,Q_{max}]$ and refines it
 by bisection (`pump.fitting.bisect_root`).  The pump head is the fitted polynomial
 (`"poly"`, the API 610 primary fit) or a natural cubic spline through the test points
@@ -59,15 +71,22 @@ by bisection (`pump.fitting.bisect_root`).  The pump head is the fitted polynomi
 - If the curves never meet inside the search range the function raises `ValueError`.
 - The first intersection is returned; a system curve below the pump's shut-off head always
   crosses it.
+- The Swamee-Jain and laminar branches are not blended across the transition region.
 - Overlaying the system curve on the Performance Plot / Explorer of the workbench is not
   implemented yet.
 
 ## Worked notebook
 
-[UC-03/04 - system curve and operating point](../../use_cases/UC-03-04_system_operating_point.ipynb)
+[UC-03/04 - system curve and operating point](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/UC-03-04_system_operating_point.ipynb)
 
 ## API
 
 {doc}`API reference <../api/pump>`: `pump.system_curve` (`SystemCurve`, `PipeSystemCurve`),
 `pump.operating_point`, `pump.fitting`.  The workbench has *System Curve* and *Operating Point*
 nodes, with the formula as a tooltip.
+
+## See also
+
+- {doc}`affinity`
+- [UC-03/04 notebook](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/UC-03-04_system_operating_point.ipynb)
+- API: {py:mod}`pump.system_curve`, {py:mod}`pump.operating_point`

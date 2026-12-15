@@ -1,3 +1,11 @@
+"""
+Word (.docx) FAT report generation from the templates in ``pump/templates``.
+
+Text is translated (English / Portuguese) through gettext.  The module also holds
+the shared prose helpers (cover rows, signature block, verdict sentences) that
+the LaTeX, HTML and test-summary writers reuse.
+"""
+
 import gettext
 import math
 import re

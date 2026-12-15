@@ -1,6 +1,5 @@
 """
-fitting
-=======
+Curve-fitting and root-finding helpers.
 
 Curve-fitting and root-finding helpers shared by the library and the workbench
 (ADR-0009: promoted from ``pumpflow/mathx.py``).

@@ -1,7 +1,4 @@
 """
-constants
-=========
-
 Physical constants shared by the whole library, as Pint quantities.
 
 Constants

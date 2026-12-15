@@ -1,6 +1,5 @@
 """
-sample_data
-===========
+Seeded single-pump example dataset in the data-exchange JSON shape.
 
 A realistic, seeded **single-pump** FAT dataset (UI_SPEC: "Use realistic seeded
 example data").  It is expressed in the exact data-exchange JSON shape of

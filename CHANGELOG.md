@@ -11,6 +11,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Project **005_documentation-refresh** registered (`docs/changes/005_documentation-refresh/`):
+  accurate entry points and setup, reader-based navigation and site features, better
+  concept, training and API pages, and the site styled with the existing PumpFlow tokens
+  and icon (no new brand assets).
 - **Client NPSH limit line** (`pump.npsh.max_allowed_npshr`): the highest NPSHr the client
   margin rule allows (NPSHa − margin, or NPSHa / ratio; the lower governs), drawn on the
   desktop and web NPSH charts with its rule in the label.  None under API 610 alone.
@@ -317,6 +321,57 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- Documentation entry points (README, overview, landing page, docs hub) share one
+  introduction: PumpFlow in the browser, PumpFlow desktop and the `pump` library.  GUI
+  installs use the `gui` extra everywhere; maintainer-only steps (the private data
+  repo, `check.sh`) are labelled; the README says the leak-guard bypass is never used
+  for this repository — 005_documentation-refresh sprint 2.
+- Documentation claims match the code and data: hosting is GitHub Pages (not Read the
+  Docs), the real Pages URLs replace placeholders, project status points to NEXT_STEPS,
+  the standards paragraph lists the 11th/12th vibration limits as still provisional,
+  "PumpLab" is "PumpFlow" in the package docs, the package README install works, and
+  links on the reading paths that pointed outside the site now go to GitHub —
+  005_documentation-refresh sprint 3.
+- The documentation site is grouped by reader (Get started; Engineering & training;
+  Developer reference; Project history), the landing page offers three paths (browser,
+  desktop, Python), every page links to its source on GitHub ("Edit this page"), unknown
+  addresses show a 404 page with links home (`sphinx-notfound-page`, added to the
+  `docs` extra), and the main pages carry a search description —
+  005_documentation-refresh sprint 4.
+- Concept and training pages read as one course: each concept page says when a witness
+  needs it, has an "Assumptions and limits" section, marks unverified criteria as
+  provisional (the 11th/12th-edition vibration limits now say so), links its API entries,
+  and ends with "See also" (related concepts, the lesson, the notebook, the module).
+  The training README is a learning path with prerequisites; TR-01 and TR-02 gain a scope
+  section, and every lesson links the concept pages it relies on —
+  005_documentation-refresh sprint 5.
+- API reference: every section opens with where to start and links its concept page;
+  the `pumpflow` reference now covers the engine, the library binding, the browser API
+  and the headless export, and no longer claims that node classes need Qt; module
+  docstrings open with a one-line summary instead of a bare module name —
+  005_documentation-refresh sprint 6.
+- The documentation site wears PumpFlow's identity: the impeller icon as logo and
+  favicon, and Furo's light-mode colours and fonts mapped onto CSS properties generated
+  at build time from `pump/design/tokens.json` (`docs/_ext/pumpflow_theme.py`; nothing
+  hand-copied, `tests/test_docs_tokens.py` guards it).  Dark mode keeps Furo's palette.
+  CI and Pages run `node web/scripts/tokens.mjs` before Sphinx so the icon exists —
+  005_documentation-refresh sprint 7.  The sidebar brand is the PumpFlow welcome-screen
+  header (`title-bg` band, "PumpFlow" wordmark, subtitle; texts and sizes from the
+  token samples and text styles); the impeller is the favicon only.
+- The site is titled **PumpFlow** and its sidebar brand opens with a new **PF logo**: the
+  letters P and F built from Tetris pieces, generated as SVG at build time from two
+  design-token blues (every row at least 3:1 on the header band) —
+  005_documentation-refresh sprint 7, owner request.
+- Documentation refresh closed (005_documentation-refresh sprint 8): the landing page no
+  longer repeats the sidebar lists, the README names PumpFlow as the product, the design
+  system page documents how the site takes its identity from the tokens, three reader
+  journeys were walked on the built site (0 broken internal links), and the follow-ups
+  that need code are listed in `docs/changes/NEXT_STEPS.md` §6.
+- Project history (decision records, sprint records, reviews, NEXT_STEPS) is no longer
+  published on the documentation site; the files stay in the repository and the landing
+  page links them on GitHub.  Broken internal links now fail the docs build
+  (`myst.xref_missing` is no longer suppressed) — 005_documentation-refresh, owner
+  decision after sprint 7.
 - Compliance table columns read **Rated | Test** (were Predicted / Actual).
 - **File > New** menu item renamed from *"New pipeline"* to *"New (empty canvas)"*
   and now calls `new_project()` instead of `build_default_pipeline()`.

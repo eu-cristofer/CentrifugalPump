@@ -2,8 +2,8 @@
 
 > Single source of truth for *what the project must do*, with each use case scored
 > against the **current** library. Supersedes the React-era spec; all GUI references
-> are mapped onto the PySide6 [`pumpflow/`](../../pumpflow/) package (see
-> [audience.md](audience.md#repo-vs-spec-discrepancy)).
+> are mapped onto the PySide6 [`pumpflow/`](https://github.com/eu-cristofer/CentrifugalPump/tree/main/pumpflow/) package (see
+> [audience.md](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/product/audience.md#repo-vs-spec-discrepancy)).
 
 **Status key:** ✅ supported · 🟡 partial · ❌ gap.
 **Priority** is a recommendation pending project-owner sign-off.
@@ -33,7 +33,7 @@
   `extract_context` ([`pump/utilities/unit_conversion.py`](../../pump/utilities/unit_conversion.py)),
   `Fluid` and `Water` ([`pump/utilities/fluid.py`](../../pump/utilities/fluid.py));
   surfaced in the workbench via the units registry + `UnitField` + project preset
-  ([`pumpflow/`](../../pumpflow/)).
+  ([`pumpflow/`](https://github.com/eu-cristofer/CentrifugalPump/tree/main/pumpflow/)).
 - **Acceptance:** a value entered in any dimensionally-compatible unit normalizes
   to its standard unit and round-trips back without loss; the `unit_conversion`
   doctests and `tests/test_utilities.py` pass.
@@ -47,7 +47,7 @@
   pass/warn/fail verdict per metric and overall.
 - **Supported by:** `PerformanceCurve`, `PerformanceChecker`
   ([`pump/performance_curve.py`](../../pump/performance_curve.py)); GUI Results path in
-  [`pumpflow/nodes/compliance.py`](../../pumpflow/nodes/compliance.py).
+  [`pumpflow/nodes/compliance.py`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/pumpflow/nodes/compliance.py).
 - **Acceptance:** predicted H, P, η at rated Q match
   `PerformanceChecker.report_summary` within floating-point tolerance.
 - **Pinned by:** `tests/test_compliance.py` (Sprint S2).

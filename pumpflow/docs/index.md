@@ -1,10 +1,10 @@
-# PumpLab — Documentation
+# PumpFlow — Documentation
 
 > **API 610 Pump Performance Workbench** — an Orange3-style node-canvas desktop
 > application that turns rated data + Factory Acceptance Test (FAT) measurements
 > into corrected curves, plots, an API 610 verdict, and a report.
 
-PumpLab ships the `pumpflow/` package: a thin, **reactive** PySide6 user-interface
+PumpFlow ships the `pumpflow/` package: a thin, **reactive** PySide6 user-interface
 layer on top of the existing `pump` engineering library. You build a workflow by
 dragging widgets onto a canvas and wiring their ports; signals flow along the
 links and every downstream widget recomputes automatically.

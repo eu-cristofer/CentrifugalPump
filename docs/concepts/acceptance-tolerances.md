@@ -1,9 +1,19 @@
+---
+myst:
+  html_meta:
+    "description lang=en": "API 610 acceptance tolerances for head, shut-off, power and efficiency, loaded from data files with client overlays."
+---
+
 # Acceptance tolerances (data-driven)
+
+This page answers which tolerances decide whether a performance test is accepted, and how
+far each value has been verified.  A witness needs it before the test, to agree the
+governing edition and client overlay, and when reading the verdict.
 
 A performance test is accepted when the values predicted by the fitted curve at the *rated*
 flow fall inside the tolerances of the governing standard.  The tolerances are **data**,
 not code: they live in TOML files under `pump/standards/` and are loaded by
-`pump.acceptance.AcceptanceCriteria`.
+{py:class}`~pump.acceptance.AcceptanceCriteria`.
 
 ## What is checked
 
@@ -13,7 +23,7 @@ $$
 \delta = \frac{x_{predicted} - x_{rated}}{x_{rated}}
 $$
 
-(`pump.acceptance.deviation`, used by both the library and the workbench).
+({py:func}`~pump.acceptance.deviation`, used by both the library and the workbench).
 
 | Check | Rule | Part of the verdict? |
 |---|---|---|
@@ -45,7 +55,9 @@ report prints the reason.  A tested shut-off point is always judged against the 
 ## The values, by edition
 
 Checked on 2026-11-16 against the owner's licensed copies of API 610 8th, 11th and 12th
-editions.  The standard texts are kept locally and never committed.
+editions.  The standard texts are kept locally and never committed.  The 10th-edition
+values come from a secondary source and are stored `verified = false`: a verdict under the
+10th edition is **provisional**.
 
 **Rated differential head** (`head_bands`)
 
@@ -90,9 +102,9 @@ worst tested speed (`test_speed_tol = 0.03`) as the **Test speed** row.
 
 ## One engine, three outcomes
 
-Every check above is made by `pump.acceptance.evaluate_performance`, used by both the
+Every check above is made by {py:func}`~pump.acceptance.evaluate_performance`, used by both the
 library's `PerformanceChecker` and the workbench's Compliance node
-([ADR 0012](../adr/0012-single-performance-verdict-engine.md)).  Each row is `pass`,
+([ADR 0012](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/adr/0012-single-performance-verdict-engine.md)).  Each row is `pass`,
 `fail`, `info` (reported, not judged) or `not evaluated` (required but not computable;
 the reason is in the row's note).  The verdict is:
 
@@ -103,7 +115,8 @@ the reason is in the row's note).  The verdict is:
 
 ## Client overlay: Petrobras N-553 rev E
 
-`pump/standards/clients/n553.toml` changes only what N-553 rev E changes:
+`pump/standards/clients/n553.toml` changes only what N-553 rev E changes (its performance,
+NPSH and mechanical-run entries are stored `verified = true`):
 
 | Item | Rule | Clause |
 |---|---|---|
@@ -133,8 +146,9 @@ Still open:
 - the **10th edition**, which was not available;
 - the **mechanical run** in every edition: the 8th edition has no mechanical running
   test, so the duration comes from the purchase order;
-- the **11th/12th high-speed vibration rule** (Figures 34 / 35): applied, but with
-  exponents reconstructed from the figure, so unverified.  See {doc}`vibration`.
+- the **11th/12th vibration limits**, and their **high-speed rule** (Figures 34 / 35):
+  applied, but with exponents reconstructed from the figure, so unverified.  See
+  {doc}`vibration`.
 
 A verdict computed with unverified criteria is **provisional** and says so: *APPROVED
 (unverified criteria)* or *FAILED (unverified limits)*.  Never flip a flag to `true`
@@ -157,3 +171,22 @@ head_bands = [
 ```
 
 Training: {doc}`../training/TR-01-witness-performance-test`.
+
+## Assumptions and limits
+
+- Every check is made on the fitted curve's prediction at the *rated* flow, not on a
+  single raw test point.
+- The 5 % threshold that flags an extrapolated shut-off head is a tool setting, not a value
+  from the standard.
+- Efficiency is judged only when the purchaser specified a tolerance; the N-553 rev E
+  efficiency rule is not encoded and needs the override.
+- The 10th-edition tolerances are unverified, so verdicts under that edition are
+  provisional.
+- A required check that cannot be computed gives NOT FULLY ASSESSED, never a silent pass.
+
+## See also
+
+- {doc}`head-components`, {doc}`npsh`, {doc}`vibration`, {doc}`mechanical-run`
+- Training: {doc}`../training/TR-01-witness-performance-test`, {doc}`../training/TR-03-canonical-case-vendor-record-to-report`
+- [UC-02 notebook](https://github.com/eu-cristofer/CentrifugalPump/blob/main/use_cases/UC-02_performance_verification.ipynb)
+- API: {py:mod}`pump.acceptance`

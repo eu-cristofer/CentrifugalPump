@@ -1,6 +1,5 @@
 """
-acceptance
-==========
+Acceptance criteria and performance verdicts for pump tests.
 
 Edition-aware acceptance criteria (tolerance tables) for pump performance
 verification.

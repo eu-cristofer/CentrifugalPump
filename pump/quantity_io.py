@@ -1,6 +1,5 @@
 """
-quantity_io
-===========
+JSON serialisation of Pint quantities as value/unit pairs.
 
 One serialisation path for Pint quantities: a ``{"value", "unit"}`` pair that
 round-trips through JSON.

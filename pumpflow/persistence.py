@@ -1,6 +1,5 @@
 """
-persistence
-===========
+Reading and writing the data-exchange JSON and the ``.pumpflow`` project file.
 
 Two on-disk formats (UI_SPEC §6):
 
@@ -176,6 +175,16 @@ def read_json(path: str | Path) -> dict:
 
 
 def write_json(path: str | Path, doc: dict) -> None:
+    """Write a dict as UTF-8 JSON.
+
+    Parameters
+    ----------
+    path : str or Path
+        Destination file; overwritten if it exists.
+    doc : dict
+        JSON-serialisable document.  Written with an indent of 2 and
+        non-ASCII characters kept as is.
+    """
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(doc, fh, ensure_ascii=False, indent=2)
 

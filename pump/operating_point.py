@@ -1,7 +1,4 @@
 """
-operating_point
-===============
-
 Intersection of a pump performance curve with a system curve (UC-04).
 
 The root of ``H_pump(Q) - H_system(Q)`` is bracketed on a grid over
