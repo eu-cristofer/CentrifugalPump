@@ -17,6 +17,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Documentation: a user acceptance testing guideline for the web app, in Portuguese
+  (`docs/uat/roteiro-uat-web.md`), with 35 test cases on the public example files.
+- Project **011_uat-web** registered (`docs/archive/2026-12-16_011_uat-web/`): a user acceptance
+  testing guideline for the web app, in Portuguese.
 - Web: **Pump Selection** works in the browser from curve files you pick; they are not saved
   in the project.  Every node kind now has a web form (010 sprint 3).
 - Web: the curve charts have a zoom toolbar (zoom in, zoom out, pan, reset, save PNG) and
@@ -27,7 +31,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Web: the performance charts have **Reset zoom** and **Save PNG**, one image of all panes
   named after the pump tag (010 sprint 1).
 - Web: successive edits of the same setting within 2 s are one undo step (010 sprint 1).
-- Project **010_web-gaps** registered (`docs/changes/010_web-gaps/`): docs link,
+- Project **010_web-gaps** registered (`docs/archive/2026-12-16_010_web-gaps/`): docs link,
   chart PNG export and zoom reset, coarser undo, and web forms for the five node
   kinds that only the desktop edits.
 - Docs: UI_SPEC §13, `docs/web.md` and TR-02 describe the resizable side panel, the

@@ -52,6 +52,7 @@ Choose your path
    training/TR-03-canonical-case-vendor-record-to-report
    product/use-cases
    training/TR-04-pump-types-and-measurement-locations
+   uat/roteiro-uat-web
 
 .. toctree::
    :maxdepth: 1
