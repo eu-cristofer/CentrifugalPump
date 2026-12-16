@@ -6,7 +6,7 @@ write a source-traceable audit that drives sprints 2–6.  No documentation page
 in this sprint.
 
 ## Files
-- New `docs/changes/005_documentation-refresh/audit.md`:
+- New `docs/archive/2026-12-16_005_documentation-refresh/audit.md`:
   - **Baseline:** Sphinx warning count, linkcheck results (broken / redirected), the
     reference warnings that appear when `myst.xref_missing` is not suppressed, and the
     list of pages reviewed.
@@ -63,7 +63,7 @@ sphinx-build -W -b html docs docs/_build/html
 sphinx-build -b linkcheck docs docs/_build/linkcheck || true   # results recorded in audit.md
 sphinx-build -b html docs "$TMPDIR/xref" -D suppress_warnings= 2> "$TMPDIR/xref.log" || true
 pytest tests/test_design_tokens.py
-python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt docs/changes/005_documentation-refresh
+python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt docs/archive/2026-12-16_005_documentation-refresh
 ```
 The whole project folder is in `exclude_patterns` (`docs/conf.py`), so `audit.md` needs
 no toctree entry.

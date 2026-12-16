@@ -18,7 +18,7 @@ basic features a reader expects.  No page moves.
        `archive/2026-12-16_001_masterpiece/*`, `sprints/*`, `adr/*`, `reviews/*`, `DEV_JOURNEY`,
        `REMOVAL_MAP`.
   - Keep every page currently in a toctree; keep the indices section.
-  - `changes/005_documentation-refresh/*` stays excluded in `docs/conf.py`, like 002 and 003.
+  - `archive/2026-12-16_005_documentation-refresh/*` stays excluded in `docs/conf.py`, like 002 and 003.
 - `docs/conf.py`, site features:
   - **Source links:** Furo `html_theme_options` `source_repository`
     (`https://github.com/eu-cristofer/CentrifugalPump/`), `source_branch` `main`,

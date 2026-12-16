@@ -188,7 +188,7 @@ tolerance.
 (library and workbench), [002_web](docs/archive/2026-12-16_002_web/README.md) (the offline browser
 version) and [003_public-split](docs/archive/2026-12-16_003_public-split/README.md) (public code
 repo, private data repo, GitHub Pages) are delivered.
-Delivered: [005_documentation-refresh](docs/changes/005_documentation-refresh/README.md), accurate docs in the PumpFlow identity.
+Delivered: [005_documentation-refresh](docs/archive/2026-12-16_005_documentation-refresh/README.md), accurate docs in the PumpFlow identity.
 Delivered: [006_pump-type-visual-guide](docs/changes/006_pump-type-visual-guide/README.md),
 shared pump-type illustrations for web/desktop selection, a
 [visual gallery](docs/concepts/pump-types.md) and

@@ -149,7 +149,7 @@ these items, in priority order.
 ## 6. Documentation follow-ups (from 005_documentation-refresh, 2026-12-04)
 Found while refreshing the documentation site; they need a code change or an owner
 decision, so they were not fixed there.  The full audit is
-`docs/changes/005_documentation-refresh/audit.md`.
+`docs/archive/2026-12-16_005_documentation-refresh/audit.md`.
 - [ ] **Web app → docs link.** The web app (`web/src/`) has no link to the documentation
       site; `docs/web.md` tells users to bookmark it (audit F-39).
 - [ ] **Leak-hook message.** `tools/hooks/pre-push` (lines 19-20) suggests
