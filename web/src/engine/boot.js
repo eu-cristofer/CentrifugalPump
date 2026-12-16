@@ -23,7 +23,7 @@ _ALLOWED = {
     "standards", "clients", "standard_label", "water_density", "water_properties",
     "pump_types", "pump_type_hint", "pump_type_catalog", "atmosphere", "parse_paste",
     "next_time", "mrt_options", "parse_mrt_paste", "mrt_standard_channels",
-    "examples", "demo_pipeline",
+    "examples", "demo_pipeline", "load_catalogue",
 }
 
 def _call(fn, args_json):

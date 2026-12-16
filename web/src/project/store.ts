@@ -64,7 +64,9 @@ export type Action =
   | { type: "disconnect"; edge: DocEdge }
   | { type: "undo" }
   | { type: "redo" }
-  | { type: "markSaved" };
+  | { type: "markSaved" }
+  /** evaluate again: the engine's inputs changed (catalogue files), not the document */
+  | { type: "reevaluate" };
 
 /** Record `doc` as the new current document (history + dirty); same doc = no-op. */
 function commit(
@@ -194,6 +196,8 @@ export function reduce(state: ProjectState, action: Action): ProjectState {
         lastEdit: null,
       };
     }
+    case "reevaluate":
+      return state; // handled by useProject
     case "markSaved":
       return state.doc ? { ...state, saved: state.doc, dirty: false, lastEdit: null } : state;
   }
@@ -222,8 +226,10 @@ export function useProject(
   sep: "." | "," = ".",
 ): UseProject {
   const [state, send] = useReducer(reduce, INITIAL_STATE);
+  const [revision, setRevision] = useState(0);
   // the clock is read here so that the reducer stays pure
   const dispatch = useCallback((action: Action) => {
+    if (action.type === "reevaluate") setRevision((r) => r + 1);
     send(action.type === "setSettings" ? { at: Date.now(), ...action } : action);
   }, []);
   const [result, setResult] = useState<EvaluateResult | null>(null);
@@ -247,7 +253,7 @@ export function useProject(
       );
     }, EVAL_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [engine, doc, sep]);
+  }, [engine, doc, sep, revision]);
 
   return { state, dispatch, result, evalError };
 }

@@ -63,13 +63,13 @@ function show(kind: string, onClose = vi.fn()) {
 
 describe("FormPanel", () => {
   it("says to use the desktop app for a kind without a web form", () => {
-    show("selection");
+    show("future_kind");
     expect(screen.getByText("Edit this node in the desktop app.")).toBeTruthy();
   });
 
   it("shows the title bar, the node id and the status line", () => {
-    show("selection");
-    expect(screen.getByText("selection-1")).toBeTruthy();
+    show("future_kind");
+    expect(screen.getByText("future_kind-1")).toBeTruthy();
     expect(screen.getByText("OK")).toBeTruthy();
     expect(screen.getByText("B-1 · 833 m³/h")).toBeTruthy();
   });
@@ -97,6 +97,7 @@ describe("FormPanel", () => {
     ["trim", "Target diameter"],
     ["system_curve", "Name"],
     ["operating_point", "Pump head curve"],
+    ["selection", "Capacity Q"],
   ])("routes %s to its form", async (kind, marker) => {
     show(kind);
     expect(

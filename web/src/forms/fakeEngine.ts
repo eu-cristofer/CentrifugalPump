@@ -103,6 +103,10 @@ export function fakeEngine(): { [K in keyof FormEngine]: ReturnType<typeof vi.fn
       base64: btoa(fmt === "html" ? `<html><body>report ${lang}</body></html>` : "PK-bytes"),
     })),
     pumpTypeHint: vi.fn(async (code: string) => (code ? `hint ${code}` : "Not set")),
+    loadCatalogue: vi.fn(async (files: Array<{ name: string }>) => ({
+      files: files.map((f) => f.name),
+      errors: [] as string[],
+    })),
   };
   return fake as never;
 }

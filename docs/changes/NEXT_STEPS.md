@@ -78,7 +78,7 @@ On 2026-11-16 the 8th, 11th and 12th editions and N-553 rev D/E were checked aga
 
 ## 3d. Web version follow-ups (002_web)
 - [x] Web forms for Point, Trim, System Curve and Operating Point (010 sprint 2).
-- [ ] Web form for Pump Selection (010 sprint 3).
+- [x] Web form for Pump Selection, with picked curve files (010 sprint 3).
 - [ ] LaTeX/PDF report in the browser. Not possible offline today: use "Print to PDF" or the desktop.
 - [ ] Dark theme for the web (the tokens have only `light`).
 - [x] Performance Plot: PNG export and zoom reset (010 sprint 1).

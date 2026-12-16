@@ -2,6 +2,8 @@ import type {
   ApiFns,
   BundledExample,
   CatalogEntry,
+  CatalogueFile,
+  LoadCatalogueResult,
   EvaluateResult,
   ExportFormat,
   ExportResult,
@@ -99,6 +101,11 @@ export class Engine {
     lang: string | null = null,
   ): Promise<ExportResult> {
     return this.call("export_report", doc, fmt, lang);
+  }
+
+  /** Replace the curve files Pump Selection searches (kept in the worker's memory only). */
+  loadCatalogue(files: CatalogueFile[]): Promise<LoadCatalogueResult> {
+    return this.call("load_catalogue", files);
   }
 
   decodeSettings(kind: string, encoded: Settings): Promise<Settings> {

@@ -42,6 +42,7 @@ WITNESS = {
     "trim",
     "system_curve",
     "operating_point",
+    "selection",
 }
 
 
@@ -1113,6 +1114,156 @@ def test_new_form_views_need_no_qt():
     doc = _new_doc([_new_node(k, k) for k in kinds])
     proc = subprocess.run(
         [sys.executable, "-c", _NO_QT_VIEWS, json.dumps(doc)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout.strip() == "ok"
+
+
+# -------------------------------------------- pump selection, uploaded catalogue
+CURVE = ROOT / "examples" / "catalogue" / "P-9001A.pumpcurve.json"
+NO_FOLDER = "/no/such/catalogue"
+
+
+@pytest.fixture
+def clean_catalogue():
+    webapi.load_catalogue([])
+    yield
+    webapi.load_catalogue([])
+
+
+def _curve_file(pump):
+    doc = json.loads(CURVE.read_text(encoding="utf-8"))
+    doc["name"] = pump
+    return {"name": f"{pump}.pumpcurve.json", "text": json.dumps(doc)}
+
+
+def _selection_node(folder=NO_FOLDER):
+    return _new_node(
+        "sel",
+        "selection",
+        folder=folder,
+        duty_q=9.8,
+        duty_q_unit="m³/h",
+        duty_h=333.8,
+        duty_h_unit="m",
+    )
+
+
+def _selected(doc):
+    return webapi.evaluate(doc)["nodes"]["sel"]
+
+
+@pytest.mark.usefixtures("clean_catalogue")
+def test_uploaded_catalogue_is_ranked_and_the_document_is_unchanged():
+    doc = _new_doc([_selection_node()])
+    before = json.loads(json.dumps(doc))
+    idle = _selected(doc)
+    assert idle["state"] == "idle" and idle["view"]["source"] == "none"
+
+    out = webapi.load_catalogue([_curve_file("UPLOADED-1")])
+    assert out == {"files": ["UPLOADED-1.pumpcurve.json"], "errors": []}
+    node = _selected(doc)
+    view = _strict(node["view"])
+    assert node["state"] == "ok", node["status"]
+    assert view["source"] == "uploaded" and view["curves"] == 1
+    assert view["rows"][0]["cells"][1] == "UPLOADED-1"
+    assert len(view["rows"][0]["cells"]) == len(view["columns"])
+    assert doc == before
+    assert webapi._UPLOAD.folder.name not in json.dumps(node)
+
+
+@pytest.mark.usefixtures("clean_catalogue")
+def test_loading_replaces_the_previous_set():
+    doc = _new_doc([_selection_node(folder="")])
+    webapi.load_catalogue([_curve_file("FIRST")])
+    old = Path(webapi._UPLOAD.folder.name)
+    webapi.load_catalogue([_curve_file("SECOND")])
+    assert not old.exists()
+    rows = _selected(doc)["view"]["rows"]
+    assert {r["cells"][1] for r in rows} == {"SECOND"}
+    webapi.load_catalogue([])
+    assert _selected(doc)["view"]["source"] == "none"
+
+
+@pytest.mark.usefixtures("clean_catalogue")
+def test_bad_files_and_paths_are_refused_and_listed():
+    good = _curve_file("GOOD")
+    names = [
+        "../up.pumpcurve.json",
+        "sub/in.pumpcurve.json",
+        "sub\\in.pumpcurve.json",
+        ".hidden.pumpcurve.json",
+        "notes.json",
+    ]
+    bad = {"name": "bad.pumpcurve.json", "text": "{oops"}
+    empty = {"name": "empty.pumpcurve.json", "text": "{}"}
+    out = webapi.load_catalogue(
+        [good, bad, empty] + [{"name": n, "text": good["text"]} for n in names]
+    )
+    assert out["files"] == ["GOOD.pumpcurve.json"]
+    assert len(out["errors"]) == 2 + len(names)
+    for name in names + ["bad.pumpcurve.json", "empty.pumpcurve.json"]:
+        assert any(e.startswith(f"{name}: ") for e in out["errors"]), name
+    written = [p.name for p in Path(webapi._UPLOAD.folder.name).iterdir()]
+    assert written == ["GOOD.pumpcurve.json"]
+    view = _selected(_new_doc([_selection_node()]))["view"]
+    assert view["load_errors"] == out["errors"]
+
+
+@pytest.mark.usefixtures("clean_catalogue")
+def test_a_saved_folder_that_exists_wins(tmp_path):
+    on_disk = _curve_file("ON-DISK-1")
+    (tmp_path / on_disk["name"]).write_text(on_disk["text"], encoding="utf-8")
+    webapi.load_catalogue([_curve_file("UPLOADED-1")])
+    view = _selected(_new_doc([_selection_node(folder=str(tmp_path))]))["view"]
+    assert view["source"] == "folder"
+    assert {r["cells"][1] for r in view["rows"]} == {"ON-DISK-1"}
+
+
+@pytest.mark.usefixtures("clean_catalogue")
+def test_report_export_uses_the_uploaded_catalogue(doc_a):
+    doc = json.loads(json.dumps(doc_a))
+    doc["nodes"].append(_selection_node())
+    for edge in doc["edges"]:
+        if edge["src_node"] == "rated":
+            edge["src_node"] = "sel"
+    report = next(n for n in doc["nodes"] if n["id"] == "report")
+    report["settings"]["equipment"] = {}
+    with pytest.raises(ValueError, match="no Rated Point"):
+        webapi.export_report(doc, "html", "en")
+    webapi.load_catalogue([_curve_file("UPLOADED-1")])
+    out = webapi.export_report(doc, "html", "en")
+    assert "UPLOADED-1" in base64.b64decode(out["base64"]).decode("utf-8")
+
+
+_NO_QT_CATALOGUE = """
+import sys
+
+class _Block:
+    def find_spec(self, name, path=None, target=None):
+        if name.split(".")[0] in ("PySide6", "shiboken6", "pyqtgraph"):
+            raise ImportError("blocked: " + name)
+        return None
+
+sys.meta_path.insert(0, _Block())
+import json
+from pumpflow import webapi
+
+doc, files = json.loads(sys.argv[1])
+webapi.load_catalogue(files)
+assert webapi.evaluate(doc)["nodes"]["sel"]["state"] == "ok"
+print("ok")
+"""
+
+
+def test_uploaded_catalogue_needs_no_qt():
+    args = [_new_doc([_selection_node()]), [_curve_file("UPLOADED-1")]]
+    proc = subprocess.run(
+        [sys.executable, "-c", _NO_QT_CATALOGUE, json.dumps(args)],
         cwd=ROOT,
         capture_output=True,
         text=True,
