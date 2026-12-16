@@ -24,6 +24,6 @@ Each run MUST:
 
 ## Tracker
 
-- [ ] [Sprint 1 — docs link, PNG export, zoom reset, undo](sprint-1.md) (`feat/web-toolbar-polish`)
+- [x] [Sprint 1 — docs link, PNG export, zoom reset, undo](sprint-1.md) (`feat/web-toolbar-polish`) — done 2026-12-16
 - [ ] [Sprint 2 — forms for Point, Trim, System Curve, Operating Point](sprint-2.md) (`feat/web-forms-analysis`)
 - [ ] [Sprint 3 — Pump Selection in the browser](sprint-3.md) (`feat/web-forms-selection`)

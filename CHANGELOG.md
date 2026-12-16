@@ -11,6 +11,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Web: a **Docs** link in the top bar opens the documentation site (010 sprint 1).
+- Web: the performance charts have **Reset zoom** and **Save PNG**, one image of all panes
+  named after the pump tag (010 sprint 1).
+- Web: successive edits of the same setting within 2 s are one undo step (010 sprint 1).
 - Project **010_web-gaps** registered (`docs/changes/010_web-gaps/`): docs link,
   chart PNG export and zoom reset, coarser undo, and web forms for the five node
   kinds that only the desktop edits.

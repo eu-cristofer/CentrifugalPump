@@ -17,9 +17,13 @@ export const failure = { next: false };
 export class FakePlot {
   data: unknown;
   width: number;
+  /** series state as uPlot keeps it; `show` is what the legend toggles */
+  series: Array<{ label?: string; show: boolean }>;
+  ctx: { canvas: HTMLCanvasElement };
   setData = vi.fn((d: unknown) => {
     this.data = d;
   });
+  setScale = vi.fn();
   setSize = vi.fn();
   redraw = vi.fn();
   destroy = vi.fn();
@@ -35,6 +39,11 @@ export class FakePlot {
     }
     this.data = data;
     this.width = opts.width;
+    this.series = opts.series.map((s) => ({ ...s, show: true }));
+    const canvas = document.createElement("canvas");
+    canvas.width = opts.width;
+    canvas.height = opts.height;
+    this.ctx = { canvas };
     plots.push(this);
   }
 }

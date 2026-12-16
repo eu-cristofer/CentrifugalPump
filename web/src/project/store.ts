@@ -1,4 +1,4 @@
-import { type Dispatch, useEffect, useReducer, useRef, useState } from "react";
+import { type Dispatch, useCallback, useEffect, useReducer, useRef, useState } from "react";
 import type { Engine } from "../engine/client";
 import type { CatalogEntry, EvaluateResult, PumpflowDoc } from "../engine/types";
 import {
@@ -14,6 +14,16 @@ import { connectEdge } from "./ports";
 
 export const MAX_HISTORY = 100;
 export const EVAL_DELAY_MS = 150;
+/** Longest pause between two edits of the same settings that still share one undo step. */
+export const MERGE_MS = 2000;
+
+/** What the last commit changed, when it was a settings edit that a next one may join. */
+export interface SettingsEdit {
+  id: string;
+  /** the changed setting keys, sorted, as JSON */
+  keys: string;
+  at: number;
+}
 
 export interface ProjectState {
   doc: PumpflowDoc | null;
@@ -26,6 +36,8 @@ export interface ProjectState {
   dirty: boolean;
   /** bumped by every open; the canvas remounts (and fits or restores the view) */
   openId: number;
+  /** cleared by every other change, undo, redo and save */
+  lastEdit: SettingsEdit | null;
 }
 
 export const INITIAL_STATE: ProjectState = {
@@ -36,6 +48,7 @@ export const INITIAL_STATE: ProjectState = {
   saved: null,
   dirty: false,
   openId: 0,
+  lastEdit: null,
 };
 
 export type Action =
@@ -44,7 +57,8 @@ export type Action =
   | { type: "close" }
   | { type: "move"; moves: Array<{ id: string; x: number; y: number }> }
   | { type: "add"; kind: string; settings: Record<string, unknown>; x: number; y: number }
-  | { type: "setSettings"; id: string; settings: Record<string, unknown> }
+  /** `at` (ms) is stamped by `useProject`; without it the edit never merges */
+  | { type: "setSettings"; id: string; settings: Record<string, unknown>; at?: number }
   | { type: "remove"; nodeIds: string[]; edges: DocEdge[] }
   | { type: "connect"; edge: DocEdge; catalog: CatalogEntry[] }
   | { type: "disconnect"; edge: DocEdge }
@@ -53,10 +67,22 @@ export type Action =
   | { type: "markSaved" };
 
 /** Record `doc` as the new current document (history + dirty); same doc = no-op. */
-function commit(state: ProjectState, doc: PumpflowDoc): ProjectState {
+function commit(
+  state: ProjectState,
+  doc: PumpflowDoc,
+  lastEdit: SettingsEdit | null = null,
+): ProjectState {
   if (!state.doc || doc === state.doc) return state;
   const past = [...state.past, state.doc].slice(-MAX_HISTORY);
-  return { ...state, doc, past, future: [], dirty: doc !== state.saved };
+  return { ...state, doc, past, future: [], dirty: doc !== state.saved, lastEdit };
+}
+
+/** The keys whose values differ (by content: every encode makes new objects). */
+function changedKeys(a: Record<string, unknown>, b: Record<string, unknown>): string {
+  const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])];
+  return JSON.stringify(
+    keys.filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k])).sort(),
+  );
 }
 
 export function reduce(state: ProjectState, action: Action): ProjectState {
@@ -70,6 +96,7 @@ export function reduce(state: ProjectState, action: Action): ProjectState {
         saved: action.doc,
         dirty: false,
         openId: state.openId + 1,
+        lastEdit: null,
       };
     case "close":
       return { ...INITIAL_STATE, openId: state.openId + 1 };
@@ -99,13 +126,21 @@ export function reduce(state: ProjectState, action: Action): ProjectState {
     }
     case "setSettings": {
       if (!state.doc) return state;
-      let changed = false;
-      const nodes = docNodes(state.doc).map((n) => {
-        if (n.id !== action.id || n.settings === action.settings) return n;
-        changed = true;
-        return { ...n, settings: action.settings };
-      });
-      return changed ? commit(state, { ...state.doc, nodes }) : state;
+      const node = docNodes(state.doc).find((n) => n.id === action.id);
+      if (!node || node.settings === action.settings) return state;
+      const nodes = docNodes(state.doc).map((n) =>
+        n.id === action.id ? { ...n, settings: action.settings } : n,
+      );
+      const edit =
+        action.at === undefined
+          ? null
+          : { id: action.id, keys: changedKeys(node.settings ?? {}, action.settings), at: action.at };
+      const next = commit(state, { ...state.doc, nodes }, edit);
+      const last = state.lastEdit;
+      if (!edit || !last || last.id !== edit.id || last.keys !== edit.keys) return next;
+      const gap = edit.at - last.at; // from the previous edit: the window slides
+      // merging keeps the history as it was before the first edit of the run
+      return gap >= 0 && gap <= MERGE_MS ? { ...next, past: state.past } : next;
     }
     case "remove": {
       if (!state.doc) return state;
@@ -144,6 +179,7 @@ export function reduce(state: ProjectState, action: Action): ProjectState {
         past: state.past.slice(0, -1),
         future: [state.doc, ...state.future],
         dirty: prev !== state.saved,
+        lastEdit: null,
       };
     }
     case "redo": {
@@ -155,10 +191,11 @@ export function reduce(state: ProjectState, action: Action): ProjectState {
         past: [...state.past, state.doc].slice(-MAX_HISTORY),
         future: state.future.slice(1),
         dirty: next !== state.saved,
+        lastEdit: null,
       };
     }
     case "markSaved":
-      return state.doc ? { ...state, saved: state.doc, dirty: false } : state;
+      return state.doc ? { ...state, saved: state.doc, dirty: false, lastEdit: null } : state;
   }
 }
 
@@ -184,7 +221,11 @@ export function useProject(
   engine: Pick<Engine, "evaluate"> | null,
   sep: "." | "," = ".",
 ): UseProject {
-  const [state, dispatch] = useReducer(reduce, INITIAL_STATE);
+  const [state, send] = useReducer(reduce, INITIAL_STATE);
+  // the clock is read here so that the reducer stays pure
+  const dispatch = useCallback((action: Action) => {
+    send(action.type === "setSettings" ? { at: Date.now(), ...action } : action);
+  }, []);
   const [result, setResult] = useState<EvaluateResult | null>(null);
   const [evalError, setEvalError] = useState("");
   const counter = useRef(0);

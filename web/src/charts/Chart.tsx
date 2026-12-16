@@ -40,6 +40,8 @@ export interface ChartProps {
   /** draw the x axis (the bottom chart of a stack only) */
   showXAxis?: boolean;
   ariaLabel?: string;
+  /** receives the uPlot instance once created, and null before it is destroyed */
+  onPlot?: (u: uPlot | null) => void;
 }
 
 const Y_AXIS_SIZE = 62;
@@ -174,12 +176,15 @@ export default function Chart({
   marks = [],
   showXAxis = true,
   ariaLabel,
+  onPlot,
 }: ChartProps) {
   const host = useRef<HTMLDivElement>(null);
   const plot = useRef<uPlot | null>(null);
   const applied = useRef<ChartData | null>(null);
   const latest = useRef({ data, marks });
   latest.current = { data, marks };
+  const notify = useRef(onPlot);
+  notify.current = onPlot;
   const [failed, setFailed] = useState(false);
 
   // everything but the data and the marks: a change rebuilds the chart
@@ -238,6 +243,7 @@ export default function Chart({
     setFailed(false);
     plot.current = u;
     applied.current = latest.current.data;
+    notify.current?.(u);
     const ro = new ResizeObserver((entries) => {
       const w = Math.floor(entries[0]?.contentRect.width ?? 0);
       if (w >= MIN_WIDTH && w !== u.width) u.setSize({ width: w, height });
@@ -245,6 +251,7 @@ export default function Chart({
     ro.observe(el);
     return () => {
       ro.disconnect();
+      notify.current?.(null);
       u.destroy();
       plot.current = null;
       applied.current = null;

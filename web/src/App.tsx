@@ -288,6 +288,15 @@ export default function App() {
         >
           Redo
         </button>
+        {/* relative: the site is one level above the app (offline rule: no URLs) */}
+        <a
+          className="btn"
+          href="../"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Docs
+        </a>
         <label className="decimal-choice" title="Decimal separator of the numbers shown (reports follow their language)">
           Decimal
           <select
