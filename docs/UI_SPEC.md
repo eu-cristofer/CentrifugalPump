@@ -656,9 +656,9 @@ engineering behavior stay unchanged. The guide supports local en/pt presentation
 not an application-wide language redesign.
 
 The detailed planned contract is in
-[`006 interaction.md`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/changes/006_pump-type-visual-guide/interaction.md), with
-[`inventory`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/changes/006_pump-type-visual-guide/inventory.md) and
-[`source clearance`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/changes/006_pump-type-visual-guide/sources.md).
+[`006 interaction.md`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/archive/2026-12-16_006_pump-type-visual-guide/interaction.md), with
+[`inventory`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/archive/2026-12-16_006_pump-type-visual-guide/inventory.md) and
+[`source clearance`](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/archive/2026-12-16_006_pump-type-visual-guide/sources.md).
 The web uses comparison cards; desktop uses a candidate list with larger preview.
 Both use the same catalog and safe packaged SVGs. The public guide and TR-04 live at
 [`pump types`](concepts/pump-types.md) and

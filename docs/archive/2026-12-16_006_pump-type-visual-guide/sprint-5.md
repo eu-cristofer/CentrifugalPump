@@ -31,7 +31,7 @@ python -m pytest tests/test_pump_type_docs.py tests/test_pump_types.py tests/tes
 python -m black --check tests/test_pump_type_docs.py
 python -m mypy pump --ignore-missing-imports
 python -m sphinx -W -b html docs docs/_build/html
-python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt docs/concepts/pump-types.md docs/concepts/vibration.md docs/index.rst docs/conf.py docs/training tests/test_pump_type_docs.py docs/changes/006_pump-type-visual-guide
+python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt docs/concepts/pump-types.md docs/concepts/vibration.md docs/index.rst docs/conf.py docs/training tests/test_pump_type_docs.py docs/archive/2026-12-16_006_pump-type-visual-guide
 git diff --check
 ```
 

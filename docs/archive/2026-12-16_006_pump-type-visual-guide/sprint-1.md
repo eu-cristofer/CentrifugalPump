@@ -30,7 +30,7 @@ Existing baseline tests only; public source/spec review covers all 18 codes and 
 ```bash
 python -m pytest tests/test_design_tokens.py tests/test_qt_free_engine.py tests/test_persistence_roundtrip.py
 python -m sphinx -W -b html docs docs/_build/html
-python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt docs/UI_SPEC.md docs/changes/006_pump-type-visual-guide
+python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt docs/UI_SPEC.md docs/archive/2026-12-16_006_pump-type-visual-guide
 git diff --check
 ```
 

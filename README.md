@@ -189,7 +189,7 @@ tolerance.
 version) and [003_public-split](docs/archive/2026-12-16_003_public-split/README.md) (public code
 repo, private data repo, GitHub Pages) are delivered.
 Delivered: [005_documentation-refresh](docs/archive/2026-12-16_005_documentation-refresh/README.md), accurate docs in the PumpFlow identity.
-Delivered: [006_pump-type-visual-guide](docs/changes/006_pump-type-visual-guide/README.md),
+Delivered: [006_pump-type-visual-guide](docs/archive/2026-12-16_006_pump-type-visual-guide/README.md),
 shared pump-type illustrations for web/desktop selection, a
 [visual gallery](docs/concepts/pump-types.md) and
 [TR-04 training](docs/training/TR-04-pump-types-and-measurement-locations.md).

@@ -38,7 +38,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   (006 sprint 2); unknown values never infer a type.
 - Pump-type guide technical inventory, original-artwork source strategy and planned
   interaction contract (006 sprint 1); existing calculations and UI remain unchanged.
-- Project **006_pump-type-visual-guide** registered (`docs/changes/006_pump-type-visual-guide/`):
+- Project **006_pump-type-visual-guide** registered (`docs/archive/2026-12-16_006_pump-type-visual-guide/`):
   shared construction/measurement illustrations, web/desktop selection previews,
   visual comparison, documentation gallery and TR-04 training; six planned sprints.
 - Project **005_documentation-refresh** registered (`docs/archive/2026-12-16_005_documentation-refresh/`):

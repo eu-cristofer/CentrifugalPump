@@ -32,7 +32,7 @@ python -m pytest tests/test_pump_types.py tests/test_pump_type_assets.py tests/t
 python -m build
 python -m black --check pump/pump_types.py tests/test_pump_types.py tests/test_pump_type_assets.py
 python -m mypy pump --ignore-missing-imports
-python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt pump/pump_types.py pump/design/pump_types pyproject.toml tests/test_pump_types.py tests/test_pump_type_assets.py docs/changes/006_pump-type-visual-guide
+python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt pump/pump_types.py pump/design/pump_types pyproject.toml tests/test_pump_types.py tests/test_pump_type_assets.py docs/archive/2026-12-16_006_pump-type-visual-guide
 git diff --check
 ```
 
