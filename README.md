@@ -184,16 +184,16 @@ the 10th edition, the API 610 mechanical-run limits, and the vibration limits of
 value in API 610, so it is reported for information unless the purchaser specified a
 tolerance.
 
-**Status:** the projects [001_masterpiece](docs/changes/001_masterpiece/README.md)
-(library and workbench), [002_web](docs/changes/002_web/README.md) (the offline browser
-version) and [003_public-split](docs/changes/003_public-split/README.md) (public code
+**Status:** the projects [001_masterpiece](docs/archive/2026-12-16_001_masterpiece/README.md)
+(library and workbench), [002_web](docs/archive/2026-12-16_002_web/README.md) (the offline browser
+version) and [003_public-split](docs/archive/2026-12-16_003_public-split/README.md) (public code
 repo, private data repo, GitHub Pages) are delivered.
-Delivered: [005_documentation-refresh](docs/changes/005_documentation-refresh/README.md), accurate docs in the PumpFlow identity.
-Delivered: [006_pump-type-visual-guide](docs/changes/006_pump-type-visual-guide/README.md),
+Delivered: [005_documentation-refresh](docs/archive/2026-12-16_005_documentation-refresh/README.md), accurate docs in the PumpFlow identity.
+Delivered: [006_pump-type-visual-guide](docs/archive/2026-12-16_006_pump-type-visual-guide/README.md),
 shared pump-type illustrations for web/desktop selection, a
 [visual gallery](docs/concepts/pump-types.md) and
 [TR-04 training](docs/training/TR-04-pump-types-and-measurement-locations.md).
-Delivered follow-up: [007_api610-pump-type-schematics](docs/changes/007_api610-pump-type-schematics/README.md),
+Delivered follow-up: [007_api610-pump-type-schematics](docs/archive/2026-12-16_007_api610-pump-type-schematics/README.md),
 original subtype schematics and technical review against API 610, 12th edition.
 Delivered: [008_shaft-displacement-limits](docs/archive/2026-12-16_008_shaft-displacement-limits/README.md),
 shaft-displacement (proximity probe) channels and API 610 limits in the MRT.

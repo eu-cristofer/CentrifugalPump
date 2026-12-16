@@ -34,7 +34,7 @@ npm --prefix web run vendor
 npm --prefix web run check
 npm --prefix web run parity
 npm --prefix web run build
-python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt pumpflow/webapi.py web/src tests/test_pump_types.py docs/changes/006_pump-type-visual-guide
+python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt pumpflow/webapi.py web/src tests/test_pump_types.py docs/archive/2026-12-16_006_pump-type-visual-guide
 git diff --check
 ```
 

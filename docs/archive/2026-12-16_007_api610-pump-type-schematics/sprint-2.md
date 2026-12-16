@@ -37,7 +37,7 @@ npm --prefix web run vendor
 npm --prefix web run check -- --maxWorkers=2
 npm --prefix web run parity
 MSYS_NO_PATHCONV=1 PUMPFLOW_BASE=/app/ npm --prefix web run build
-python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt pump/pump_types.py pump/design/pump_types tests/test_pump_types.py tests/test_pump_type_assets.py tests/test_pump_type_semantics.py docs/changes/007_api610-pump-type-schematics
+python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt pump/pump_types.py pump/design/pump_types tests/test_pump_types.py tests/test_pump_type_assets.py tests/test_pump_type_semantics.py docs/archive/2026-12-16_007_api610-pump-type-schematics
 git diff --check
 ```
 

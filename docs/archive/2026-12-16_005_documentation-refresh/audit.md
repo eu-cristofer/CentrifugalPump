@@ -32,7 +32,7 @@ Not verified by this audit (no browser available): search quality, mobile layout
 
 **Sprint 7 contrast (WCAG, light mode, from `pump.design` values):** links `accent` on `surface` 5.2:1, hover `accent-hover` 6.1:1, body text 13.0:1, secondary text 5.9:1, headings `title-bg` 11.6:1, code text on `mono-bg` 12.2:1, table text on `surface-muted` 11.6:1 — all above 4.5:1.  Dark mode: `accent` on Furo's dark background is 3.5:1 (below 4.5:1), so dark mode keeps Furo's palette.  Screenshots were not taken by the agent (no browser); the owner reviews the pilot in a local build.
 
-Pages reviewed in detail: `README.md`, `docs/README.md`, `docs/index.rst`, `docs/overview.md`, `docs/RUN_AND_TEST.md`, `docs/BUILD.md`, `docs/web.md`, `docs/ARCHITECTURE.md`, `docs/concepts/*.md`, `docs/training/*.md`, `docs/api/pump.rst`, `docs/api/pumpflow.rst`. Historical pages (ADRs, sprints, `changes/001_masterpiece`, product, reviews, `REMOVAL_MAP`) were checked through the build and linkcheck output only.
+Pages reviewed in detail: `README.md`, `docs/README.md`, `docs/index.rst`, `docs/overview.md`, `docs/RUN_AND_TEST.md`, `docs/BUILD.md`, `docs/web.md`, `docs/ARCHITECTURE.md`, `docs/concepts/*.md`, `docs/training/*.md`, `docs/api/pump.rst`, `docs/api/pumpflow.rst`. Historical pages (ADRs, sprints, `archive/2026-12-16_001_masterpiece`, product, reviews, `REMOVAL_MAP`) were checked through the build and linkcheck output only.
 
 ## 2. Findings
 
@@ -63,14 +63,14 @@ Columns: `ID | file:line | problem | reader impact | source checked | fix | spri
 | ID | file:line | problem | reader impact | source checked | fix | sprint |
 |---|---|---|---|---|---|---|
 | F-16 | README.md:97 | "configured for Read the Docs via `.readthedocs.yaml`"; the file was removed. | Wrong host. | CHANGELOG.md:43; .github/workflows/pages.yml | fixed (sprint 3) — Say GitHub Pages via `pages.yml`. | 3 |
-| F-17 | README.md:157 | "In progress: 003_public-split". | Stale status. | docs/changes/003_public-split/README.md:13 ("ready to archive") | fixed (sprint 3) — Link NEXT_STEPS instead of hand-written status. | 3 |
+| F-17 | README.md:157 | "In progress: 003_public-split". | Stale status. | docs/archive/2026-12-16_003_public-split/README.md:13 ("ready to archive") | fixed (sprint 3) — Link NEXT_STEPS instead of hand-written status. | 3 |
 | F-18 | README.md:160; docs/web.md:73–74 | `https://<owner>.github.io/…` placeholders. | Not clickable. | pages.yml; live site | fixed (sprint 3) — Real URLs. | 3 |
 | F-19 | README.md:15–19 | "8-hour sprints (docs/sprints/README.md)". | Old planning method; current work is `docs/changes/`. | AGENTS.md | fixed (sprint 3) — Describe `docs/changes/`; mark `docs/sprints/` as history. | 3 |
 | F-20 | README.md:148–151 | Lists only the 10th edition and mechanical-run limits as open; vibration limits of the 11th and 12th (incl. high-speed) are also unverified. | Overstates verified coverage. | pump/standards/api610.toml:208, 220, 306, 318 (`verified = false`); :87 (8th vibration verified) | fixed (sprint 3) — Add 11th/12th vibration to the open list. | 3 |
 | F-21 | README.md:148–151; docs/training/README.md:30–33 | README names only N-553 rev E; training says rev D and E were checked. Consistent with the data (overlay encodes rev E; rev D checked, differs on NPSH), but the README does not say which revision the overlay encodes. | Readers may apply the overlay to a rev D datasheet. | pump/standards/clients/n553.toml:1–13 | fixed (sprint 3) — Say the overlay encodes rev E. | 3 |
 | F-22 | docs/overview.md:74–75 | Mermaid "renders on Read the Docs … locally a fenced code block". | False: it renders in every build. | docs/conf.py (`sphinxcontrib.mermaid`, `myst_fence_as_directive`) | fixed (sprint 3) — Delete the sentence. | 3 |
 | F-23 | pumpflow/docs/index.md:1,7; data_formats.md:3,8; architecture.md:3 | "PumpLab" for the current app. | Two product names. | pumpflow/app.py:51; web/src/App.tsx:191 | fixed (sprint 3) — "PumpFlow"; keep historical mentions (§3). | 3 |
-| F-24 | docs/web.md:3, 62 | Links to excluded `changes/002_web/README` and `MOTIVATION`. | Dead links. | Hidden xref warnings | fixed (sprint 3) — GitHub URLs. | 3 |
+| F-24 | docs/web.md:3, 62 | Links to excluded `archive/2026-12-16_002_web/README` and `MOTIVATION`. | Dead links. | Hidden xref warnings | fixed (sprint 3) — GitHub URLs. | 3 |
 | F-25 | docs/training/README.md:6, 12 | Links `../../use_cases/` and the TR-01 notebook, outside the site. | Dead on Pages. | Hidden xref warnings | fixed (sprint 3) — GitHub `blob/main/use_cases/…` URLs. | 3 |
 | F-26 | docs/ARCHITECTURE.md:37, 38, 40, 80, 82, 83, 295 | Relative links to source folders. | Dead on the site. | Hidden xref warnings | fixed (sprint 3) — GitHub `tree/main/…` URLs. | 3 |
 | F-27 | docs/RUN_AND_TEST.md:142, 200, 313 | Links to `../pumpflow/docs/data_formats.md` and `../pumpflow/docs/index.md`, outside the site. | Dead links in the tutorial. | Hidden xref warnings; grep | fixed (sprint 3) — GitHub URLs. | 3 |
@@ -88,7 +88,7 @@ Columns: `ID | file:line | problem | reader impact | source checked | fix | spri
 |---|---|---|---|---|---|---|
 | F-32 | docs/index.rst | 10 captions, about 75 sidebar entries; history dominates. | Guide, concepts and training hard to find. | Published sidebar | fixed (sprint 4) — Four reader groups. | 4 |
 | F-33 | docs/index.rst (`001_masterpiece` glob) | Sprint pages sort 1, 10, 11, …, 2, 3. | History out of order. | Published sidebar | fixed (sprint 4) — Explicit order. | 4 |
-| F-34 | docs/changes/001_masterpiece/README.md | "Loop Protocol" is a separate sidebar entry. | Clutter. | Published sidebar | fixed (sprint 4) — List the README once. | 4 |
+| F-34 | docs/archive/2026-12-16_001_masterpiece/README.md | "Loop Protocol" is a separate sidebar entry. | Clutter. | Published sidebar | fixed (sprint 4) — List the README once. | 4 |
 | F-35 | docs/conf.py | No edit-on-GitHub link. | Hard to report or fix errors. | Published HTML | fixed (sprint 4) — Furo `source_repository` / `source_branch` / `source_directory`. | 4 |
 | F-36 | (build) | No `404.html`. | Lost readers get no way back. | Live /CentrifugalPump/no-such-page/ | fixed (sprint 4) — 404 page that works under the sub-path. | 4 |
 | F-37 | docs/conf.py | No meta descriptions. | Poor search and link previews. | Published HTML | fixed (sprint 4) — Per-page descriptions on main pages. | 4 |
@@ -138,7 +138,7 @@ Columns: `ID | file:line | problem | reader impact | source checked | fix | spri
 | ID | file:line | problem | reader impact | source checked | fix | sprint |
 |---|---|---|---|---|---|---|
 | F-46 | docs/REMOVAL_MAP.md:105, 118, 162 | Links to `../use_cases/README.md` (outside the site) and a missing DEV_JOURNEY anchor. | Historical page. | Hidden xref warnings; grep | fixed (sprint 7): history pages excluded from the site (owner decision); xref suppression removed — deferred: off the reading paths | deferred |
-| F-47 | docs/adr/0007…:11; adr/0013…:6 | Links to `../../pumpflow/binding.py` and excluded `changes/002_web/*`. | Dead on the site. | Hidden xref warnings | fixed (sprint 7): history pages excluded from the site (owner decision); xref suppression removed — deferred: ADRs are records | deferred |
+| F-47 | docs/adr/0007…:11; adr/0013…:6 | Links to `../../pumpflow/binding.py` and excluded `archive/2026-12-16_002_web/*`. | Dead on the site. | Hidden xref warnings | fixed (sprint 7): history pages excluded from the site (owner decision); xref suppression removed — deferred: ADRs are records | deferred |
 | F-48 | docs/product/audience.md:3, 26, 31, 54; product/use-cases.md:3, 32 | Links to source folders; unchecked anchor `#repo-vs-spec-discrepancy`. | Dead on the site. | Hidden xref warnings; linkcheck | fixed (sprint 7): history pages excluded from the site (owner decision); xref suppression removed — deferred: historical spec (use-cases stays on the reading path but its links are to source) | deferred |
 | F-49 | docs/sprints/README.md:7; sprint-01…:11; sprint-06…:9 | Links to `tests/…` and `../../README.md`. | Dead on the site. | Hidden xref warnings; grep | fixed (sprint 7): history pages excluded from the site (owner decision); xref suppression removed — deferred: history | deferred |
 | F-50 | adr/0001:6, adr/0003:6, adr/0010:14 | Unchecked anchors. | Low. | linkcheck | fixed (sprint 7): history pages excluded from the site (owner decision); xref suppression removed — deferred: history | deferred |

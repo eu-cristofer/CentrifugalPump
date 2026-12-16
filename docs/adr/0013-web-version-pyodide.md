@@ -4,8 +4,8 @@
 - **Criticality:** 🟠 High
 - **Date:** 2026-11-20
 - **Related:** [ADR 0012](0012-single-performance-verdict-engine.md),
-  [002_web](../changes/002_web/README.md),
-  [MOTIVATION](../changes/002_web/MOTIVATION.md), [web.md](../web.md)
+  [002_web](../archive/2026-12-16_002_web/README.md),
+  [MOTIVATION](../archive/2026-12-16_002_web/MOTIVATION.md), [web.md](../web.md)
 
 ## Context
 
