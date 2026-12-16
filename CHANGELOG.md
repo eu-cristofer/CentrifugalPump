@@ -11,6 +11,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Web: the right side panel can be resized by dragging its left edge or with the
+  keyboard (←/→, Shift for bigger steps, Home/End, Enter to reset); the width is
+  remembered in this browser, and small screens keep the full-screen panel (009 sprint 1).
 - Project **009_web-performance-explorer** registered
   (`docs/changes/009_web-performance-explorer/`): the Performance Explorer in the web
   and a resizable side panel.

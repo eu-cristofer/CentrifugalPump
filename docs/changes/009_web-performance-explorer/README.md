@@ -40,7 +40,7 @@ Registration authorizes sprint 0 only. A later `next`/`run` authorizes implement
 
 ## Tracker
 
-- [ ] [Sprint 1 — Resizable side panel](sprint-1.md)
+- [x] [Sprint 1 — Resizable side panel](sprint-1.md) — done 2026-12-16
 - [ ] [Sprint 2 — Explorer data: one Qt-free source, readout flow setting, webapi view](sprint-2.md)
 - [ ] [Sprint 3 — Explorer form and chart in the web](sprint-3.md)
 - [ ] [Sprint 4 — Docs, roadmap and visual verification](sprint-4.md)

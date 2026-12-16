@@ -1,12 +1,33 @@
 /* ---- form panel (UI_SPEC §5, §12); tokens only ---- */
 .form-panel {
   flex: none;
+  position: relative;
   display: flex;
   flex-direction: column;
-  width: 420px;
+  /* set by the resize handle (FormPanel.tsx); the narrow rule below ignores it */
+  width: var(--form-panel-width, 420px);
   height: 100%;
   background: var(--surface);
   border-left: 1px solid var(--border);
+}
+
+/* drag / keyboard handle on the panel's left edge */
+.form-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  width: 6px;
+  z-index: 25;
+  cursor: col-resize;
+  background: transparent;
+  touch-action: none;
+}
+
+.form-resize:hover,
+.form-resize:focus-visible {
+  background: var(--accent);
+  outline: none;
 }
 
 @media (max-width: 899px) {
@@ -16,6 +37,10 @@
     z-index: 20;
     width: auto;
     border-left: 0;
+  }
+
+  .form-resize {
+    display: none;
   }
 }
 
