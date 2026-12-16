@@ -21,9 +21,10 @@ leaves the machine.  It is built from the `web/` folder and described by the pro
 
 - **Witness flow:** Rated Point, Fluid, Test Points, Speed correction, Curve fit,
   Performance plot, Performance Explorer, Compliance, NPSH, MRT Log, MRT Check, Report
-  Export, Note, Point, Impeller Trim, System Curve and Operating Point.  The Explorer form compares models on three synced panes and has a
-  readout table.  Pump Selection opens and evaluates, but says "Edit this node in the
-  desktop app."
+  Export, Note, Point, Impeller Trim, System Curve, Operating Point and Pump Selection.
+  The Explorer form compares models on three synced panes and has a readout table.  Pump
+  Selection asks for the `*.pumpcurve.json` files; they are read into the page's memory
+  only, so pick them again after a reload.
 - **Reports:** Word (`.docx`), HTML and the API 610 test data summary (`.xlsx`) are
   exported in the browser from the Report Export form.  **Print to PDF** opens the HTML
   report in a new tab and the browser's print dialog; choose "Save as PDF".  The LaTeX

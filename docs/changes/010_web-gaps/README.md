@@ -27,4 +27,6 @@ Each run MUST:
 - [x] [Sprint 1 — docs link, PNG export, zoom reset, undo](sprint-1.md) (`feat/web-toolbar-polish`) — done 2026-12-16
 - [x] [Sprint 2 — forms for Point, Trim, System Curve, Operating Point](sprint-2.md) (`feat/web-forms-analysis`) — done 2026-12-16
 - [x] [Sprint 4 — chart zoom toolbar](sprint-4.md) (`feat/web-chart-toolbar`), runs before sprint 3 — done 2026-12-16
-- [ ] [Sprint 3 — Pump Selection in the browser](sprint-3.md) (`feat/web-forms-selection`)
+- [x] [Sprint 3 — Pump Selection in the browser](sprint-3.md) (`feat/web-forms-selection`) — done 2026-12-16
+
+Status: ready to archive

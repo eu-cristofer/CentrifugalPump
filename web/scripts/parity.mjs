@@ -128,6 +128,40 @@ for (const file of files) {
   });
 }
 
+// Pump Selection with uploaded curve files (Pyodide's in-memory file system).
+{
+  const curveDir = path.join(repoRoot, "examples", "catalogue");
+  const curves = readdirSync(curveDir)
+    .filter((f) => f.endsWith(".pumpcurve.json"))
+    .sort()
+    .map((name) => ({ name, text: readFileSync(path.join(curveDir, name), "utf8") }));
+  const doc = {
+    meta: { unit_preset: "SI", schema_version: 2 },
+    nodes: [{ id: "selection-1", kind: "selection", x: 0, y: 0, settings: {} }],
+    edges: [],
+  };
+  const selectionScript = `
+import json, sys
+from pumpflow import webapi
+doc, files = json.loads(sys.argv[1])
+webapi.load_catalogue(files)
+print(json.dumps(webapi.evaluate(doc)["nodes"]["selection-1"], allow_nan=False))
+`;
+  const out = execFileSync(python, ["-c", selectionScript, JSON.stringify([doc, curves])], {
+    cwd: repoRoot,
+    env: { ...process.env, QT_QPA_PLATFORM: "offscreen" },
+    encoding: "utf8",
+  });
+  const ref = JSON.parse(out.trim().split("\n").at(-1));
+  const loaded = JSON.parse(engine.call("load_catalogue", [curves]));
+  const web = JSON.parse(engine.call("evaluate", [doc])).nodes["selection-1"];
+  if (loaded.files.length !== curves.length) diffs.push("selection: not every curve loaded");
+  for (const key of ["state", "status"]) {
+    if (web[key] !== ref[key]) diffs.push(`selection ${key}: ${web[key]} != ${ref[key]}`);
+  }
+  if (JSON.stringify(web.view) !== JSON.stringify(ref.view)) diffs.push("selection view differs");
+}
+
 console.table(summary);
 if (diffs.length) {
   console.error(`PARITY FAILED: ${diffs.length} difference(s)`);

@@ -24,6 +24,7 @@ export type FormEngine = Pick<
   | "parseMrtPaste"
   | "mrtStandardChannels"
   | "exportReport"
+  | "loadCatalogue"
 >;
 
 export const EngineContext = createContext<FormEngine | null>(null);

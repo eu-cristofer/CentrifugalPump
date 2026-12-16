@@ -626,11 +626,16 @@ The browser version runs the same Python (`pump` and the node logic) in Pyodide.
 section lists only what differs from the desktop workbench.  Build, serve and install are
 in [`docs/web.md`](web.md); the design is in [ADR 0013](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/adr/0013-web-version-pyodide.md).
 
-- **Scope.** Seventeen kinds have a form: Rated Point, Fluid, Test Points, Speed
+- **Scope.** All eighteen kinds have a form: Rated Point, Fluid, Test Points, Speed
   correction, Curve fit, Performance plot, Performance Explorer, Compliance, NPSH, MRT
-  Log, MRT Check, Report Export, Note, Point, Impeller Trim, System Curve and Operating
-  Point.  Pump Selection opens and evaluates, and shows "Edit this node in the desktop
-  app".
+  Log, MRT Check, Report Export, Note, Point, Impeller Trim, System Curve, Operating Point
+  and Pump Selection.
+- **Pump Selection.** The desktop reads a catalogue folder; the browser asks for the
+  `*.pumpcurve.json` files (plain names; at most 200 files, 1 MB each, 10 MB in all).  A
+  new pick replaces the previous one.  The files stay in the engine's memory: they are not
+  saved in the project, and after a page reload they are picked again.  The project's
+  `folder` setting is left as it is.  Refused and unreadable files are listed.  The ranked
+  table, the chosen row and the rejection reasons are those of the desktop window.
 - **Analysis forms.** Point, Impeller Trim, System Curve and Operating Point have the
   fields, modes and messages of the desktop windows and write the same settings.  Trim
   charts reference (dashed, hollow points) against trimmed H, P and η above the

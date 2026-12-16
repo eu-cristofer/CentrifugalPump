@@ -24,7 +24,7 @@ Public functions
     ``has_web_form`` is true for the 12 witness kinds: rated_point, fluid,
     test_points, correction, curve_fit, performance_plot, compliance, npsh,
     mechanical_run, mechanical_run_check, report_export, markdown_note; also for
-    explore_plot, point, trim, system_curve and operating_point.
+    explore_plot, point, trim, system_curve, operating_point and selection.
 
 ``evaluate(doc: dict, sep: str | None = None) -> dict``
     Build a graph from a ``.pumpflow`` document (v1 or v2), evaluate it and
@@ -222,10 +222,23 @@ operating_point (``{}`` while the node has no result)::
          "extended": {"q": [], "head": []},   # pump curve over the search range
          "system": {"q": [], "head": []}}
 
+selection (the candidate cells are the desktop table's)::
+
+        {"source": "uploaded" | "folder" | "none", "curves": int,
+         "columns": [str], "rows": [{"cells": [str], "in_por": bool}],
+         "choice": int, "rejections": [str], "load_errors": [str]}
+
 Extra views (read after ``evaluate``): ``rated_point`` ->
 ``{"standard_key": str, "client": str, "fluids": [name], "choice": str, "override": {"name","density_rel",
 "density_kgm3","viscosity_cst"} | None}`` and ``fluid`` -> ``{"name","source",
 "density_kgm3","density_rel","viscosity_cst","viscosity_cp" | None}``.
+
+``load_catalogue(files: list) -> {"files": [name], "errors": [str]}``
+    ``files`` are ``{"name", "text"}`` items: plain ``*.pumpcurve.json`` file names
+    (no paths).  They replace the previously loaded set and are kept in a temporary
+    folder of the engine; ``errors`` lists the refused and unreadable ones.  During
+    ``evaluate`` and ``export_report`` a ``selection`` node whose saved ``folder``
+    is not a directory searches this set; the document is never changed.
 
 ``export_report(doc: dict, fmt: str, lang: str | None = None) -> dict``
     ``{"filename": str, "mime": str, "base64": str}`` for ``fmt`` in ``docx``,
@@ -238,13 +251,16 @@ Extra views (read after ``evaluate``): ``rated_point`` ->
 from __future__ import annotations
 
 import base64
+import json
 import math
 import tempfile
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import numpy as np
 from pump import Q_
+from pump.catalogue import CURVE_SUFFIX, entry_from_dict
 from pump.quantity_io import to_json
 
 from .numfmt import num as _nf
@@ -258,6 +274,7 @@ __all__ = [
     "node_view",
     "default_settings",
     "export_report",
+    "load_catalogue",
     "decode_settings",
     "encode_settings",
     "unit_options",
@@ -297,8 +314,26 @@ WEB_FORM_KINDS = frozenset(
         "trim",
         "system_curve",
         "operating_point",
+        "selection",
     }
 )
+
+#: Bounds of one uploaded catalogue.
+MAX_CURVE_FILES = 200
+MAX_CURVE_FILE_BYTES = 1_000_000
+MAX_CATALOGUE_BYTES = 10_000_000
+
+
+@dataclass
+class _Upload:
+    """The curve files loaded by :func:`load_catalogue` (one set per process)."""
+
+    folder: Optional[tempfile.TemporaryDirectory] = None
+    count: int = 0
+    errors: List[str] = field(default_factory=list)
+
+
+_UPLOAD = _Upload()
 
 _MIME = {
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -1071,7 +1106,58 @@ def _view_operating_point(graph: Graph, node) -> dict:
     }
 
 
+def _view_selection(graph: Graph, node) -> dict:
+    """The ranked candidates, with the cells of the desktop table.
+
+    The node's ``folder`` is never returned: with an uploaded catalogue it holds
+    the engine's temporary folder.
+    """
+    from .nodes.selection import _COLUMNS, _value_text
+
+    s = node.settings
+    folder = str(s.get("folder") or "").strip()
+    if _UPLOAD.folder is not None and folder == _UPLOAD.folder.name:
+        source = "uploaded"
+    elif folder and Path(folder).is_dir():
+        source = "folder"
+    else:
+        source = "none"
+    catalogue, result = node._catalogue, node._result
+    rows = []
+    for i, c in enumerate(result or []):
+        power = c.power_at_duty
+        margin = c.trim_margin
+        cells = [
+            str(i + 1),
+            c.entry.name,
+            c.adaptation,
+            _value_text(c),
+            _nf(c.eta_at_duty.to("percent").magnitude, ".1f"),
+            "—" if power is None else _nf(power.to("kW").magnitude, ".1f"),
+            _nf(c.q_over_qbep, ".2f"),
+            "yes" if c.in_por else "no",
+            "—" if margin is None else f"{_nf(margin * 100, '.1f')} %",
+        ]
+        rows.append({"cells": cells, "in_por": c.in_por})
+    load_errors = [] if source == "folder" else list(_UPLOAD.errors)
+    if catalogue is not None:
+        load_errors += catalogue.load_errors
+        curves = len(catalogue)
+    else:
+        curves = _UPLOAD.count if source == "uploaded" else 0
+    return {
+        "source": source,
+        "curves": curves,
+        "columns": list(_COLUMNS),
+        "rows": rows,
+        "choice": min(max(int(s.get("choice", 0) or 0), 0), max(len(rows) - 1, 0)),
+        "rejections": [] if result is None else result.reasons,
+        "load_errors": load_errors,
+    }
+
+
 _VIEWS = {
+    "selection": _view_selection,
     "point": _view_point,
     "trim": _view_trim,
     "system_curve": _view_system_curve,
@@ -1139,6 +1225,7 @@ def evaluate(doc: dict, sep: Optional[str] = None) -> dict:
 
 def _evaluate(doc: dict) -> dict:
     graph = Graph.from_dict(doc)
+    _use_uploaded_catalogue(graph)
     graph.evaluate()
     nodes: Dict[str, dict] = {}
     errors: List[str] = []
@@ -1158,6 +1245,104 @@ def _evaluate(doc: dict) -> dict:
         if node.state == "error":
             errors.append(node.node_id)
     return {"nodes": nodes, "errors": errors}
+
+
+# ------------------------------------------------------- uploaded catalogue
+def _curve_name_problem(name: str) -> Optional[str]:
+    """Why ``name`` is not an acceptable curve file name (``None`` if it is)."""
+    if "/" in name or "\\" in name or ".." in name:
+        return "a file name without a path is needed"
+    if name.startswith("."):
+        return "hidden files are not read"
+    if any(ord(ch) < 32 for ch in name) or len(name.encode("utf-8", "replace")) > 200:
+        return "not a usable file name"
+    if not name.endswith(CURVE_SUFFIX):
+        return f"not a *{CURVE_SUFFIX} file"
+    return None
+
+
+def _curve_bytes(text: str) -> bytes:
+    """The bytes of one curve file, after checking that it loads."""
+    data = text.encode("utf-8")
+    if len(data) > MAX_CURVE_FILE_BYTES:
+        raise ValueError(f"larger than {MAX_CURVE_FILE_BYTES} bytes")
+    try:
+        document = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"invalid JSON ({exc})")
+    if not isinstance(document, dict):
+        raise ValueError("expected a JSON object")
+    entry_from_dict(document)
+    return data
+
+
+def load_catalogue(files: list) -> dict:
+    """Replace the uploaded catalogue with ``files`` (``{"name", "text"}`` items).
+
+    Raises ``ValueError`` (the previous set is kept) for more than
+    ``MAX_CURVE_FILES`` files; any other refusal is listed in ``errors``.
+    """
+    global _UPLOAD
+    files = list(files or [])
+    if len(files) > MAX_CURVE_FILES:
+        raise ValueError(
+            f"Too many curve files ({len(files)}): pick at most {MAX_CURVE_FILES}."
+        )
+    folder = tempfile.TemporaryDirectory(prefix="pumpflow-catalogue-")
+    loaded: List[str] = []
+    errors: List[str] = []
+    seen = set()
+    total = 0
+    for item in files:
+        name = item.get("name") if isinstance(item, dict) else None
+        text = item.get("text") if isinstance(item, dict) else None
+        if not isinstance(name, str) or not isinstance(text, str):
+            errors.append("(unnamed): each file needs a name and a text")
+            continue
+        problem = _curve_name_problem(name)
+        if problem is None and name.casefold() in seen:
+            problem = "the same file name twice"
+        if problem is not None:
+            errors.append(f"{name}: {problem}")
+            continue
+        seen.add(name.casefold())
+        try:
+            data = _curve_bytes(text)
+            if total + len(data) > MAX_CATALOGUE_BYTES:
+                raise ValueError(f"the set is over {MAX_CATALOGUE_BYTES} bytes")
+            Path(folder.name, name).write_bytes(data)
+        except ValueError as exc:
+            errors.append(f"{name}: {exc}")
+        except Exception as exc:  # no message: it could hold the temporary path
+            errors.append(f"{name}: could not be loaded ({type(exc).__name__})")
+        else:
+            total += len(data)
+            loaded.append(name)
+
+    previous = _UPLOAD
+    if loaded:
+        _UPLOAD = _Upload(folder, len(loaded), errors)
+    else:
+        folder.cleanup()
+        _UPLOAD = _Upload(errors=errors)
+    if previous.folder is not None:
+        previous.folder.cleanup()
+    return {"files": loaded, "errors": list(errors)}
+
+
+def _use_uploaded_catalogue(graph: Graph) -> None:
+    """Point ``selection`` nodes without a usable folder at the uploaded set.
+
+    Only the in-memory graph changes, never the document.
+    """
+    if _UPLOAD.folder is None:
+        return
+    for node in graph.nodes:
+        if node.kind != "selection":
+            continue
+        folder = str(node.settings.get("folder") or "").strip()
+        if not folder or not Path(folder).is_dir():
+            node.settings["folder"] = _UPLOAD.folder.name
 
 
 def default_settings(kind: str) -> dict:
@@ -1374,6 +1559,7 @@ def export_report(doc: dict, fmt: str, lang: Optional[str] = None) -> dict:
     from pump.utilities.numbers import decimal, decimal_for_language
 
     graph = Graph.from_dict(doc)
+    _use_uploaded_catalogue(graph)
     report = [n for n in graph.nodes if n.kind == "report_export"]
     language = lang or (report[0].settings.get("language") if report else None) or "en"
     # the whole export (charts included) uses the report language's separator

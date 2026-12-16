@@ -403,6 +403,7 @@ export interface ApiFns {
   };
   examples: { args: []; result: BundledExample[] };
   demo_pipeline: { args: []; result: PumpflowDoc };
+  load_catalogue: { args: [files: CatalogueFile[]]; result: LoadCatalogueResult };
 }
 export type FnName = keyof ApiFns;
 
@@ -539,4 +540,29 @@ export interface OperatingPointView {
   /** pump curve over the whole search range */
   extended: HeadCurve;
   system: HeadCurve;
+}
+
+/** One `*.pumpcurve.json` file picked by the user (a plain file name and its text). */
+export interface CatalogueFile {
+  name: string;
+  text: string;
+}
+
+/** Result of `load_catalogue`: the accepted file names and the refusals. */
+export interface LoadCatalogueResult {
+  files: string[];
+  errors: string[];
+}
+
+/** `selection` view (after evaluate). */
+export interface SelectionView {
+  /** "uploaded": the picked files; "folder": the project's folder; "none": neither */
+  source: "uploaded" | "folder" | "none";
+  curves: number;
+  columns: string[];
+  /** the desktop table cells, formatted in Python */
+  rows: Array<{ cells: string[]; in_por: boolean }>;
+  choice: number;
+  rejections: string[];
+  load_errors: string[];
 }

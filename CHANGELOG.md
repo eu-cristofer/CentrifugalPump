@@ -17,6 +17,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Web: **Pump Selection** works in the browser from curve files you pick; they are not saved
+  in the project.  Every node kind now has a web form (010 sprint 3).
 - Web: the curve charts have a zoom toolbar (zoom in, zoom out, pan, reset, save PNG) and
   Ctrl/⌘ + wheel zoom (010 sprint 4).
 - Web: **Point**, **Impeller Trim**, **System Curve** and **Operating Point** can be edited
