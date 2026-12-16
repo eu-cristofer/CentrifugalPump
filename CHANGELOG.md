@@ -17,6 +17,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Project **011_uat-web** registered (`docs/changes/011_uat-web/`): a user acceptance
+  testing guideline for the web app, in Portuguese.
 - Web: **Pump Selection** works in the browser from curve files you pick; they are not saved
   in the project.  Every node kind now has a web form (010 sprint 3).
 - Web: the curve charts have a zoom toolbar (zoom in, zoom out, pan, reset, save PNG) and
