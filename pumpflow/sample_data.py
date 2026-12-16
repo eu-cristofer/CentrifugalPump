@@ -558,3 +558,54 @@ def explore_project_doc() -> Dict:
     # Project-level display preference (units.PREFS). The shipped examples use
     # the SI default; migrate() upgrades the settings above to schema v2.
     return migrate({"meta": {"unit_preset": "SI"}, "nodes": nodes, "edges": edges})
+
+
+# ---------------------------------------------------------------------------
+# Demo pipeline (the welcome screen's "Demo pipeline", desktop and web)
+# ---------------------------------------------------------------------------
+
+#: (node id, kind, x, y) of the default single-pump witness pipeline.
+DEMO_NODES = (
+    ("rated", "rated_point", -660.0, -170.0),
+    ("test", "test_points", -660.0, 150.0),
+    ("corr", "correction", -360.0, -20.0),
+    ("fit", "curve_fit", -90.0, -20.0),
+    ("plot", "performance_plot", 200.0, -230.0),
+    ("check", "compliance", 200.0, -30.0),
+    ("report", "report_export", 200.0, 190.0),
+)
+
+#: (source id, source port, destination id, destination port).
+DEMO_EDGES = (
+    ("rated", "RatedPoint", "corr", "RatedPoint"),
+    ("test", "TestPointSet", "corr", "TestPointSet"),
+    ("corr", "CorrectedCurve", "fit", "CorrectedCurve"),
+    ("fit", "FittedModel", "plot", "FittedModel"),
+    ("rated", "RatedPoint", "plot", "RatedPoint"),
+    ("fit", "FittedModel", "check", "FittedModel"),
+    ("rated", "RatedPoint", "check", "RatedPoint"),
+    ("rated", "RatedPoint", "report", "RatedPoint"),
+    ("corr", "CorrectedCurve", "report", "branch"),
+    ("fit", "FittedModel", "report", "branch"),
+    ("check", "ComplianceResult", "report", "branch"),
+)
+
+
+def demo_pipeline_doc(settings_for) -> Dict:
+    """The demo pipeline as a ``.pumpflow`` document (schema v2, SI).
+
+    ``settings_for(kind)`` gives the encoded settings of a fresh node (the web
+    passes ``webapi.default_settings``); the desktop builds the same layout
+    from :data:`DEMO_NODES` / :data:`DEMO_EDGES` with its own fresh nodes.
+    """
+    return {
+        "meta": {"unit_preset": "SI", "schema_version": 2},
+        "nodes": [
+            {"id": nid, "kind": kind, "x": x, "y": y, "settings": settings_for(kind)}
+            for nid, kind, x, y in DEMO_NODES
+        ],
+        "edges": [
+            {"src_node": a, "src_port": pa, "dst_node": b, "dst_port": pb}
+            for a, pa, b, pb in DEMO_EDGES
+        ],
+    }

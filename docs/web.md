@@ -23,6 +23,9 @@ leaves the machine.  It is built from the `web/` folder and described by the pro
   and PDF report is **desktop only** (it needs a LaTeX installation).
 - **Projects** are the same `.pumpflow` files as the desktop's: you open and save them
   as files.
+- **Welcome screen** as on the desktop: recent projects (opt-in, see below), the bundled
+  examples, **New empty canvas**, **Open file…** and **Demo pipeline**.  Click
+  **PumpFlow** in the top bar to close the project and come back to it.
 
 ## Build
 
@@ -110,8 +113,15 @@ Everything.  The Python engine runs in the browser; the project you open is read
 your file and held in memory; reports are produced in the browser and saved through the
 download.  After the first load the app makes no network request.  The browser keeps
 only the cached application files (a Cache Storage entry named `pumpflow-…`); projects
-and reports are never stored by the app, so save your project with Save before you close
+and reports are not stored by the app, so save your project with Save before you close
 the tab.
+
+The one exception is opt-in: **Remember projects I open**, on the welcome screen.  It is
+off by default.  When it is on, a copy of each project you open or save (up to five,
+1 MB each) stays in this browser's local storage, so the welcome screen can reopen it.
+The × next to an entry deletes that copy, **Clear** deletes all of them, and turning the
+option off deletes them too.  Leave it off on a shared computer or for confidential
+projects.
 
 ## Updating
 

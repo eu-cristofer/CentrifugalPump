@@ -39,7 +39,8 @@ Use the same browser and the same profile at the bench.  Do not clear the site d
 ## 2 · At the bench
 
 1. Open PumpFlow.  No network is needed.
-2. Click **Open** and choose the `.pumpflow` project (or drop the file on the page).
+2. On the welcome screen click **Open file…** and choose the `.pumpflow` project (or drop
+   the file on the page).  **Demo pipeline** and the examples are there to practise on.
 3. Double-click a node to fill it in.  The form opens in a side panel.
    - **Test Points:** type or paste the rows.  Head and efficiency update as you type.
    - **MRT Log:** use **Add reading** for each new reading.

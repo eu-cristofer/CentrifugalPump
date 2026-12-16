@@ -63,6 +63,15 @@ describe("open and save", () => {
 describe("reducer", () => {
   const opened = () => run(INITIAL_STATE, { type: "open", doc: small(), name: "a" });
 
+  it("closes back to the welcome screen with no document or history", () => {
+    const s0 = opened();
+    const s1 = reduce(s0, { type: "close" });
+    expect(s1.doc).toBeNull();
+    expect(s1.past).toEqual([]);
+    expect(s1.dirty).toBe(false);
+    expect(s1.openId).toBe(s0.openId + 1);
+  });
+
   it("moves nodes and marks the document dirty; a no-op move changes nothing", () => {
     const s0 = opened();
     expect(reduce(s0, { type: "move", moves: [{ id: "fluid-1", x: 0, y: 0 }] })).toBe(s0);

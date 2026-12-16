@@ -11,6 +11,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Web welcome screen like the desktop one: new project, open a file, the demo
+  pipeline and the bundled examples, plus an opt-in list of recent projects kept
+  only in the browser (off by default; turning it off deletes the copies).
 - MRT Check: shaft-displacement channels are judged against the API 610 shaft limit
   of the edition, from the Rated Point speed and pump type (an override still wins;
   a 10th-edition limit is provisional), and the Annex M shaft rows print the highest
