@@ -17,6 +17,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Web: the curve charts have a zoom toolbar (zoom in, zoom out, pan, reset, save PNG) and
+  Ctrl/⌘ + wheel zoom (010 sprint 4).
 - Web: **Point**, **Impeller Trim**, **System Curve** and **Operating Point** can be edited
   in the browser, with their charts (010 sprint 2).
 - Web: a **Docs** link in the top bar opens the documentation site (010 sprint 1).
