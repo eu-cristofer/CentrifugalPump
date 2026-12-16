@@ -17,6 +17,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Three welcome screen examples named by API 610 pump type: **BB2** (test with shut-off
+  point and NPSH), **BB5** and **OH6** (both with a 4 h mechanical run).
 - Documentation: a user acceptance testing guideline for the web app, in Portuguese
   (`docs/uat/roteiro-uat-web.md`), with 35 test cases on the public example files.
 - Project **011_uat-web** registered (`docs/archive/2026-12-16_011_uat-web/`): a user acceptance

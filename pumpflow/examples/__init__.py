@@ -24,6 +24,21 @@ BUNDLED: List[Tuple[str, str, str]] = [
         "Live Q×H/Q×P/Q×η · measured + fit + ad-hoc points",
         "explore_performance.pumpflow",
     ),
+    (
+        "BB2 — between-bearings pump",
+        "FAT with shut-off point and NPSH · 429 m³/h · 223 m",
+        "bb2_between_bearings_fat.pumpflow",
+    ),
+    (
+        "BB5 — multistage barrel pump",
+        "FAT with 4 h mechanical run · 7 stages · 144 m³/h · 289 m",
+        "bb5_multistage_fat.pumpflow",
+    ),
+    (
+        "OH6 — high-speed integral gear pump",
+        "FAT with 4 h mechanical run · one stage · 9.8 m³/h · 334 m",
+        "oh6_high_speed_mrt.pumpflow",
+    ),
 ]
 
 
