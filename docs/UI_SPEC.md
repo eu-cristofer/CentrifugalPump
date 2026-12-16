@@ -658,9 +658,8 @@ in [`docs/web.md`](web.md); the design is in [ADR 0013](https://github.com/eu-cr
   visible series in a legend, named after the pump tag).  The NPSH chart has neither.
 - **Undo.** Edits of the same settings of one node that follow each other within 2 s are
   one undo step.  Saving, undo, redo or any other change ends the step.
-- **Docs link.** The top bar's **Docs** opens the documentation site, one level above the
-  app, in a new tab.  It needs a network connection, and leads nowhere on a copy served
-  without the site.
+- **Docs link.** The top bar's **Docs** opens the published documentation site in a new
+  tab.  It needs a network connection; it is the only web address in the app.
 - **Reports.** Word (`.docx`), HTML and the test data summary (`.xlsx`) are exported in the
   browser.  "Print to PDF" opens the HTML report and the browser's print dialog.  The
   LaTeX and PDF report is **desktop only**.

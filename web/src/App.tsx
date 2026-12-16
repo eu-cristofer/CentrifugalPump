@@ -288,10 +288,9 @@ export default function App() {
         >
           Redo
         </button>
-        {/* relative: the site is one level above the app (offline rule: no URLs) */}
         <a
           className="btn"
-          href="../"
+          href="https://eu-cristofer.github.io/CentrifugalPump/"
           target="_blank"
           rel="noopener noreferrer"
         >

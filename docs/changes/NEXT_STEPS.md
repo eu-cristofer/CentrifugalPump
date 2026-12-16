@@ -150,7 +150,7 @@ these items, in priority order.
 Found while refreshing the documentation site; they need a code change or an owner
 decision, so they were not fixed there.  The full audit is
 `docs/archive/2026-12-16_005_documentation-refresh/audit.md`.
-- [x] **Web app → docs link** (010 sprint 1: **Docs** in the top bar, a relative link).
+- [x] **Web app → docs link** (010 sprint 1: **Docs** in the top bar).
 - [ ] **Leak-hook message.** `tools/hooks/pre-push` (lines 19-20) suggests
       `PUMP_LEAK_SKIP=1` when the word list is missing, which contradicts the README rule
       that it is never used for this repository (F-64).

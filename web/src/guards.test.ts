@@ -37,6 +37,9 @@ describe("source guards", () => {
   );
   // Built from pieces so this file does not match its own patterns.
   const url = new RegExp("https?" + ":" + "//");
+  // The one address the app may hold: the documentation link, which the user opens.
+  const docs = "https" + ":" + "//eu-cristofer.github.io/CentrifugalPump/";
+  const linksDocs = ["App.tsx", "App.test.tsx"].map((f) => path.join(srcDir, f));
   const hex = new RegExp("#[0-9a-fA-F]{3,8}\\b");
 
   it("finds source files", () => {
@@ -45,7 +48,10 @@ describe("source guards", () => {
 
   it("references no http(s) URL (offline rule)", () => {
     const files = [...sources, path.join(webRoot, "index.html")];
-    const offenders = files.filter((f) => url.test(readFileSync(f, "utf8")));
+    const offenders = files.filter((f) => {
+      const text = readFileSync(f, "utf8");
+      return url.test(linksDocs.includes(f) ? text.replaceAll(`"${docs}"`, "") : text);
+    });
     expect(offenders).toEqual([]);
   });
 

@@ -14,7 +14,7 @@ leaves the machine.  It is built from the `web/` folder and described by the pro
 
 ## Scope
 
-- **Toolbar and charts:** **Docs** opens this site from the published app.  Performance
+- **Toolbar and charts:** **Docs** opens this site (needs a network).  Performance
   curves have **Reset zoom** and **Save PNG**.  Quick successive edits of one setting are
   one undo step.
 
@@ -89,8 +89,8 @@ https://eu-cristofer.github.io/CentrifugalPump/       documentation
 https://eu-cristofer.github.io/CentrifugalPump/app/   web app
 ```
 
-**Docs** in the app's top bar opens the first address (a link to the level above the
-app, so it works on the published site only).
+**Docs** in the app's top bar opens the first address in a new tab (it needs a network
+connection).
 
 Local builds are unchanged: without `PUMPFLOW_BASE` the app is built for the root of
 the address, as `npm --prefix web run serve` expects.  To try the sub-path build:
