@@ -1,0 +1,379 @@
+{
+ "meta": {
+  "unit_preset": "SI",
+  "schema_version": 2
+ },
+ "nodes": [
+  {
+   "id": "rated",
+   "kind": "rated_point",
+   "x": -700,
+   "y": -150,
+   "settings": {
+    "tag": "P-9010A",
+    "service": "Atmospheric residue",
+    "standard": "API 610 11th + N-553",
+    "q": {
+     "value": 429,
+     "unit": "m**3/h"
+    },
+    "head": {
+     "value": 223,
+     "unit": "m"
+    },
+    "n": {
+     "value": 1740,
+     "unit": "rpm"
+    },
+    "power": {
+     "value": 406.32,
+     "unit": "hp"
+    },
+    "eff": {
+     "value": 65.6,
+     "unit": "percent"
+    },
+    "head_shutoff": null,
+    "npsha": {
+     "value": 3.3,
+     "unit": "m"
+    },
+    "dens_rel": 0.764,
+    "dens_unit": "kg/m³",
+    "visc": {
+     "value": 0.6,
+     "unit": "cP"
+    },
+    "parallel": false,
+    "d_imp": {
+     "value": 520,
+     "unit": "mm"
+    },
+    "standard_key": "api610:11",
+    "client": "n553",
+    "pump_type": "BB2"
+   }
+  },
+  {
+   "id": "test",
+   "kind": "test_points",
+   "x": -700,
+   "y": 100,
+   "settings": {
+    "pump_tag": "P-9010A",
+    "fluid_choice": "",
+    "pressure_ref": "g",
+    "columns": {
+     "q": "m³/h",
+     "p_suc": "kgf/cm²",
+     "p_dis": "kgf/cm²",
+     "temp_c": "°C",
+     "n": "rpm",
+     "power": "kW",
+     "head": "m",
+     "eff": "%"
+    },
+    "rows": [
+     {
+      "q": 0,
+      "p_suc": 1.81,
+      "p_dis": 28.13,
+      "temp_c": 33.8,
+      "n": 1740,
+      "power": 186.3,
+      "head": null,
+      "eff": null
+     },
+     {
+      "q": 207,
+      "p_suc": 1.75,
+      "p_dis": 27.75,
+      "temp_c": 33.8,
+      "n": 1740,
+      "power": 283.36,
+      "head": null,
+      "eff": null
+     },
+     {
+      "q": 409,
+      "p_suc": 1.59,
+      "p_dis": 24.35,
+      "temp_c": 33.8,
+      "n": 1740,
+      "power": 391.53,
+      "head": null,
+      "eff": null
+     },
+     {
+      "q": 429,
+      "p_suc": 1.53,
+      "p_dis": 23.77,
+      "temp_c": 33.8,
+      "n": 1740,
+      "power": 400.83,
+      "head": null,
+      "eff": null
+     },
+     {
+      "q": 450,
+      "p_suc": 1.52,
+      "p_dis": 23.25,
+      "temp_c": 33.8,
+      "n": 1740,
+      "power": 411.06,
+      "head": null,
+      "eff": null
+     },
+     {
+      "q": 627,
+      "p_suc": 1.28,
+      "p_dis": 17.42,
+      "temp_c": 33.8,
+      "n": 1740,
+      "power": 478.02,
+      "head": null,
+      "eff": null
+     }
+    ],
+    "suction_id": 10,
+    "suction_id_unit": "in",
+    "discharge_id": 6,
+    "discharge_id_unit": "in",
+    "suction_z": 0,
+    "suction_z_unit": "m",
+    "discharge_z": 0,
+    "discharge_z_unit": "m"
+   }
+  },
+  {
+   "id": "corr",
+   "kind": "correction",
+   "x": -400,
+   "y": 0,
+   "settings": {
+    "lock_to_rated": true,
+    "target_speed": {
+     "value": 1740,
+     "unit": "rpm"
+    },
+    "apply_speed": true,
+    "apply_density": true,
+    "apply_viscosity": true,
+    "degree": 3,
+    "fluid_choice": ""
+   }
+  },
+  {
+   "id": "fit",
+   "kind": "curve_fit",
+   "x": -120,
+   "y": 0,
+   "settings": {
+    "degree": 3,
+    "spline": true,
+    "resolution": 160,
+    "show_preview": true
+   }
+  },
+  {
+   "id": "plot",
+   "kind": "performance_plot",
+   "x": 180,
+   "y": -180,
+   "settings": {
+    "show_poly": true,
+    "show_spline": true,
+    "show_points": true,
+    "head_ylim": null,
+    "power_ylim": null,
+    "eff_ylim": null
+   }
+  },
+  {
+   "id": "check",
+   "kind": "compliance",
+   "x": 180,
+   "y": 0,
+   "settings": {
+    "tolerances": {}
+   }
+  },
+  {
+   "id": "npsh",
+   "kind": "npsh",
+   "x": 180,
+   "y": 180,
+   "settings": {
+    "pump_tag": "P-9010A",
+    "mode": "points",
+    "degree": 3,
+    "columns": {
+     "q": "m³/h",
+     "npshr": "m"
+    },
+    "rows": [
+     {
+      "q": 208,
+      "npshr": 2.11
+     },
+     {
+      "q": 406,
+      "npshr": 2.29
+     },
+     {
+      "q": 430,
+      "npshr": 2.43
+     },
+     {
+      "q": 453,
+      "npshr": 2.56
+     },
+     {
+      "q": 630,
+      "npshr": 3.35
+     }
+    ],
+    "npshr_quoted": {
+     "value": 2.5,
+     "unit": "m"
+    }
+   }
+  },
+  {
+   "id": "report",
+   "kind": "report_export",
+   "x": 500,
+   "y": 0,
+   "settings": {
+    "language": "en",
+    "template_path": "",
+    "out_dir": "",
+    "filename": "",
+    "equipment": {
+     "Manufacturer": "Vendor B",
+     "Model": "Model M2",
+     "Serial No.": "SN-9010",
+     "Type": "Horizontal between bearings, 2 stages",
+     "Driver": "Electric motor 932 kW",
+     "Test bench": "Vendor B, test site"
+    },
+    "project": "P-9010A — FAT reference with a shut-off point",
+    "client": "",
+    "location": "Vendor B, test site",
+    "test_date": "2017-02-15",
+    "revision": "0",
+    "signatories": [
+     {
+      "role": "Vendor",
+      "name": ""
+     },
+     {
+      "role": "Inspector",
+      "name": ""
+     },
+     {
+      "role": "Client witness",
+      "name": ""
+     }
+    ],
+    "formats": [
+     "docx",
+     "tex",
+     "pdf"
+    ]
+   }
+  }
+ ],
+ "edges": [
+  {
+   "src_node": "rated",
+   "src_port": "RatedPoint",
+   "dst_node": "test",
+   "dst_port": "RatedPoint"
+  },
+  {
+   "src_node": "rated",
+   "src_port": "RatedPoint",
+   "dst_node": "corr",
+   "dst_port": "RatedPoint"
+  },
+  {
+   "src_node": "test",
+   "src_port": "TestPointSet",
+   "dst_node": "corr",
+   "dst_port": "TestPointSet"
+  },
+  {
+   "src_node": "corr",
+   "src_port": "CorrectedCurve",
+   "dst_node": "fit",
+   "dst_port": "CorrectedCurve"
+  },
+  {
+   "src_node": "fit",
+   "src_port": "FittedModel",
+   "dst_node": "plot",
+   "dst_port": "FittedModel"
+  },
+  {
+   "src_node": "rated",
+   "src_port": "RatedPoint",
+   "dst_node": "plot",
+   "dst_port": "RatedPoint"
+  },
+  {
+   "src_node": "fit",
+   "src_port": "FittedModel",
+   "dst_node": "check",
+   "dst_port": "FittedModel"
+  },
+  {
+   "src_node": "rated",
+   "src_port": "RatedPoint",
+   "dst_node": "check",
+   "dst_port": "RatedPoint"
+  },
+  {
+   "src_node": "rated",
+   "src_port": "RatedPoint",
+   "dst_node": "npsh",
+   "dst_port": "RatedPoint"
+  },
+  {
+   "src_node": "npsh",
+   "src_port": "NPSHResult",
+   "dst_node": "plot",
+   "dst_port": "NPSHResult"
+  },
+  {
+   "src_node": "corr",
+   "src_port": "CorrectedCurve",
+   "dst_node": "report",
+   "dst_port": "branch"
+  },
+  {
+   "src_node": "fit",
+   "src_port": "FittedModel",
+   "dst_node": "report",
+   "dst_port": "branch"
+  },
+  {
+   "src_node": "check",
+   "src_port": "ComplianceResult",
+   "dst_node": "report",
+   "dst_port": "branch"
+  },
+  {
+   "src_node": "npsh",
+   "src_port": "NPSHResult",
+   "dst_node": "report",
+   "dst_port": "branch"
+  },
+  {
+   "src_node": "rated",
+   "src_port": "RatedPoint",
+   "dst_node": "report",
+   "dst_port": "RatedPoint"
+  }
+ ]
+}

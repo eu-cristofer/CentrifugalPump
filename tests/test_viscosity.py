@@ -313,3 +313,64 @@ def test_viscosity_sentence_localised():
     assert "C_Q = 0.778" in en and "C_η = 0.412" in en
     pt = viscosity_sentence(LocalizationHelper("pt")._, viscous)
     assert pt.startswith("Correção de viscosidade (HI 9.6.7): B = 13.92")
+
+
+# --------------------------------------------------------------------------- #
+# 8. Shut-off point (Q = 0, zero efficiency) through the fluid correction
+# --------------------------------------------------------------------------- #
+def test_to_fluid_keeps_shutoff_point(eff_curve, water, light):
+    shutoff = TestPoint(
+        fluid=water,
+        capacity=Q_(0, "m**3/h"),
+        speed_of_rotation=Q_(1750, "rpm"),
+        _head=Q_(60, "m"),
+        _efficiency=Q_(0, "percent"),
+        breaking_power=Q_(12, "kW"),
+    )
+    curve = PerformanceCurve(water, [shutoff, *eff_curve.points], polynomial_degree=4)
+
+    new = curve.to_fluid(light)
+
+    point = min(new.points)
+    ratio = float((light.density / water.density).to("dimensionless").magnitude)
+    assert point.efficiency.magnitude == 0.0
+    assert point.head.to("m").magnitude == pytest.approx(60.0)
+    assert point.breaking_power.to("kW").magnitude == pytest.approx(12.0 * ratio)
+
+
+# (fluid, viscosity on): density only; B <= 1 (falls back to to_fluid); B > 1
+@pytest.mark.parametrize(
+    "fluid_name, viscous", [("light", False), ("light", True), ("oil", True)]
+)
+def test_correct_curve_with_shutoff_row(request, fluid_name, viscous):
+    rows = [
+        TestRow(
+            q=Q_(q, "m**3/h"),
+            p_suction=_g(2.0, "bar"),
+            p_discharge=_g(dp + 2.0, "bar"),
+            temperature=Q_(20, "degC"),
+            speed=Q_(1750, "rpm"),
+            power=Q_(kw, "kW"),
+        )
+        for q, dp, kw in [
+            (0, 6.0, 20),
+            (60, 5.8, 25),
+            (120, 5.4, 32),
+            (180, 4.7, 38),
+            (240, 3.7, 44),
+        ]
+    ]
+    tps = TestPointSet(pump_tag="P-1", rows=tuple(rows))
+
+    result = correct_curve(
+        None,
+        tps,
+        target_speed=Q_(1750, "rpm"),
+        target_fluid=request.getfixturevalue(fluid_name),
+        apply_viscosity=viscous,
+    )
+
+    first = result.before_after[0]["corrected"]
+    assert first["q"] == 0.0
+    assert first["eff"] == 0.0
+    assert first["power"] > 0.0
