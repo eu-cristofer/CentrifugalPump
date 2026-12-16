@@ -23,7 +23,8 @@ Public functions
 
     ``has_web_form`` is true for the 12 witness kinds: rated_point, fluid,
     test_points, correction, curve_fit, performance_plot, compliance, npsh,
-    mechanical_run, mechanical_run_check, report_export, markdown_note.
+    mechanical_run, mechanical_run_check, report_export, markdown_note; also for
+    explore_plot, point, trim, system_curve and operating_point.
 
 ``evaluate(doc: dict, sep: str | None = None) -> dict``
     Build a graph from a ``.pumpflow`` document (v1 or v2), evaluate it and
@@ -193,6 +194,34 @@ report_export::
     ``overall_verdict_text`` is ``nodes.report_export.overall_verdict_text`` (the text
     after the pump count in the node status; ``"pending"`` before any verdict).
 
+point (``choice`` is the wired fluid in use)::
+
+        {"fluids": [name], "choice": str}
+
+trim (``{}`` while the node has no result)::
+
+        {"pump_tag": str, "result_text": str, "notes": [str],
+         "rated": {"q", "head"},
+         "reference": {"points": {"q","head","power","eff"}, "poly": {same keys}},
+         "trimmed": {same shape},
+         "before_after": [{"measured": {...}, "corrected": {...}}]}
+
+system_curve (the first two keys are always present; the flow range of ``curve``
+is chosen here)::
+
+        {"fluids": [name], "choice": str,
+         "curve": {"q": [], "head": []},
+         "points": {"q": [], "head": []} | None}   # the two given points
+
+operating_point (``{}`` while the node has no result)::
+
+        {"pump_tag": str, "system_name": str, "extrapolated": bool,
+         "point": {"q", "head", "power", "eff"},
+         "data": {"q": [], "head": []},       # tested points
+         "pump": {"q": [], "head": []},       # over the tested range
+         "extended": {"q": [], "head": []},   # pump curve over the search range
+         "system": {"q": [], "head": []}}
+
 Extra views (read after ``evaluate``): ``rated_point`` ->
 ``{"standard_key": str, "client": str, "fluids": [name], "choice": str, "override": {"name","density_rel",
 "density_kgm3","viscosity_cst"} | None}`` and ``fluid`` -> ``{"name","source",
@@ -264,6 +293,10 @@ WEB_FORM_KINDS = frozenset(
         "report_export",
         "markdown_note",
         "explore_plot",
+        "point",
+        "trim",
+        "system_curve",
+        "operating_point",
     }
 )
 
@@ -867,7 +900,182 @@ def _view_explore_plot(graph: Graph, node) -> dict:
     return {**layers, "readout": explorer_readout(models, q)}
 
 
+def _view_point(graph: Graph, node) -> dict:
+    """The wired fluids of the Point's fluid picker."""
+    from .nodes.fluidpick import current_choice
+
+    fluids = list(getattr(node, "_fluids", []) or [])
+    return {
+        "fluids": [f.name for f in fluids],
+        "choice": current_choice(fluids, node.settings.get("fluid_choice")),
+    }
+
+
+def _curve_series(curve, resolution: int = 160) -> dict:
+    """Points and polynomial series of a ``PerformanceCurve`` (canonical units)."""
+    fitter = curve.fitter
+    caps = np.asarray(fitter.capacities, dtype=float)
+    xs = np.linspace(float(caps.min()), float(caps.max()), int(resolution))
+    points = {"q": _arr(caps)}
+    poly = {"q": _arr(xs)}
+    for key, values_name, coeffs_name in (
+        ("head", "heads", "head_coeffs"),
+        ("power", "powers", "power_coeffs"),
+        ("eff", "efficiencies", "efficiency_coeffs"),
+    ):
+        points[key] = poly[key] = None
+        try:
+            values = np.asarray(getattr(fitter, values_name), dtype=float)
+            if values.size != caps.size:
+                continue
+            fitted = np.polyval(getattr(fitter, coeffs_name), xs)
+        except Exception:  # the curve carries no power / efficiency data
+            continue
+        points[key] = _arr(values)
+        poly[key] = _arr(fitted)
+    return {"points": points, "poly": poly}
+
+
+def _view_trim(graph: Graph, node) -> dict:
+    """Reference and trimmed curves plus the texts of the trim dialog."""
+    info = getattr(node, "_info", None)
+    trimmed = getattr(node, "_last", None)
+    if node.state != "ok" or not info or trimmed is None:
+        return {}
+    inputs = graph.gather_inputs(node)
+    source = node.first(inputs, "FittedModel")
+    if source is None:
+        source = node.first(inputs, "CorrectedCurve")
+    rated = node.first(inputs, "RatedPoint")
+    return {
+        "pump_tag": source.pump_tag,
+        "result_text": (
+            f"D = {_nf(info['d_mm'], '.2f')} mm "
+            f"(reference {_nf(info['ref_mm'], '.2f')} mm) · "
+            f"trim {_nf(info['trim_pct'], '+.2f')} %"
+        ),
+        "notes": list(info["notes"]),
+        "rated": {"q": _f(rated.q, "m**3/h"), "head": _f(rated.head, "m")},
+        "reference": _curve_series(source.curve),
+        "trimmed": _curve_series(trimmed.curve),
+        "before_after": list(trimmed.before_after or ()),
+    }
+
+
+def _system_q_max(node, spec) -> float:
+    """Upper capacity (m3/h) of the plotted system curve.
+
+    A system curve has no tested range of its own: two points -> 1.25 x the
+    larger one; pipe -> the capacity at 3 m/s; static + k -> where the friction
+    head equals the static head (at least 10 m).
+    """
+    mode = node.settings.get("mode", "static_k")
+    curve = spec.curve
+    try:
+        if mode == "two_points":
+            q = 1.25 * max(
+                _f(node._q("q1", "capacity"), "m**3/h"),
+                _f(node._q("q2", "capacity"), "m**3/h"),
+            )
+        elif mode == "pipe":
+            d = _f(curve.diameter, "m")
+            q = 3.0 * math.pi * d * d / 4.0 * 3600.0
+        else:
+            k = float(curve.k.magnitude)
+            rise = max(abs(_f(curve.static_head, "m")), 10.0)
+            q = (rise / k) ** (1.0 / curve.exponent) if k > 0 else 0.0
+    except (OverflowError, ZeroDivisionError):
+        q = 0.0
+    return q if math.isfinite(q) and q > 0 else 100.0
+
+
+def _view_system_curve(graph: Graph, node) -> dict:
+    from .nodes.fluidpick import current_choice
+
+    fluids = list(getattr(node, "_fluids", []) or [])
+    base = {
+        "fluids": [f.name for f in fluids],
+        "choice": current_choice(fluids, node.settings.get("fluid_choice")),
+    }
+    spec = getattr(node, "_last", None)
+    if node.state != "ok" or spec is None:
+        return base
+    xs = np.linspace(0.0, _system_q_max(node, spec), 160)
+    points = None
+    if node.settings.get("mode") == "two_points":
+        points = {
+            "q": [_f(node._q(k, "capacity"), "m**3/h") for k in ("q1", "q2")],
+            "head": [_f(node._q(k, "head"), "m") for k in ("h1", "h2")],
+        }
+    return {
+        **base,
+        "curve": {
+            "q": _arr(xs),
+            "head": _arr(spec.curve.head(Q_(xs, "m**3/h")).to("m").magnitude),
+        },
+        "points": points,
+    }
+
+
+def _view_operating_point(graph: Graph, node) -> dict:
+    """Pump curve, system curve and their intersection, as the solver saw them."""
+    from pump.fitting import NaturalCubicSpline
+
+    result = getattr(node, "_last", None)
+    if node.state != "ok" or result is None:
+        return {}
+    inputs = graph.gather_inputs(node)
+    fitted = node.first(inputs, "FittedModel")
+    spec = node.first(inputs, "SystemCurveSpec")
+
+    fitter = fitted.curve.fitter
+    caps = np.asarray(fitter.capacities, dtype=float)
+    heads = np.asarray(fitter.heads, dtype=float)
+    if node.settings.get("method", "poly") == "spline":
+        pump_head = NaturalCubicSpline(caps, heads)
+    else:
+        coeffs = fitter.head_coeffs
+
+        def pump_head(q):
+            return np.polyval(coeffs, q)
+
+    pt = result.point
+    q_op = _f(pt.q, "m**3/h")
+
+    def grid(lo: float, hi: float):
+        xs = np.linspace(lo, hi, 160)
+        # the intersection is a sample, so it lies on the plotted lines
+        return np.union1d(xs, [q_op]) if lo <= q_op <= hi else xs
+
+    tested = grid(float(caps.min()), float(caps.max()))
+    search = grid(
+        0.0, float(node.settings.get("q_max_factor", 1.5)) * float(caps.max())
+    )
+    return {
+        "pump_tag": result.pump_tag,
+        "system_name": result.system_name,
+        "extrapolated": bool(pt.extrapolated),
+        "point": {
+            "q": q_op,
+            "head": _f(pt.h, "m"),
+            "power": _f(pt.power, "kW"),
+            "eff": _f(pt.efficiency, "percent"),
+        },
+        "data": {"q": _arr(caps), "head": _arr(heads)},
+        "pump": {"q": _arr(tested), "head": _arr(pump_head(tested))},
+        "extended": {"q": _arr(search), "head": _arr(pump_head(search))},
+        "system": {
+            "q": _arr(search),
+            "head": _arr(spec.curve.head(Q_(search, "m**3/h")).to("m").magnitude),
+        },
+    }
+
+
 _VIEWS = {
+    "point": _view_point,
+    "trim": _view_trim,
+    "system_curve": _view_system_curve,
+    "operating_point": _view_operating_point,
     "explore_plot": _view_explore_plot,
     "rated_point": _view_rated_point,
     "mechanical_run": _view_mrt_log,

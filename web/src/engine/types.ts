@@ -487,3 +487,56 @@ export interface ExplorerView {
   span: [number, number] | null;
   readout: { q: number | null; rows: ExplorerReadoutRow[] };
 }
+
+/** `point` view (after evaluate): the wired Fluid nodes. */
+export interface PointView {
+  fluids: string[];
+  choice: string;
+}
+
+/** Capacity (m³/h) against head (m). */
+export interface HeadCurve {
+  q: number[];
+  head: number[];
+}
+
+/** Points and polynomial of one curve of the `trim` view (canonical units). */
+export interface CurveSeries {
+  points: SeriesBlock;
+  poly: SeriesBlock;
+}
+
+/** `trim` view (after evaluate; `{}` while the node has no result). */
+export interface TrimView {
+  pump_tag: string;
+  /** "D = … mm (reference … mm) · trim … %", formatted in Python */
+  result_text: string;
+  notes: string[];
+  rated: { q: number; head: number };
+  reference: CurveSeries;
+  trimmed: CurveSeries;
+  before_after: Array<{ measured: BeforeAfterRow; corrected: BeforeAfterRow }>;
+}
+
+/** `system_curve` view: the fluid keys are always present, the rest after a result. */
+export interface SystemCurveView {
+  fluids: string[];
+  choice: string;
+  curve?: HeadCurve;
+  /** the two given points ("two_points" mode) */
+  points?: HeadCurve | null;
+}
+
+/** `operating_point` view (after evaluate; `{}` while the node has no result). */
+export interface OperatingPointView {
+  pump_tag: string;
+  system_name: string;
+  extrapolated: boolean;
+  point: { q: number; head: number; power: number | null; eff: number | null };
+  data: HeadCurve;
+  /** pump curve over the tested range */
+  pump: HeadCurve;
+  /** pump curve over the whole search range */
+  extended: HeadCurve;
+  system: HeadCurve;
+}

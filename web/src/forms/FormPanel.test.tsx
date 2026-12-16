@@ -93,6 +93,10 @@ describe("FormPanel", () => {
     ["mechanical_run_check", /awaiting a log/],
     ["markdown_note", "Markdown"],
     ["report_export", "Language"],
+    ["point", "Head source"],
+    ["trim", "Target diameter"],
+    ["system_curve", "Name"],
+    ["operating_point", "Pump head curve"],
   ])("routes %s to its form", async (kind, marker) => {
     show(kind);
     expect(
