@@ -20,8 +20,8 @@ leaves the machine.  It is built from the `web/` folder and described by the pro
 
 - **Witness flow:** Rated Point, Fluid, Test Points, Speed correction, Curve fit,
   Performance plot, Performance Explorer, Compliance, NPSH, MRT Log, MRT Check, Report
-  Export and Note.  The Explorer form compares models on three synced panes and has a
-  readout table.  Other node kinds open and evaluate, but say "Edit this node in the
+  Export, Note, Point, Impeller Trim, System Curve and Operating Point.  The Explorer form compares models on three synced panes and has a
+  readout table.  Pump Selection opens and evaluates, but says "Edit this node in the
   desktop app."
 - **Reports:** Word (`.docx`), HTML and the API 610 test data summary (`.xlsx`) are
   exported in the browser from the Report Export form.  **Print to PDF** opens the HTML

@@ -38,6 +38,10 @@ WITNESS = {
     "report_export",
     "markdown_note",
     "explore_plot",
+    "point",
+    "trim",
+    "system_curve",
+    "operating_point",
 }
 
 
@@ -912,3 +916,207 @@ def test_explore_plot_idle_node_has_no_view():
     out = webapi.evaluate(doc)
     assert out["nodes"]["x"]["view"] == {}
     assert out["errors"] == []
+
+
+# ------------------------------------ point, trim, system curve, operating point
+def _new_node(node_id, kind, **patch):
+    rt = webapi.decode_settings(kind, webapi.default_settings(kind))
+    rt.update(patch)
+    return {
+        "id": node_id,
+        "kind": kind,
+        "x": 0,
+        "y": 0,
+        "settings": webapi.encode_settings(kind, rt),
+    }
+
+
+def _new_edge(src, src_port, dst, dst_port):
+    return {
+        "src_node": src,
+        "src_port": src_port,
+        "dst_node": dst,
+        "dst_port": dst_port,
+    }
+
+
+def _new_doc(nodes, edges=()):
+    return {"meta": {"schema_version": 2}, "nodes": list(nodes), "edges": list(edges)}
+
+
+def _strict(view):
+    assert json.loads(json.dumps(view, allow_nan=False)) == view
+    assert "error" not in view
+    return view
+
+
+def test_point_view_lists_the_wired_fluids():
+    doc = _new_doc(
+        [
+            _new_node("w", "fluid", source="water", name="Test water"),
+            _new_node("p", "point", mode="pressures"),
+        ],
+        [_new_edge("w", "FluidSpec", "p", "FluidSpec")],
+    )
+    node = webapi.evaluate(doc)["nodes"]["p"]
+    assert node["state"] == "ok", node["status"]
+    assert _strict(node["view"]) == {"fluids": ["Test water"], "choice": "Test water"}
+
+
+@pytest.mark.parametrize(
+    "patch, state",
+    [({}, "ok"), ({"mode": "pressures"}, "invalid"), ({"q": -1.0}, "invalid")],
+)
+def test_point_view_without_a_fluid(patch, state):
+    node = webapi.evaluate(_new_doc([_new_node("p", "point", **patch)]))["nodes"]["p"]
+    assert node["state"] == state, node["status"]
+    assert _strict(node["view"]) == {"fluids": [], "choice": "__default__"}
+
+
+def test_trim_view_has_reference_and_trimmed_curves(doc_a):
+    stored = next(n for n in doc_a["nodes"] if n["kind"] == "rated_point")
+    rated = webapi.decode_settings("rated_point", stored["settings"])
+
+    def patch(rt):
+        rt.update(
+            {
+                "mode": "target",
+                "d_target": 0.98 * rated["d_imp"],
+                "d_target_unit": rated["d_imp_unit"],
+            }
+        )
+
+    _, nodes = _web_edit(doc_a, "trim_a", patch)
+    assert nodes["trim_a"]["state"] == "ok", nodes["trim_a"]["status"]
+    view = _strict(nodes["trim_a"]["view"])
+    ref, cut = view["reference"], view["trimmed"]
+    assert len(cut["poly"]["q"]) == len(cut["poly"]["head"]) > 10
+    assert max(cut["points"]["q"]) == pytest.approx(0.98 * max(ref["points"]["q"]))
+    assert max(cut["points"]["head"]) == pytest.approx(
+        0.98**2 * max(ref["points"]["head"])
+    )
+    assert view["result_text"].startswith("D = ")
+    assert view["before_after"] and view["rated"]["q"] == pytest.approx(9.8)
+
+
+def test_trim_view_idle_and_invalid(doc_a):
+    out = webapi.evaluate(_new_doc([_new_node("t", "trim")]))["nodes"]["t"]
+    assert out["state"] == "idle" and out["view"] == {}
+
+    _, nodes = _web_edit(
+        doc_a, "trim_a", lambda rt: rt.update({"mode": "target", "d_target": 0.0})
+    )
+    assert nodes["trim_a"]["state"] == "invalid" and nodes["trim_a"]["view"] == {}
+
+
+def test_system_curve_view_samples_each_mode():
+    def view_of(**patch):
+        doc = _new_doc([_new_node("s", "system_curve", **patch)])
+        node = webapi.evaluate(doc)["nodes"]["s"]
+        assert node["state"] == "ok", node["status"]
+        return _strict(node["view"])
+
+    static = view_of()
+    assert static["curve"]["q"][0] == 0 and static["curve"]["head"][0] == 20
+    assert len(static["curve"]["q"]) == len(static["curve"]["head"]) > 10
+    assert static["points"] is None
+
+    two = view_of(mode="two_points")
+    assert two["points"] == {"q": [100.0, 300.0], "head": [21.0, 29.0]}
+    assert two["curve"]["q"][-1] == pytest.approx(375.0)
+
+    pipe = view_of(mode="pipe")
+    assert pipe["curve"]["head"][-1] > pipe["curve"]["head"][0]
+
+
+def test_system_curve_view_fluid_and_invalid_state():
+    doc = _new_doc(
+        [
+            _new_node("w", "fluid", source="water", name="Test water"),
+            _new_node("s", "system_curve", mode="pipe"),
+        ],
+        [_new_edge("w", "FluidSpec", "s", "FluidSpec")],
+    )
+    view = webapi.evaluate(doc)["nodes"]["s"]["view"]
+    assert view["fluids"] == [view["choice"]] == ["Test water"]
+
+    bad = _new_doc([_new_node("s", "system_curve", mode="two_points", q2=100.0)])
+    node = webapi.evaluate(bad)["nodes"]["s"]
+    assert node["state"] == "invalid"
+    assert node["view"] == {"fluids": [], "choice": "__default__"}
+
+
+def _with_operating_point(doc_a, result_a, method="poly", static=None):
+    fit = result_a["nodes"]["fit_a"]["view"]["poly"]
+    i = len(fit["q"]) // 2
+    q, h = fit["q"][i], fit["head"][i]
+    doc = json.loads(json.dumps(doc_a))
+    doc["nodes"].append(
+        _new_node(
+            "sys",
+            "system_curve",
+            static=h / 2 if static is None else static,
+            k=(h / 2) / q**2,
+        )
+    )
+    doc["nodes"].append(_new_node("op", "operating_point", method=method))
+    doc["edges"].append(_new_edge("fit_a", "FittedModel", "op", "FittedModel"))
+    doc["edges"].append(_new_edge("sys", "SystemCurveSpec", "op", "SystemCurveSpec"))
+    return webapi.evaluate(doc)["nodes"]["op"]
+
+
+@pytest.mark.parametrize("method", ["poly", "spline"])
+def test_operating_point_view_intersection_lies_on_both_curves(doc_a, result_a, method):
+    node = _with_operating_point(doc_a, result_a, method)
+    assert node["state"] == "ok", node["status"]
+    view = _strict(node["view"])
+    point = view["point"]
+    assert view["extrapolated"] is False
+    for key in ("extended", "system"):
+        i = view[key]["q"].index(point["q"])
+        assert view[key]["head"][i] == pytest.approx(point["head"], abs=1e-3)
+    assert min(view["pump"]["q"]) == pytest.approx(min(view["data"]["q"]))
+    assert max(view["pump"]["q"]) == pytest.approx(max(view["data"]["q"]))
+
+
+def test_operating_point_view_idle_and_invalid(doc_a, result_a):
+    out = webapi.evaluate(_new_doc([_new_node("op", "operating_point")]))
+    assert out["nodes"]["op"]["state"] == "idle"
+    assert out["nodes"]["op"]["view"] == {}
+
+    node = _with_operating_point(doc_a, result_a, static=1.0e5)
+    assert node["state"] == "invalid" and node["view"] == {}
+
+
+_NO_QT_VIEWS = """
+import sys
+
+class _Block:
+    def find_spec(self, name, path=None, target=None):
+        if name.split(".")[0] in ("PySide6", "shiboken6", "pyqtgraph"):
+            raise ImportError("blocked: " + name)
+        return None
+
+sys.meta_path.insert(0, _Block())
+import json
+from pumpflow import webapi
+
+out = webapi.evaluate(json.loads(sys.argv[1]))
+assert not [m for m in sys.modules if m.split(".")[0] in ("PySide6", "pyqtgraph")]
+assert not [n for n in out["nodes"].values() if "error" in n["view"]]
+print("ok")
+"""
+
+
+def test_new_form_views_need_no_qt():
+    kinds = ("point", "trim", "system_curve", "operating_point")
+    doc = _new_doc([_new_node(k, k) for k in kinds])
+    proc = subprocess.run(
+        [sys.executable, "-c", _NO_QT_VIEWS, json.dumps(doc)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout.strip() == "ok"

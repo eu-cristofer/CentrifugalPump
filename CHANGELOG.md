@@ -17,6 +17,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Web: **Point**, **Impeller Trim**, **System Curve** and **Operating Point** can be edited
+  in the browser, with their charts (010 sprint 2).
 - Web: a **Docs** link in the top bar opens the documentation site (010 sprint 1).
 - Web: the performance charts have **Reset zoom** and **Save PNG**, one image of all panes
   named after the pump tag (010 sprint 1).

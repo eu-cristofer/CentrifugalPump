@@ -32,15 +32,19 @@ import MrtCheckForm from "./MrtCheckForm";
 import MrtLogForm from "./MrtLogForm";
 import NoteForm from "./NoteForm";
 import NpshForm from "./NpshForm";
+import OperatingPointForm from "./OperatingPointForm";
 import PerformancePlotForm from "./PerformancePlotForm";
+import PointForm from "./PointForm";
+import SystemCurveForm from "./SystemCurveForm";
+import TrimForm from "./TrimForm";
 import RatedPointForm from "./RatedPointForm";
 import ReportExportForm from "./ReportExportForm";
 import type { FormProps } from "./forms.types";
 import TestPointsForm from "./TestPointsForm";
 import "./forms.css";
 
-/** Kinds with a web form (the 12 witness kinds and the Performance Explorer; the rest say
- * "Edit this node in the desktop app."). */
+/** Kinds with a web form (the 12 witness kinds, the Performance Explorer, Point, Impeller
+ * Trim, System Curve and Operating Point; the rest say "Edit this node in the desktop app."). */
 export const FORMS: Record<string, ComponentType<FormProps>> = {
   rated_point: RatedPointForm,
   fluid: FluidForm,
@@ -55,6 +59,10 @@ export const FORMS: Record<string, ComponentType<FormProps>> = {
   mechanical_run_check: MrtCheckForm,
   markdown_note: NoteForm,
   report_export: ReportExportForm,
+  point: PointForm,
+  trim: TrimForm,
+  system_curve: SystemCurveForm,
+  operating_point: OperatingPointForm,
 };
 
 const KEY_STEP = 16;

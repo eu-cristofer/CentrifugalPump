@@ -626,11 +626,19 @@ The browser version runs the same Python (`pump` and the node logic) in Pyodide.
 section lists only what differs from the desktop workbench.  Build, serve and install are
 in [`docs/web.md`](web.md); the design is in [ADR 0013](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/adr/0013-web-version-pyodide.md).
 
-- **Scope.** Thirteen kinds have a form: Rated Point, Fluid, Test Points, Speed
+- **Scope.** Seventeen kinds have a form: Rated Point, Fluid, Test Points, Speed
   correction, Curve fit, Performance plot, Performance Explorer, Compliance, NPSH, MRT
-  Log, MRT Check, Report Export and Note.  The other kinds (Point, Trim, System Curve,
-  Operating Point, Pump Selection) open and evaluate, and show "Edit this node in the
-  desktop app".
+  Log, MRT Check, Report Export, Note, Point, Impeller Trim, System Curve and Operating
+  Point.  Pump Selection opens and evaluates, and shows "Edit this node in the desktop
+  app".
+- **Analysis forms.** Point, Impeller Trim, System Curve and Operating Point have the
+  fields, modes and messages of the desktop windows and write the same settings.  Trim
+  charts reference (dashed, hollow points) against trimmed H, P and η above the
+  before/after table; System Curve charts the curve (and the two given points);
+  Operating Point charts the pump curve (dashed beyond the tested range), the system
+  curve and their intersection.  The values come from `webapi`.  The System Curve's
+  plotted flow range is chosen there: 1.25 × the larger given flow (two points), the
+  flow at 3 m/s (pipe) or where friction equals the static head (static + k).
 - **Layout.** Double-clicking a node opens its form in a **side panel**, not a window.
   Under 900 px wide the panel takes the full screen.  Under 700 px the toolbox collapses.
   Wider than that, the panel can be resized: drag the handle on its left edge, or focus
@@ -653,7 +661,8 @@ in [`docs/web.md`](web.md); the design is in [ADR 0013](https://github.com/eu-cr
   unit; the table below lists, per curve, Q, H, P, η and ΔH, ΔP, Δη in % against the
   first wired model (a dash on the first row).  The values come from `webapi` (view
   `explore_plot`).
-- **Charts.** The Performance plot, Curve fit and Explorer chart stacks have **Reset zoom**
+- **Charts.** The Performance plot, Curve fit, Explorer, Trim, System Curve and Operating Point
+  charts have **Reset zoom**
   (full capacity range on every pane) and **Save PNG** (the panes in one image with the
   visible series in a legend, named after the pump tag).  The NPSH chart has neither.
 - **Undo.** Edits of the same settings of one node that follow each other within 2 s are
