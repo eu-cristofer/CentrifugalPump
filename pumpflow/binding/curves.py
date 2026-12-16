@@ -149,9 +149,7 @@ def entered_values_note(entries) -> str:
         f"{'—' if computed is None else _nf(computed, '.2f')})"
         for n, name, entered, computed, unit in entries
     ]
-    return (
-        "Entered values override the computed ones: " + "; ".join(parts) + "."
-    )
+    return "Entered values override the computed ones: " + "; ".join(parts) + "."
 
 
 def row_efficiency(row, head: Q_, density: Optional[Q_] = None) -> Optional[Q_]:
