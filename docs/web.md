@@ -10,7 +10,7 @@ The web version of the PumpFlow workbench runs the same Python (`pump` and the
 `pumpflow` node logic) inside the browser through [Pyodide](https://pyodide.org/en/stable/), so the
 verdicts are the desktop's verdicts.  Nothing is computed in JavaScript, and nothing
 leaves the machine.  It is built from the `web/` folder and described by the project
-[002_web](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/changes/002_web/README.md).
+[002_web](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/archive/2026-12-16_002_web/README.md).
 
 ## Scope
 

@@ -1,6 +1,6 @@
 # Plan Evaluation: Web Version
 
-> **Note:** Superseded by [docs/changes/002_web](../docs/changes/002_web/README.md) (2026-11-20): no server; the Python engine runs in the browser (Pyodide), offline.
+> **Note:** Superseded by [docs/archive/2026-12-16_002_web](../docs/archive/2026-12-16_002_web/README.md) (2026-11-20): no server; the Python engine runs in the browser (Pyodide), offline.
 
 ## Executive Summary
 

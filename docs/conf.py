@@ -38,7 +38,7 @@ extensions = [
 templates_path = ["_templates"]
 # docs/README.md is the human doc hub; index.rst is the Sphinx landing page, so
 # keep the hub out of the rendered site to avoid a duplicate, orphaned page.
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "README.md", "changes/002_web/*", "changes/003_public-split/*", "changes/005_documentation-refresh/*",
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "README.md", "archive/2026-12-16_002_web/*", "changes/003_public-split/*", "changes/005_documentation-refresh/*",
     "changes/006_pump-type-visual-guide/*", "changes/007_api610-pump-type-schematics/*",
     # Project history stays in the repository, not on the site.
     "changes/NEXT_STEPS.md", "archive/2026-12-16_001_masterpiece/*", "adr/*", "sprints/*",

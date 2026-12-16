@@ -30,7 +30,7 @@ https://<owner>.github.io/CentrifugalPump/app/   the web app (installable, offli
 - `.readthedocs.yaml` — removed (docs live on Pages).
 - `docs/web.md` — the public address, the sub-path build (`PUMPFLOW_BASE`), and that
   local serving is unchanged.
-- `docs/changes/002_web/MOTIVATION.md` — "Open decisions: hosting" becomes a decision:
+- `docs/archive/2026-12-16_002_web/MOTIVATION.md` — "Open decisions: hosting" becomes a decision:
   GitHub Pages, 2026-11-23 (link to this project).
 - `docs/changes/NEXT_STEPS.md` — hosting item closed.
 
