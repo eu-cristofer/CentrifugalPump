@@ -426,8 +426,9 @@ def _has_shaft_probes(branch) -> bool:
 
 
 def _shaft_location(channel) -> str:
-    """"DE" or "NDE" of a shaft channel from its name ("Shaft NDE X"); a
-    result carries no location, and a name without a mark counts as DE."""
+    """The bearing ("DE" or "NDE") of a shaft channel, from its name
+    ("Shaft NDE X"): a result carries no location, and a name without a mark
+    counts as DE."""
     loc = str(getattr(channel, "location", "") or "").upper()
     if loc in ("DE", "NDE"):
         return loc
