@@ -11,6 +11,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Acceptance criteria: API 610 shaft-displacement limits per edition and pump family
+  (8th Tables 2-5 / 2-6, 11th / 12th Tables 8 / 9; 10th unverified), from the rated
+  speed, rounded to two significant figures and capped (008 sprint 2).
 - MRT Log: shaft-displacement channels (proximity probes X/Y at DE and NDE,
   peak-to-peak, µm or mil) in desktop and web, with their own plot panel; the Annex M
   summary prints its shaft rows when probes were logged (008 sprint 1).

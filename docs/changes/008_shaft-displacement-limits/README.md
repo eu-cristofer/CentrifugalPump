@@ -41,5 +41,5 @@ Registration authorizes sprint 0 only; a later `next`/`run` authorizes implement
 ## Tracker
 
 - [x] [Sprint 1 — Shaft-displacement channels](sprint-1.md) — done 2026-12-15
-- [ ] [Sprint 2 — Edition limits: data and library](sprint-2.md)
+- [x] [Sprint 2 — Edition limits: data and library](sprint-2.md) — done 2026-12-15
 - [ ] [Sprint 3 — Apply the limits in the MRT Check and Annex M; docs and verification](sprint-3.md)

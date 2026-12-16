@@ -86,6 +86,15 @@ outside_por_increase = 0.30
 source = "API 610 8th ed. Table 2-5 (overhung and between-bearings pumps, bearing housing): overall 3.0 mm/s RMS, discrete 2.0 mm/s RMS; Table 2-6 (vertically suspended, thrust bearing housing or motor mounting flange): overall 5.0 mm/s RMS, discrete 3.4 mm/s RMS; +30 % outside the preferred operating region within the allowable region; RMS only (2.8.3.7 note). Locations: Figures 2-8A / 2-8B. No high-speed allowance in this edition."
 verified = true
 
+# Shaft displacement (peak-to-peak, probe provisions): Table 2-5 (OH, BB) / Table 2-6 (VS).
+[editions."8".vibration.shaft]
+oh_bb_k = 5.2e6
+oh_bb_cap = "50 micrometer"
+vs_k = 6.5e6
+vs_cap = "100 micrometer"
+source = "API 610 8th ed. Table 2-5 (overhung and between-bearings pumps): shaft peak-to-peak displacement (5.2e6 / n)^0.5 µm, not to exceed 50 µm; Table 2-6 (vertically suspended pumps): (6.5e6 / n)^0.5 µm, not to exceed 100 µm; n in r/min, k in µm² r/min; peak-to-peak in µm (2.8.3.5); values calculated from the basic limits are rounded to two significant figures. The 8th edition has no high-speed allowance, so the formula applies at every speed. Not applied here: discrete-frequency displacement limits, the +30 % outside the preferred operating region, runout subtraction."
+verified = true
+
 [editions."8".selection]
 por_min = 0.70
 por_max = 1.20
@@ -136,6 +145,15 @@ vs_overall = "5.0 mm/s"
 vs_filtered = "3.4 mm/s"
 outside_por_increase = 0.30
 source = "Taken from the 8th/11th/12th editions (identical values); 10th-edition text not consulted."
+verified = false
+
+# Shaft displacement: 11th-edition values (Tables 8 / 9); 10th-edition text not consulted.
+[editions."10".vibration.shaft]
+oh_bb_k = 5.2e6
+oh_bb_cap = "50 micrometer"
+vs_k = 6.2e6
+vs_cap = "100 micrometer"
+source = "11th-edition values; 10th-edition text not consulted. Table 8 (OH, BB): (5.2e6 / n)^0.5 µm, not to exceed 50 µm; Table 9 (VS): (6.2e6 / n)^0.5 µm, not to exceed 100 µm; peak-to-peak; rounded to two significant figures; applied at every speed. Not applied here: discrete-frequency displacement limits, the +30 % outside the preferred operating region, runout subtraction."
 verified = false
 
 [editions."10".selection]
@@ -218,6 +236,15 @@ power_exponent = 0.21
 discrete_ratio = 0.67
 source = "API 610 11th ed. Figure 34: v_u = 3.0 (n/3600)^0.30 (P/300)^0.21 mm/s RMS, limited to 4.5 mm/s; P = power at BEP of the rated impeller, relative density 1.0, per stage (P <= 300 kW uses 300; the result is kept between 3.0 and 4.5 mm/s: the figure's 'transition from 3.0 to 4.5 mm/s'; rounded to two significant figures); discrete frequencies v_f < 0.67 v_u (Note 2). The exponents are illegible in the local text conversion: 0.30 and 0.21 are reconstructed and cross-checked against the figure's curve positions (P >= 3000 kW reaches 4.5 mm/s near 2 800 r/min, P <= 300 kW near 13 900 r/min). Confirm against the printed figure."
 verified = false
+
+# Shaft displacement (peak-to-peak, probe provisions): Table 8 (OH, BB) / Table 9 (VS).
+[editions."11".vibration.shaft]
+oh_bb_k = 5.2e6
+oh_bb_cap = "50 micrometer"
+vs_k = 6.2e6
+vs_cap = "100 micrometer"
+source = "API 610 11th ed. Table 8 (OH and BB): shaft peak-to-peak displacement (5.2e6 / n)^0.5 µm, not to exceed 50 µm; Table 9 (VS): (6.2e6 / n)^0.5 µm, not to exceed 100 µm; n in r/min, k in µm² r/min; peak-to-peak (6.9.3.5); rounded to two significant figures. Figure 34 is a bearing-housing limit, so the shaft formula applies at every speed. The printed VS coefficient 6.2e6 differs from its (10 000/n)^0.5 mils form (= 6.45e6 µm² r/min); the printed SI value is used. Not applied here: discrete-frequency displacement limits, the +30 % outside the preferred operating region, runout subtraction."
+verified = true
 
 [editions."11".selection]
 por_min = 0.70
@@ -316,6 +343,15 @@ power_exponent = 0.21
 discrete_ratio = 0.67
 source = "API 610 12th ed. Figure 35: v_u = 3.0 (n/3600)^0.30 (P/300)^0.21 mm/s RMS, limited to 4.5 mm/s; P = power at BEP of the rated impeller, relative density 1.0, per stage (P <= 300 kW uses 300; the result is kept between 3.0 and 4.5 mm/s: the figure's 'transition from 3.0 to 4.5 mm/s'; rounded to two significant figures); discrete frequencies v_f < 0.67 v_u (Note 2). The exponents are illegible in the local text conversion: 0.30 and 0.21 are reconstructed and cross-checked against the figure's curve positions (P >= 3000 kW reaches 4.5 mm/s near 2 800 r/min, P <= 300 kW near 13 900 r/min). Confirm against the printed figure."
 verified = false
+
+# Shaft displacement (peak-to-peak, X and Y): Table 8 (OH, BB) / Table 9 (VS).
+[editions."12".vibration.shaft]
+oh_bb_k = 5.2e6
+oh_bb_cap = "50 micrometer"
+vs_k = 6.2e6
+vs_cap = "100 micrometer"
+source = "API 610 12th ed. Table 8 (OH and BB): shaft peak-to-peak displacement (5.2e6 / n)^0.5 µm, not to exceed 50 µm; Table 9 (VS): (6.2e6 / n)^0.5 µm, not to exceed 100 µm; n in r/min, k in µm² r/min; peak-to-peak (6.9.4.5), X and Y (6.9.4.2 b); rounded to two significant figures. Figure 35 is a bearing-housing limit, so the shaft formula applies at every speed. The printed VS coefficient 6.2e6 differs from its (10 000/n)^0.5 mils form (= 6.45e6 µm² r/min); the printed SI value is used. Not applied here: discrete-frequency displacement limits, the +30 % outside the preferred operating region, runout subtraction."
+verified = true
 
 [editions."12".selection]
 por_min = 0.70

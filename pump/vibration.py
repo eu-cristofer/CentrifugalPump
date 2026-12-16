@@ -42,6 +42,7 @@ __all__ = [
     "vibration_keys",
     "location_of_key",
     "HighSpeedRule",
+    "ShaftDisplacementRule",
     "plot_high_speed_chart",
 ]
 
@@ -310,6 +311,89 @@ class HighSpeedRule:
             speed_exponent=float(table.get("speed_exponent", 0.30)),
             power_exponent=float(table.get("power_exponent", 0.21)),
             discrete_ratio=float(table.get("discrete_ratio", 0.67)),
+            source=str(table.get("source", "")),
+            verified=bool(table.get("verified", False)),
+        )
+
+
+@dataclass(frozen=True)
+class ShaftDisplacementRule:
+    """
+    Shaft peak-to-peak displacement limit (API 610 8th ed. Tables 2-5 / 2-6;
+    11th/12th ed. Tables 8 / 9).
+
+    ``limit = min(two_significant(sqrt(k / n)), cap)`` in micrometres, with
+    ``n`` the rated speed in r/min and ``k`` in µm² r/min.  Overhung and
+    between-bearings pumps use ``oh_bb_k`` / ``oh_bb_cap``, vertically
+    suspended pumps ``vs_k`` / ``vs_cap``.  The shaft formula applies at every
+    speed (the high-energy allowance figure is a bearing-housing limit).
+
+    Examples
+    --------
+    >>> from pump.utilities.unit_conversion import Q_
+    >>> rule = ShaftDisplacementRule(
+    ...     oh_bb_k=5.2e6, oh_bb_cap=Q_(50, "micrometer"),
+    ...     vs_k=6.2e6, vs_cap=Q_(100, "micrometer"))
+    >>> rule.limit("OH2", Q_(2980, "rpm"))["limit"].to("micrometer").magnitude
+    42.0
+    >>> rule.limit("OH2", Q_(1480, "rpm"))["limit"].to("micrometer").magnitude
+    50.0
+    >>> rule.limit("VS6", Q_(1780, "rpm"))["limit"].to("micrometer").magnitude
+    59.0
+    >>> rule.limit("OH2") is None
+    True
+    """
+
+    oh_bb_k: float
+    oh_bb_cap: Any  # Q_ length
+    vs_k: float
+    vs_cap: Any  # Q_ length
+    source: str = ""
+    verified: bool = False
+
+    def limit(self, pump_type: Optional[str] = None, speed=None) -> Optional[dict]:
+        """
+        ``{"limit": Q_ (micrometer), "basis": str}`` for a pump type (OH/BB if
+        unset) at the rated speed; ``None`` when the speed is missing or not
+        positive.
+        """
+        from math import sqrt
+
+        from .utilities.unit_conversion import Q_
+
+        if speed is None:
+            return None
+        n = float(speed.to("rpm").magnitude)
+        if not n > 0:
+            return None
+        vs = limit_group(pump_type) == "vs"
+        k = self.vs_k if vs else self.oh_bb_k
+        cap = self.vs_cap if vs else self.oh_bb_cap
+        cap_um = float(cap.to("micrometer").magnitude)
+        value = _two_significant(sqrt(k / n))
+        basis = (
+            "Table 9 / 2-6 shaft (VS)" if vs else "Table 8 / 2-5 shaft (OH, BB)"
+        ) + f", {_nf(n, '.0f')} r/min"
+        if value > cap_um:
+            basis += f", capped at {_nf(cap_um, '.0f')} µm"
+        return {"limit": Q_(min(value, cap_um), "micrometer"), "basis": basis}
+
+    @classmethod
+    def from_table(cls, table) -> Optional["ShaftDisplacementRule"]:
+        """The rule of a ``[vibration.shaft]`` table (``None`` if absent)."""
+        if not table:
+            return None
+        from .utilities.unit_conversion import Q_
+
+        def q(key):
+            number, unit = str(table[key]).split(None, 1)
+            return Q_(float(number), unit.strip())
+
+        return cls(
+            oh_bb_k=float(table["oh_bb_k"]),
+            oh_bb_cap=q("oh_bb_cap"),
+            vs_k=float(table["vs_k"]),
+            vs_cap=q("vs_cap"),
             source=str(table.get("source", "")),
             verified=bool(table.get("verified", False)),
         )
