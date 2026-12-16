@@ -1,6 +1,6 @@
 # Next steps (after 001_masterpiece)
 
-Recorded 2026-11-15. Project [001_masterpiece](001_masterpiece/README.md) is complete (14/14 sprints, `Status: ready to archive`) on branch `feat/masterpiece`. This file lists what remains, in priority order. Tick items as they are done.
+Recorded 2026-11-15. Project [001_masterpiece](../archive/2026-12-16_001_masterpiece/README.md) is complete (14/14 sprints, `Status: ready to archive`) on branch `feat/masterpiece`. This file lists what remains, in priority order. Tick items as they are done.
 
 ## 0. Public split cutover (owner, 003_public-split)
 Cutover done 2026-11-24. Still open: pushing the local `main` to the archive, and the last item.

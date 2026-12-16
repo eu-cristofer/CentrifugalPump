@@ -4,7 +4,7 @@ Build on the completed visual guide with original subtype-specific engineering s
 
 Status: ready to archive · Approved: 2026-12-03 · Branch: feat/api610-pump-type-schematics
 
-Baseline: `f6768ff`, parent `feat/pump-type-visual-guide`. The highest active/archive number found is 006. Keep [006](../006_pump-type-visual-guide/README.md) and its completed tracker/evidence unchanged. See [MOTIVATION.md](MOTIVATION.md).
+Baseline: `f6768ff`, parent `feat/pump-type-visual-guide`. The highest active/archive number found is 006. Keep [006](../2026-12-16_006_pump-type-visual-guide/README.md) and its completed tracker/evidence unchanged. See [MOTIVATION.md](MOTIVATION.md).
 
 # 007_api610-pump-type-schematics — Loop Protocol
 
