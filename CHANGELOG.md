@@ -9,6 +9,12 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Fixed
+
+- Leak scan: a plain-word entry is matched only as written, so compiled code no longer
+  raises false alarms that stopped the site from publishing.  Entries with a digit or a
+  separator still match without separators.
+
 ### Added
 
 - Web: a **Docs** link in the top bar opens the documentation site (010 sprint 1).

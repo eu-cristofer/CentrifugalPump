@@ -55,6 +55,16 @@ def test_separator_free_spellings_match():
         assert leak.scan_text(f"ref {spelling} here", WORDS) == [(1, "X-1234")]
 
 
+def test_plain_words_match_only_as_written():
+    assert leak.scan_text("var a = glo.bex_fn(glo bex)", WORDS) == []
+    assert leak.scan_text("the GLOBEX-built pump", WORDS) == [(1, "Globex")]
+
+
+def test_entries_with_a_separator_or_digit_match_without_it():
+    assert leak.scan_text("acmeworks", ["Acme Works"]) == [(1, "Acme Works")]
+    assert leak.scan_text("tag ab.12", ["AB12"]) == [(1, "AB12")]
+
+
 def test_short_entries_do_not_use_squashed_matching():
     assert leak.scan_text("code a1 here", ["A-1"]) == []
     assert leak.scan_text("code A-1 here", ["A-1"]) == [(1, "A-1")]

@@ -5,9 +5,11 @@ Usage::
     python tools/leak_scan.py --words WORDLIST [PATH...] [--git-range A..B]
 
 The word list has one entry per line (``#`` comments and blank lines ignored).
-Matching is case-insensitive and also ignores ``-``, ``_``, ``.`` and spaces
-(entry ``X-1234`` also matches ``x1234``).  Only the matched entry is ever
-printed, never the surrounding text.  Exit 0 = clean, 1 = hit, 2 = usage error.
+Matching is case-insensitive.  An entry holding a digit or one of ``-``, ``_``,
+``.`` and space (a tag or document number) also matches without them (entry
+``X-1234`` also matches ``x1234``); a plain word matches only as written, since
+ignoring them would find it in compiled code such as ``r.nesting``.  Only the
+matched entry is ever printed, never the surrounding text.  Exit 0 = clean, 1 = hit, 2 = usage error.
 """
 
 from __future__ import annotations
@@ -25,6 +27,7 @@ ZIP_SUFFIXES = frozenset({".docx", ".xlsx", ".pptx"})
 SKIP_NAMES = frozenset({".git", "node_modules", "__pycache__"})
 _TAGS = re.compile(r"<[^>]+>")
 _SEPARATORS = re.compile(r"[-_. ]")
+_CODE_LIKE = re.compile(r"[-_. 0-9]")
 _ZERO_SHA = re.compile(r"^0+$")
 
 
@@ -45,7 +48,10 @@ def load_words(path: str | Path) -> list[str]:
 
 def scan_text(text: str, words: list[str]) -> list[tuple[int, str]]:
     """Return ``(line_number, entry)`` for each entry found on each line."""
-    prepared = [(w, w.lower(), squash(w)) for w in words]
+    # an empty squashed form switches separator-free matching off
+    prepared = [
+        (w, w.lower(), squash(w) if _CODE_LIKE.search(w) else "") for w in words
+    ]
     hits: list[tuple[int, str]] = []
     for no, line in enumerate(text.splitlines(), 1):
         low = line.lower()
