@@ -6,7 +6,7 @@
 - **Related:** [ADR 0002](0002-fix-pint-nameerror-in-units-core.md),
   [multi-unit philosophy](../multi-unit-philosophy.md),
   [UI_SPEC §10.2](../UI_SPEC.md), sprint 2b and sprint 3 of
-  [001_masterpiece](../changes/001_masterpiece/README.md)
+  [001_masterpiece](../archive/2026-12-16_001_masterpiece/README.md)
 
 ## Context
 

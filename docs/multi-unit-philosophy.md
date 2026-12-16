@@ -63,7 +63,7 @@ canonical unit. The shipped examples and the persistence round-trip test
 
 ## Pint end to end (001_masterpiece)
 
-Project [001_masterpiece](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/changes/001_masterpiece/README.md) extended the philosophy above
+Project [001_masterpiece](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/archive/2026-12-16_001_masterpiece/README.md) extended the philosophy above
 from "normalise at the node boundary" to "a Pint quantity everywhere". The rules that now
 hold:
 

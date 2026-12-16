@@ -30,7 +30,7 @@ QT_QPA_PLATFORM=offscreen python -m pytest tests/test_pump_type_ui.py tests/test
 python -m black --check tests/test_pump_type_ui.py
 python -m mypy pump --ignore-missing-imports
 python -m build
-python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt pumpflow/nodes/rated_point.py pumpflow/nodes/test_points.py tests/test_pump_type_ui.py tests/test_persistence_roundtrip.py docs/changes/006_pump-type-visual-guide
+python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt pumpflow/nodes/rated_point.py pumpflow/nodes/test_points.py tests/test_pump_type_ui.py tests/test_persistence_roundtrip.py docs/archive/2026-12-16_006_pump-type-visual-guide
 git diff --check
 ```
 

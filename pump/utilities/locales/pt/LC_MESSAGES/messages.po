@@ -452,6 +452,9 @@ msgstr "Filtrado"
 msgid "Shaft displacement"
 msgstr "Deslocamento do eixo"
 
+msgid "µm pk-pk"
+msgstr "µm pico a pico"
+
 msgid "All probes (mechanical run)"
 msgstr "Todos os sensores (teste mecânico)"
 

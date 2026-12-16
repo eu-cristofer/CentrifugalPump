@@ -241,7 +241,10 @@ def check_mechanical_run(
     (a ``{"delta": Q_, "window": Q_}`` dict is accepted instead of the tuple).
     Any override marks the criteria as unverified.  ``fitted`` (the pump's
     fitted curve) gives the BEP power used by the 11th/12th-edition high-speed
-    vibration rule; without it the rated power is used.  ``display_units``
+    vibration rule; without it the rated power is used.  The Rated Point speed
+    and pump type select the API 610 shaft-displacement limit for
+    ``shaft_displacement`` channels (an unverified edition limit makes the
+    criteria unverified); an override still wins.  ``display_units``
     (``{role: Pint unit}``) only changes the units of the trend plot, never
     the verdict.
     """
@@ -269,6 +272,16 @@ def check_mechanical_run(
             role_max["vibration_unfiltered"] = lim["overall"]
         if lim["filtered"] is not None:
             role_max["vibration_filtered"] = lim["filtered"]
+    # Shaft displacement (proximity probes): the Rated Point speed and pump type
+    # (none = OH/BB) select the edition limit; without a speed the channel stays
+    # information only.  A witness override below still wins.
+    shaft = getattr(full.vibration, "shaft", None)
+    speed = getattr(rated, "speed", None) if rated is not None else None
+    shaft_lim = None
+    if shaft is not None and speed is not None:
+        shaft_lim = shaft.limit(pump_type, speed)
+    if shaft_lim:
+        role_max["shaft_displacement"] = shaft_lim["limit"]
     role_max.update(ov.get("role_max") or {})
     stabilisation = dict(base.stabilisation or {})
     for role, spec in (ov.get("stabilisation") or {}).items():
@@ -283,14 +296,20 @@ def check_mechanical_run(
         or ov.get("stabilisation")
     )
     source = getattr(base, "source", "") or ""
+    if shaft_lim:
+        shaft_src = f"shaft displacement: {shaft_lim['basis']}"
+        source = (source + " | " if source else "") + shaft_src
     if overridden:
         source = (source + " | " if source else "") + "user overrides in the node"
+    verified = not overridden and bool(getattr(base, "verified", False))
+    if shaft_lim and not getattr(shaft, "verified", False):
+        verified = False
     criteria = MechanicalRunCriteria(
         min_duration=min_duration,
         role_max=role_max,
         stabilisation=stabilisation,
         source=source,
-        verified=False if overridden else bool(getattr(base, "verified", False)),
+        verified=verified,
         temperature=dict(getattr(base, "temperature", None) or {}),
     )
     result = MechanicalRunChecker(run_set.log, criteria).check()

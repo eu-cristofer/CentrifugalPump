@@ -415,6 +415,55 @@ def _annex_m_charts(
     return curve_png, points_png
 
 
+def _has_shaft_probes(branch) -> bool:
+    """Proximity probes were logged in the mechanical run: the summary then
+    prints its shaft-displacement rows (filled by :func:`_shaft_lines`)."""
+    mech = getattr(getattr(branch, "mechanical", None), "result", None)
+    return any(
+        c.role == "shaft_displacement" and c.max is not None
+        for c in getattr(mech, "channels", ()) or ()
+    )
+
+
+def _shaft_location(channel) -> str:
+    """The bearing ("DE" or "NDE") of a shaft channel, from its name
+    ("Shaft NDE X"): a result carries no location, and a name without a mark
+    counts as DE."""
+    loc = str(getattr(channel, "location", "") or "").upper()
+    if loc in ("DE", "NDE"):
+        return loc
+    words = str(getattr(channel, "name", "")).upper().replace("_", " ").split()
+    return "NDE" if "NDE" in words else "DE"
+
+
+def _shaft_lines(branch) -> tuple:
+    """Highest X / Y shaft displacement per bearing (µm pk-pk) and its limit,
+    as ``VibrationLine`` rows in DE, NDE order (empty without readings)."""
+    mech = getattr(getattr(branch, "mechanical", None), "result", None)
+    best: dict = {}
+    limits: dict = {}
+    for c in getattr(mech, "channels", ()) or ():
+        if c.role != "shaft_displacement" or c.max is None:
+            continue
+        loc = _shaft_location(c)
+        value = float(c.max.to("micrometer").magnitude)
+        best[loc] = max(value, best.get(loc, value))
+        lim = getattr(c, "limit", None)
+        if lim is not None:
+            lim_um = float(lim.to("micrometer").magnitude)
+            limits[loc] = min(lim_um, limits.get(loc, lim_um))
+    names = {"DE": "Drive end", "NDE": "Non-drive end"}
+    return tuple(
+        VibrationLine(
+            location=names[loc],
+            measure="Overall",
+            rated=(round(best[loc], 1), limits.get(loc)),
+        )
+        for loc in ("DE", "NDE")
+        if loc in best
+    )
+
+
 def _bearings(branch, settings: dict, translate: Translate) -> tuple:
     mech = getattr(getattr(branch, "mechanical", None), "result", None)
     oil = bearing = None
@@ -534,6 +583,8 @@ def test_data_summaries(
                 construction=construction,
                 vibration=vib_lines,
                 vibration_notes=vib_notes,
+                shaft_displacement=_has_shaft_probes(b),
+                shaft=_shaft_lines(b),
                 extra={
                     k: v
                     for k, v in (

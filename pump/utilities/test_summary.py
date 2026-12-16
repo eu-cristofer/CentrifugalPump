@@ -127,7 +127,8 @@ class TestDataSummary:
     construction: tuple = ()  # ((label msgid, stage 1, series stages), ...)
     vibration: tuple = ()  # VibrationLine, ...
     vibration_notes: tuple = ()  # already-translated sentences
-    shaft_displacement: bool = False  # proximity probes fitted (rows printed blank)
+    shaft_displacement: bool = False  # proximity probes fitted (prints the rows)
+    shaft: tuple = ()  # VibrationLine, µm pk-pk (max, limit); blank rows if empty
     bearings: tuple = ()  # ((label msgid, value text), ...)
     curve_png: Optional[bytes] = None
     notes: tuple = ()  # already-translated sentences
@@ -275,9 +276,18 @@ def _vib_rows(s: TestDataSummary, _: Translate) -> list:
             + [_num(x) for pair in (v.rated, v.por, v.aor) for x in pair]
         )
     if s.shaft_displacement:
+        by_key = {(v.location, v.measure): v for v in s.shaft}
         for loc in ("Drive end", "Non-drive end"):
             for m in ("Overall", "Filtered"):
-                rows.append([f"{_('Shaft displacement')}, {_(loc)}: {_(m)}"] + [""] * 6)
+                label = f"{_('Shaft displacement')}, {_(loc)}: {_(m)}"
+                if s.shaft:
+                    label += f" ({_('µm pk-pk')})"
+                cells = [""] * 6
+                line = by_key.get((loc, m))
+                if line is not None:
+                    cells[0] = _num(line.rated[0], 1)
+                    cells[1] = _num(line.rated[1], 1)
+                rows.append([label] + cells)
     return rows
 
 

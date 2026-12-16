@@ -95,6 +95,9 @@ _SELECTION_PART = "preferred operating region (pump selection)"
 # The ``vibration`` sub-table (bearing-housing limits by pump family).
 _VIBRATION_PART = "vibration limits"
 
+# The shaft-displacement sub-table (``vibration.shaft``) is reported separately.
+_SHAFT_PART = "shaft vibration limits"
+
 _DEFAULT_KEY = "api610:12"
 
 
@@ -221,6 +224,7 @@ class VibrationCriteria:
     source: str = "not configured"
     verified: bool = False
     high_speed: Any = None  # pump.vibration.HighSpeedRule (11th/12th) or None
+    shaft: Any = None  # pump.vibration.ShaftDisplacementRule or None
 
     @property
     def configured(self) -> bool:
@@ -270,6 +274,7 @@ class VibrationCriteria:
             source=str(t.get("source", "not configured")),
             verified=bool(t.get("verified", False)),
             high_speed=_high_speed(t.get("high_speed")),
+            shaft=_shaft(t.get("shaft")),
         )
 
 
@@ -277,6 +282,12 @@ def _high_speed(table):
     from .vibration import HighSpeedRule
 
     return HighSpeedRule.from_table(table)
+
+
+def _shaft(table):
+    from .vibration import ShaftDisplacementRule
+
+    return ShaftDisplacementRule.from_table(table)
 
 
 @dataclass(frozen=True)
@@ -541,6 +552,9 @@ class AcceptanceCriteria:
             vib_overridden or vib_table.get("verified", False)
         ):
             unverified.append(_VIBRATION_PART)
+        shaft_table = vib_table.get("shaft") if vib_table is not None else None
+        if shaft_table and not shaft_table.get("verified", False):
+            unverified.append(_SHAFT_PART)
         if overlay_unverified:
             unverified.append(overlay_unverified)
 
