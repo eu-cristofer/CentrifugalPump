@@ -11,6 +11,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Project **008_shaft-displacement-limits** registered
+  (`docs/changes/008_shaft-displacement-limits/`): proximity-probe channels in the MRT
+  Log and the API 610 shaft-displacement limits per edition (8th Tables 2-5 / 2-6,
+  11th / 12th Tables 8 / 9), in three sprints.
 - Original subtype schematic delivery verified (007 sprint 5): 1074 Python tests
   passed, web parity and unchanged private-case comparison; evaluation protocol prepared.
 - Shared edition-12 scope and measurement notices, special-construction guidance,

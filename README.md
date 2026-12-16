@@ -195,6 +195,8 @@ shared pump-type illustrations for web/desktop selection, a
 [TR-04 training](docs/training/TR-04-pump-types-and-measurement-locations.md).
 Delivered follow-up: [007_api610-pump-type-schematics](docs/changes/007_api610-pump-type-schematics/README.md),
 original subtype schematics and technical review against API 610, 12th edition.
+In progress: [008_shaft-displacement-limits](docs/changes/008_shaft-displacement-limits/README.md),
+shaft-displacement (proximity probe) channels and API 610 limits in the MRT.
 Open items: [docs/changes/NEXT_STEPS.md](docs/changes/NEXT_STEPS.md).
 
 ### Leak guard (contributors)
