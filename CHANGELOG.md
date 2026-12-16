@@ -17,6 +17,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Documentation: a user acceptance testing guideline for the web app, in Portuguese
+  (`docs/uat/roteiro-uat-web.md`), with 35 test cases on the public example files.
 - Project **011_uat-web** registered (`docs/changes/011_uat-web/`): a user acceptance
   testing guideline for the web app, in Portuguese.
 - Web: **Pump Selection** works in the browser from curve files you pick; they are not saved

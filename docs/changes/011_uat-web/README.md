@@ -22,4 +22,6 @@ Each run MUST:
 
 ## Tracker
 
-- [ ] [Sprint 1 — roteiro de UAT do PumpFlow web](sprint-1.md) (`docs/uat-web`)
+- [x] [Sprint 1 — roteiro de UAT do PumpFlow web](sprint-1.md) (`docs/uat-web`) — done 2026-12-16
+
+Status: ready to archive
