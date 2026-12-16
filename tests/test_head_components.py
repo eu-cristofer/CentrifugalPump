@@ -213,3 +213,30 @@ def test_codec_old_files_without_geometry_keys_stay_without():
     back = codec.decode("test_points", v2)
     assert not any(k.startswith(("suction_", "discharge_")) for k in back)
     assert codec.encode("test_points", back) == v2
+
+
+def test_row_overrides_reports_the_computed_values_behind_entered_ones():
+    from dataclasses import replace
+
+    from pump import Q_, Pressure
+    from pumpflow.binding import row_head, row_overrides
+    from pumpflow.nodes.test_points import paste_rows
+    from pumpflow.signals import TestRow
+
+    plain = TestRow(
+        q=Q_(100, "m**3/h"),
+        p_suction=Pressure(Q_(2, "bar"), "g"),
+        p_discharge=Pressure(Q_(8, "bar"), "g"),
+        temperature=Q_(25, "degC"),
+        speed=Q_(1750, "rpm"),
+        power=Q_(30, "kW"),
+    )
+    entered = replace(plain, head=Q_(90, "m"))
+
+    assert row_overrides(plain) == {"head": None, "eff": None}
+    assert row_head(entered).to("m").magnitude == 90  # the entered value still wins
+    assert row_overrides(entered)["head"] == row_head(plain)
+
+    assert paste_rows("100\t2\t8\t25\t1750\t30", {})["warnings"] == []
+    text = "Q\tP_suc\tP_dis\tT_water\tN\tP\tHead\n100\t2\t8\t25\t1750\t30\t90"
+    assert "replace the computed" in paste_rows(text, {})["warnings"][0]

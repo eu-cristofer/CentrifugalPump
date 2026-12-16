@@ -152,6 +152,24 @@ describe("TestPointsForm", () => {
     expect(screen.queryByLabelText("Head row 2")).toBeNull();
   });
 
+  it("marks an entered Head and clears it on the selected row", async () => {
+    const settings = baseSettings();
+    const { dispatch } = show({
+      ...settings,
+      rows: [{ ...settings.rows[0]!, head: 120 }, ...settings.rows.slice(1)],
+    });
+    const cell = await screen.findByLabelText("Head row 1 (entered)");
+    expect(cell.className).toContain("entered");
+    const button = screen.getByRole("button", { name: /Use computed Head/ }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+
+    fireEvent.click(screen.getByLabelText("Select row 1"));
+    expect(button.disabled).toBe(false);
+    fireEvent.click(button);
+    await waitFor(() => expect(dispatch).toHaveBeenCalled(), { timeout: 2000 });
+    expect(lastSettings(dispatch).rows[0]!.head).toBeNull();
+  });
+
   it("adds, removes and moves rows", async () => {
     const { dispatch } = show();
     await screen.findByLabelText("Q row 3");

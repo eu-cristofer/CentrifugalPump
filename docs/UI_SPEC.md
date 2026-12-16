@@ -231,6 +231,10 @@ maximised state, kept in the app settings (`QSettings`, key
   - A read‑only computed column shows **Head = (P_dis − P_suc)/(ρ·g)** using the
     water density at `T_water` (port the notebook's `water_density_kgm3`
     polynomial) and the selected pressure unit — live as the user types.
+  - A row may carry an **entered** Head or η (pasted column or imported file, for
+    example the vendor's value).  It overrides the computed one, so the cell is
+    highlighted, a banner lists the entered and computed values, pasting such a
+    column warns, and **↺ Use computed Head/η** clears it on the selected rows.
 - **Validation:** at least 3 points required for a degree‑3 fit (block fit with a
   clear message otherwise); warn if a shutoff point (Q≈0) is missing.
 - **API 610 pump type** (optional, §7 *Local fallback*): it selects the
