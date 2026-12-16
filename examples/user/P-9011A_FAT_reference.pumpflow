@@ -1,0 +1,569 @@
+{
+ "meta": {
+  "unit_preset": "SI",
+  "schema_version": 2
+ },
+ "nodes": [
+  {
+   "id": "rated",
+   "kind": "rated_point",
+   "x": -700,
+   "y": -150,
+   "settings": {
+    "tag": "P-9011A",
+    "service": "Recycle charge pump",
+    "standard": "API 610 8th edition",
+    "q": {
+     "value": 144,
+     "unit": "m**3/h"
+    },
+    "head": {
+     "value": 289,
+     "unit": "m"
+    },
+    "n": {
+     "value": 1779,
+     "unit": "rpm"
+    },
+    "power": {
+     "value": 112,
+     "unit": "kW"
+    },
+    "eff": {
+     "value": 71.03,
+     "unit": "percent"
+    },
+    "head_shutoff": {
+     "value": 329.8,
+     "unit": "m"
+    },
+    "npsha": null,
+    "dens_rel": 0.702,
+    "dens_unit": "kg/m³",
+    "visc": {
+     "value": 0.396,
+     "unit": "cP"
+    },
+    "parallel": false,
+    "fluid_name": "Hydrocarbon",
+    "fluid_choice": "",
+    "d_imp": {
+     "value": 291,
+     "unit": "mm"
+    },
+    "d_max": {
+     "value": 300,
+     "unit": "mm"
+    },
+    "d_min": {
+     "value": 270,
+     "unit": "mm"
+    },
+    "standard_key": "api610:8",
+    "client": "",
+    "pump_type": "BB5"
+   }
+  },
+  {
+   "id": "test",
+   "kind": "test_points",
+   "x": -700,
+   "y": 100,
+   "settings": {
+    "pump_tag": "P-9011A",
+    "fluid_choice": "",
+    "pressure_ref": "g",
+    "pump_type": "BB5",
+    "columns": {
+     "q": "m**3/h",
+     "p_suc": "bar",
+     "p_dis": "bar",
+     "temp_c": "°C",
+     "n": "rpm",
+     "power": "kW",
+     "head": "m",
+     "eff": "percent",
+     "vib_de": "mm/s",
+     "vib_de_f": "mm/s",
+     "vib_nde": "mm/s",
+     "vib_nde_f": "mm/s"
+    },
+    "rows": [
+     {
+      "q": 193.03,
+      "p_suc": 2.4957,
+      "p_dis": 26.07,
+      "temp_c": 23.0,
+      "n": 1794,
+      "power": 173.32,
+      "head": null,
+      "eff": null,
+      "vib_de": 1.04,
+      "vib_de_f": 0.43,
+      "vib_nde": 1.89,
+      "vib_nde_f": 0.57
+     },
+     {
+      "q": 145.69,
+      "p_suc": 2.725,
+      "p_dis": 31.49,
+      "temp_c": 23.0,
+      "n": 1795,
+      "power": 154.52,
+      "head": null,
+      "eff": null,
+      "vib_de": 0.93,
+      "vib_de_f": 0.41,
+      "vib_nde": 1.49,
+      "vib_nde_f": 0.51
+     },
+     {
+      "q": 93.94,
+      "p_suc": 2.9135,
+      "p_dis": 34.77,
+      "temp_c": 23.0,
+      "n": 1796,
+      "power": 131.49,
+      "head": null,
+      "eff": null,
+      "vib_de": 0.98,
+      "vib_de_f": 0.39,
+      "vib_nde": 1.2,
+      "vib_nde_f": 0.32
+     },
+     {
+      "q": 40.83,
+      "p_suc": 3.0598,
+      "p_dis": 36.73,
+      "temp_c": 23.0,
+      "n": 1797,
+      "power": 114.04,
+      "head": null,
+      "eff": null,
+      "vib_de": 0.96,
+      "vib_de_f": 0.44,
+      "vib_nde": 0.94,
+      "vib_nde_f": 0.42
+     },
+     {
+      "q": 0,
+      "p_suc": 3.144,
+      "p_dis": 37.89,
+      "temp_c": 23.0,
+      "n": 1797,
+      "power": 103.51,
+      "head": null,
+      "eff": null,
+      "vib_de": null,
+      "vib_de_f": null,
+      "vib_nde": null,
+      "vib_nde_f": null
+     }
+    ],
+    "suction_id": {
+     "value": 200,
+     "unit": "mm"
+    },
+    "discharge_id": {
+     "value": 100,
+     "unit": "mm"
+    },
+    "suction_z": {
+     "value": 0,
+     "unit": "m"
+    },
+    "discharge_z": {
+     "value": 0,
+     "unit": "m"
+    }
+   }
+  },
+  {
+   "id": "corr",
+   "kind": "correction",
+   "x": -400,
+   "y": 0,
+   "settings": {
+    "lock_to_rated": true,
+    "target_speed": {
+     "value": 1779,
+     "unit": "rpm"
+    },
+    "apply_speed": true,
+    "apply_density": true,
+    "apply_viscosity": true,
+    "degree": 3,
+    "fluid_choice": ""
+   }
+  },
+  {
+   "id": "fit",
+   "kind": "curve_fit",
+   "x": -120,
+   "y": 0,
+   "settings": {
+    "degree": 3,
+    "spline": true,
+    "resolution": 160,
+    "show_preview": true
+   }
+  },
+  {
+   "id": "plot",
+   "kind": "performance_plot",
+   "x": 180,
+   "y": -180,
+   "settings": {
+    "show_poly": true,
+    "show_spline": true,
+    "show_points": true,
+    "head_ylim": null,
+    "power_ylim": null,
+    "eff_ylim": null
+   }
+  },
+  {
+   "id": "check",
+   "kind": "compliance",
+   "x": 180,
+   "y": 0,
+   "settings": {
+    "tolerances": {}
+   }
+  },
+  {
+   "id": "mrt",
+   "kind": "mechanical_run",
+   "x": -120,
+   "y": 220,
+   "settings": {
+    "pump_tag": "P-9011A",
+    "columns": [
+     {
+      "key": "flow",
+      "name": "Flow",
+      "dimension": "capacity",
+      "unit": "m**3/h",
+      "role": "flow"
+     },
+     {
+      "key": "amb",
+      "name": "Ambient",
+      "dimension": "temperature",
+      "unit": "°C",
+      "role": "ambient_temperature"
+     },
+     {
+      "key": "de",
+      "name": "Bearing DE",
+      "dimension": "temperature",
+      "unit": "°C",
+      "role": "bearing_temperature",
+      "location": "DE"
+     },
+     {
+      "key": "nde",
+      "name": "Bearing NDE",
+      "dimension": "temperature",
+      "unit": "°C",
+      "role": "bearing_temperature",
+      "location": "NDE"
+     }
+    ],
+    "rows": [
+     {
+      "time": "07:15",
+      "values": {
+       "Flow": 144,
+       "Ambient": 22.6,
+       "Bearing DE": 22.1,
+       "Bearing NDE": 22.0
+      }
+     },
+     {
+      "time": "07:30",
+      "values": {
+       "Flow": 144,
+       "Ambient": 22.7,
+       "Bearing DE": 25.3,
+       "Bearing NDE": 35.2
+      }
+     },
+     {
+      "time": "08:00",
+      "values": {
+       "Flow": 144,
+       "Ambient": 22.8,
+       "Bearing DE": 26.1,
+       "Bearing NDE": 38.1
+      }
+     },
+     {
+      "time": "08:30",
+      "values": {
+       "Flow": 144,
+       "Ambient": 23.4,
+       "Bearing DE": 28.8,
+       "Bearing NDE": 42.3
+      }
+     },
+     {
+      "time": "09:00",
+      "values": {
+       "Flow": 144,
+       "Ambient": 23.5,
+       "Bearing DE": 29.9,
+       "Bearing NDE": 43.5
+      }
+     },
+     {
+      "time": "09:30",
+      "values": {
+       "Flow": 144,
+       "Ambient": 24.3,
+       "Bearing DE": 30.6,
+       "Bearing NDE": 44.0
+      }
+     },
+     {
+      "time": "10:00",
+      "values": {
+       "Flow": 144,
+       "Ambient": 24.6,
+       "Bearing DE": 32.6,
+       "Bearing NDE": 44.5
+      }
+     },
+     {
+      "time": "10:15",
+      "values": {
+       "Flow": 144,
+       "Ambient": 25.2,
+       "Bearing DE": 33.4,
+       "Bearing NDE": 45.0
+      }
+     },
+     {
+      "time": "10:30",
+      "values": {
+       "Flow": 144,
+       "Ambient": 25.3,
+       "Bearing DE": 33.6,
+       "Bearing NDE": 45.6
+      }
+     },
+     {
+      "time": "10:45",
+      "values": {
+       "Flow": 144,
+       "Ambient": 25.4,
+       "Bearing DE": 34.1,
+       "Bearing NDE": 46.2
+      }
+     },
+     {
+      "time": "11:00",
+      "values": {
+       "Flow": 144,
+       "Ambient": 25.6,
+       "Bearing DE": 34.3,
+       "Bearing NDE": 46.5
+      }
+     },
+     {
+      "time": "11:15",
+      "values": {
+       "Flow": 144,
+       "Ambient": 25.8,
+       "Bearing DE": 34.4,
+       "Bearing NDE": 46.4
+      }
+     }
+    ],
+    "lubrication": "oil_mist",
+    "channel_groups": [
+     "ambient",
+     "bearing_metal"
+    ]
+   }
+  },
+  {
+   "id": "mrt_check",
+   "kind": "mechanical_run_check",
+   "x": 180,
+   "y": 200,
+   "settings": {
+    "overrides": {
+     "min_duration": null,
+     "role_max": {},
+     "stabilisation": {}
+    },
+    "display_units": {
+     "capacity": "m**3/h",
+     "temperature": "°C"
+    },
+    "rows": [],
+    "columns": []
+   }
+  },
+  {
+   "id": "report",
+   "kind": "report_export",
+   "x": 500,
+   "y": 0,
+   "settings": {
+    "language": "pt",
+    "template_path": "",
+    "out_dir": "",
+    "filename": "",
+    "equipment": {
+     "Type": "BB5, 7 stages"
+    },
+    "project": "Twin reference test",
+    "client": "",
+    "location": "Vendor test bench",
+    "test_date": "",
+    "revision": "0",
+    "signatories": [
+     {
+      "role": "Vendor",
+      "name": ""
+     },
+     {
+      "role": "Inspector",
+      "name": ""
+     },
+     {
+      "role": "Client witness",
+      "name": ""
+     }
+    ],
+    "formats": [
+     "docx",
+     "tex",
+     "pdf"
+    ]
+   }
+  },
+  {
+   "id": "test_fluid",
+   "kind": "fluid",
+   "x": -1000,
+   "y": 100,
+   "settings": {
+    "source": "water",
+    "name": "Test water (23 °C)",
+    "temp": 23.0,
+    "temp_unit": "°C",
+    "dens": 997.5,
+    "dens_unit": "kg/m³",
+    "visc": 0.936,
+    "visc_unit": "cSt"
+   }
+  }
+ ],
+ "edges": [
+  {
+   "src_node": "rated",
+   "src_port": "RatedPoint",
+   "dst_node": "test",
+   "dst_port": "RatedPoint"
+  },
+  {
+   "src_node": "rated",
+   "src_port": "RatedPoint",
+   "dst_node": "corr",
+   "dst_port": "RatedPoint"
+  },
+  {
+   "src_node": "test",
+   "src_port": "TestPointSet",
+   "dst_node": "corr",
+   "dst_port": "TestPointSet"
+  },
+  {
+   "src_node": "corr",
+   "src_port": "CorrectedCurve",
+   "dst_node": "fit",
+   "dst_port": "CorrectedCurve"
+  },
+  {
+   "src_node": "fit",
+   "src_port": "FittedModel",
+   "dst_node": "plot",
+   "dst_port": "FittedModel"
+  },
+  {
+   "src_node": "rated",
+   "src_port": "RatedPoint",
+   "dst_node": "plot",
+   "dst_port": "RatedPoint"
+  },
+  {
+   "src_node": "fit",
+   "src_port": "FittedModel",
+   "dst_node": "check",
+   "dst_port": "FittedModel"
+  },
+  {
+   "src_node": "rated",
+   "src_port": "RatedPoint",
+   "dst_node": "check",
+   "dst_port": "RatedPoint"
+  },
+  {
+   "src_node": "rated",
+   "src_port": "RatedPoint",
+   "dst_node": "mrt_check",
+   "dst_port": "RatedPoint"
+  },
+  {
+   "src_node": "mrt",
+   "src_port": "MechanicalRunSet",
+   "dst_node": "mrt_check",
+   "dst_port": "MechanicalRunSet"
+  },
+  {
+   "src_node": "fit",
+   "src_port": "FittedModel",
+   "dst_node": "mrt_check",
+   "dst_port": "FittedModel"
+  },
+  {
+   "src_node": "corr",
+   "src_port": "CorrectedCurve",
+   "dst_node": "report",
+   "dst_port": "branch"
+  },
+  {
+   "src_node": "fit",
+   "src_port": "FittedModel",
+   "dst_node": "report",
+   "dst_port": "branch"
+  },
+  {
+   "src_node": "check",
+   "src_port": "ComplianceResult",
+   "dst_node": "report",
+   "dst_port": "branch"
+  },
+  {
+   "src_node": "mrt_check",
+   "src_port": "MechanicalRunResult",
+   "dst_node": "report",
+   "dst_port": "branch"
+  },
+  {
+   "src_node": "rated",
+   "src_port": "RatedPoint",
+   "dst_node": "report",
+   "dst_port": "RatedPoint"
+  },
+  {
+   "src_node": "test_fluid",
+   "src_port": "FluidSpec",
+   "dst_node": "test",
+   "dst_port": "FluidSpec"
+  }
+ ]
+}

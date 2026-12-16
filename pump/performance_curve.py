@@ -686,7 +686,13 @@ class PerformanceCurve:
             # If we had a efficiency before, include the scaled one
             if hasattr(p, "_efficiency"):
                 new_attrs["_efficiency"] = p.efficiency
-                new_attrs["breaking_power"] = quantity_factory(new_fluid.density * p.capacity * p.g * p.head / p.efficiency)
+                if _dimensionless(p.efficiency) > 0.0:
+                    new_attrs["breaking_power"] = quantity_factory(new_fluid.density * p.capacity * p.g * p.head / p.efficiency)
+                elif hasattr(p, "breaking_power"):
+                    # Zero efficiency (shut-off): no hydraulic power, scale by density.
+                    new_attrs["breaking_power"] = quantity_factory(
+                        p.breaking_power * (new_fluid.density / p.fluid.density)
+                    )
             
             # Create a new TestPoint with the new fluid
             new_point = TestPoint(
