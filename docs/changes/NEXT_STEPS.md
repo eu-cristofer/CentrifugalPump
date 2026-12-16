@@ -1,6 +1,6 @@
 # Next steps (after 001_masterpiece)
 
-Recorded 2026-11-15. Project [001_masterpiece](001_masterpiece/README.md) is complete (14/14 sprints, `Status: ready to archive`) on branch `feat/masterpiece`. This file lists what remains, in priority order. Tick items as they are done.
+Recorded 2026-11-15. Project [001_masterpiece](../archive/2026-12-16_001_masterpiece/README.md) is complete (14/14 sprints, `Status: ready to archive`) on branch `feat/masterpiece`. This file lists what remains, in priority order. Tick items as they are done.
 
 ## 0. Public split cutover (owner, 003_public-split)
 Cutover done 2026-11-24. Still open: pushing the local `main` to the archive, and the last item.
@@ -149,7 +149,7 @@ these items, in priority order.
 ## 6. Documentation follow-ups (from 005_documentation-refresh, 2026-12-04)
 Found while refreshing the documentation site; they need a code change or an owner
 decision, so they were not fixed there.  The full audit is
-`docs/changes/005_documentation-refresh/audit.md`.
+`docs/archive/2026-12-16_005_documentation-refresh/audit.md`.
 - [ ] **Web app → docs link.** The web app (`web/src/`) has no link to the documentation
       site; `docs/web.md` tells users to bookmark it (audit F-39).
 - [ ] **Leak-hook message.** `tools/hooks/pre-push` (lines 19-20) suggests

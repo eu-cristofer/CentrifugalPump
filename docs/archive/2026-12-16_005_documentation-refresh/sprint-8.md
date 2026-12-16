@@ -10,7 +10,7 @@ site after merge.
   maths and the 404 page that render badly under the new styling (presentation only).
 - `docs/design-system.md`: a short "Documentation site" section: the conf hook, the
   generated CSS and icon, the light/dark rule, and "never edit the generated files".
-- `docs/changes/005_documentation-refresh/audit.md`:
+- `docs/archive/2026-12-16_005_documentation-refresh/audit.md`:
   - **Reader journeys**, each walked on the local build served under
     `/CentrifugalPump/` and recorded as steps, clicks and problems found:
     1. First-time browser user: landing page → web app → open an example → back to docs.
@@ -28,12 +28,12 @@ site after merge.
   docs, broken links off the reading paths, the external brand book, the untracked
   pump-type SVGs).
 - `CHANGELOG.md`: user-visible bullets for the project (if not already added per sprint).
-- `docs/changes/005_documentation-refresh/README.md`: `Status: ready to archive`.
+- `docs/archive/2026-12-16_005_documentation-refresh/README.md`: `Status: ready to archive`.
 
 ## Reuse
 - `audit.md` (deferred list, baseline counts, screenshot list).
 - Sprint 7 hook and `pumpflow.css`; sprint 4 404 page and source links.
-- The sub-path serving recipe from `docs/changes/003_public-split/sprint-4.md` (Tests).
+- The sub-path serving recipe from `docs/archive/2026-12-16_003_public-split/sprint-4.md` (Tests).
 
 ## Tests
 Reader journeys above; screenshots desktop/mobile, light/dark, keyboard focus, search,

@@ -38,10 +38,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   (006 sprint 2); unknown values never infer a type.
 - Pump-type guide technical inventory, original-artwork source strategy and planned
   interaction contract (006 sprint 1); existing calculations and UI remain unchanged.
-- Project **006_pump-type-visual-guide** registered (`docs/changes/006_pump-type-visual-guide/`):
+- Project **006_pump-type-visual-guide** registered (`docs/archive/2026-12-16_006_pump-type-visual-guide/`):
   shared construction/measurement illustrations, web/desktop selection previews,
   visual comparison, documentation gallery and TR-04 training; six planned sprints.
-- Project **005_documentation-refresh** registered (`docs/changes/005_documentation-refresh/`):
+- Project **005_documentation-refresh** registered (`docs/archive/2026-12-16_005_documentation-refresh/`):
   accurate entry points and setup, reader-based navigation and site features, better
   concept, training and API pages, and the site styled with the existing PumpFlow tokens
   and icon (no new brand assets).
@@ -83,10 +83,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - `tools/anonymise.py` (rewrite names and tags from a private map, numbers untouched)
   and `tools/leak_scan.py` (find confidential words in files, docx/xlsx, file names
   and commits) — 003_public-split sprint 1.
-- **Project 003_public-split registered** ([docs/changes/003_public-split](docs/changes/003_public-split/README.md)):
+- **Project 003_public-split registered** ([docs/archive/2026-12-16_003_public-split](docs/archive/2026-12-16_003_public-split/README.md)):
   a public code repo with anonymised examples, a private data repo for customer files,
   a leak guard on every push, and GitHub Pages for the docs and the web app.
-- **Project 002_web registered** ([docs/changes/002_web](docs/changes/002_web/README.md)):
+- **Project 002_web registered** ([docs/archive/2026-12-16_002_web](docs/archive/2026-12-16_002_web/README.md)):
   PumpFlow in the browser, offline, with the unchanged Python engine in Pyodide
   (witness flow first; React Flow + TypeScript; 9 sprints).
   - Sprint 1: `pumpflow.engine` — Qt-free graph engine (`Graph`, `topo_order`,

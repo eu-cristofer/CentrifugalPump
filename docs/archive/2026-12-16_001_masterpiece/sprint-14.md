@@ -37,7 +37,7 @@
   - `docs/multi-unit-philosophy.md`: Pint end to end, value+unit persistence, migration;
   - ADRs touched by this project (0002, 0009, plus a new **ADR-0011 schema v2 value+unit persistence**) set to Accepted;
   - `docs/product/use-cases.md`: every UC ✅.
-- `docs/changes/001_masterpiece/README.md`: `Status: ready to archive`.
+- `docs/archive/2026-12-16_001_masterpiece/README.md`: `Status: ready to archive`.
 
 ## Reuse
 - `binding.assemble_report_data` and `export_reports`.
