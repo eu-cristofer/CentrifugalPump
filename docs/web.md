@@ -15,7 +15,8 @@ leaves the machine.  It is built from the `web/` folder and described by the pro
 ## Scope
 
 - **Toolbar and charts:** **Docs** opens this site (needs a network).  Performance
-  curves have **Reset zoom** and **Save PNG**.  Quick successive edits of one setting are
+  curves have zoom in, zoom out, pan, reset and **Save PNG** buttons, and Ctrl/⌘ + wheel
+  zooms.  Quick successive edits of one setting are
   one undo step.
 
 - **Witness flow:** Rated Point, Fluid, Test Points, Speed correction, Curve fit,

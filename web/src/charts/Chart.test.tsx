@@ -59,6 +59,15 @@ describe("Chart", () => {
     expect(plots[2]!.opts.scales?.y).toEqual({ auto: false, range: [10, 50] });
   });
 
+  it("keeps any x range that is set inside the data and not too narrow", () => {
+    render(<Chart data={data} series={series} yLabel="Head (m)" />);
+    const range = plots[0]!.opts.scales!.x!.range!;
+    expect(range({ data }, -5, 10)).toEqual([1, 4]);
+    const [min, max] = range({ data }, 2, 2.001);
+    expect(max! - min!).toBeCloseTo(0.06);
+    expect(range({ data }, 2, 3)).toEqual([2, 3]);
+  });
+
   it("destroys the plot on unmount", () => {
     const { unmount } = render(<Chart data={data} series={series} yLabel="Head (m)" />);
     unmount();

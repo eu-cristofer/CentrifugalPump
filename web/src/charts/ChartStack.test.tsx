@@ -105,6 +105,87 @@ describe("ChartStack", () => {
   });
 });
 
+describe("ChartStack zoom", () => {
+  const xOf = (i: number) => plots[i]!.scales.x!;
+  const expectAll = (min: number, max: number) => {
+    for (const p of plots.slice(-3)) {
+      expect(p.scales.x!.min).toBeCloseTo(min);
+      expect(p.scales.x!.max).toBeCloseTo(max);
+    }
+  };
+  const drag = (over: HTMLElement, from: number, to: number) => {
+    fireEvent.pointerDown(over, { button: 0, pointerId: 1, clientX: from });
+    fireEvent.pointerMove(over, { pointerId: 1, clientX: to });
+    fireEvent.pointerUp(over, { pointerId: 1, clientX: to });
+  };
+
+  it("zooms every panel in and out about the centre, within the data", () => {
+    render(<PerformanceChart fit={fit} show={show} />);
+    click("Zoom in");
+    expectAll(2 - 2 / 3, 2 + 2 / 3);
+    click("Zoom out");
+    expectAll(1, 3);
+    click("Zoom out");
+    expectAll(1, 3);
+  });
+
+  it("stops zooming in at the minimum width, and resets", () => {
+    render(<PerformanceChart fit={fit} show={show} />);
+    for (let i = 0; i < 20; i += 1) click("Zoom in");
+    expectAll(1.98, 2.02);
+    click("Reset zoom");
+    expectAll(1, 3);
+  });
+
+  it("zooms about the pointer with Ctrl or Command and the wheel only", () => {
+    render(<PerformanceChart fit={fit} show={show} />);
+    const over = plots[1]!.over;
+    expect(fireEvent.wheel(over, { deltaY: -100, clientX: 0 })).toBe(true);
+    for (const p of plots) expect(p.setScale).not.toHaveBeenCalled();
+    expect(fireEvent.wheel(over, { deltaY: -100, clientX: 0, ctrlKey: true })).toBe(false);
+    expectAll(1, 1 + 2 * Math.exp(-0.3));
+    expect(fireEvent.wheel(over, { deltaY: 100, clientX: 0, metaKey: true })).toBe(false);
+    expectAll(1, 3);
+  });
+
+  it("pans every panel by dragging, without drag selection, up to the edge", () => {
+    render(<PerformanceChart fit={fit} show={show} />);
+    click("Zoom in");
+    const pan = screen.getByRole("button", { name: "Pan" });
+    expect(pan.getAttribute("aria-pressed")).toBe("false");
+    click("Pan");
+    expect(pan.getAttribute("aria-pressed")).toBe("true");
+    expect(plots).toHaveLength(3);
+    for (const p of plots) expect(p.cursor.drag.x).toBe(false);
+    const width = 4 / 3;
+    drag(plots[2]!.over, 180, 162); // 18 of 360 px to the left
+    expectAll(2 - width / 2 + width / 20, 2 + width / 2 + width / 20);
+    drag(plots[0]!.over, 180, -1000);
+    expectAll(3 - width, 3);
+    fireEvent.pointerMove(plots[0]!.over, { pointerId: 1, clientX: 900 });
+    expectAll(3 - width, 3);
+  });
+
+  it("does not pan once pan is switched off again", () => {
+    render(<PerformanceChart fit={fit} show={show} />);
+    click("Zoom in");
+    click("Pan");
+    click("Pan");
+    for (const p of plots) expect(p.cursor.drag.x).toBe(true);
+    const before = xOf(0).min;
+    drag(plots[0]!.over, 180, 90);
+    expect(xOf(0).min).toBe(before);
+  });
+
+  it("keeps pan mode on plots that are rebuilt", () => {
+    const { rerender } = render(<PerformanceChart fit={fit} show={show} />);
+    click("Pan");
+    rerender(<PerformanceChart fit={fit} show={{ ...show, spline: false }} />);
+    expect(plots).toHaveLength(6);
+    for (const p of plots.slice(-3)) expect(p.cursor.drag.x).toBe(false);
+  });
+});
+
 describe("pngName", () => {
   it("replaces unsafe characters and falls back without a tag", () => {
     expect(pngName("P 1/A", "curve", "x.png")).toBe("P_1_A_curve.png");

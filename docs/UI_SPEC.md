@@ -661,10 +661,14 @@ in [`docs/web.md`](web.md); the design is in [ADR 0013](https://github.com/eu-cr
   unit; the table below lists, per curve, Q, H, P, η and ΔH, ΔP, Δη in % against the
   first wired model (a dash on the first row).  The values come from `webapi` (view
   `explore_plot`).
-- **Charts.** The Performance plot, Curve fit, Explorer, Trim, System Curve and Operating Point
-  charts have **Reset zoom**
-  (full capacity range on every pane) and **Save PNG** (the panes in one image with the
-  visible series in a legend, named after the pump tag).  The NPSH chart has neither.
+- **Charts.** The Performance plot, Curve fit, Explorer, Trim, System Curve and Operating
+  Point charts have a toolbar: **Zoom in**, **Zoom out** (factor 1.5 about the centre),
+  **Pan** (while on, dragging moves the view), **Reset zoom** and **Save PNG** (the panes
+  as shown, in one image with the visible series in a legend, named after the pump tag).
+  Otherwise dragging selects a capacity range to zoom into, and Ctrl/⌘ + wheel zooms
+  about the pointer.  The panes of a stack share the capacity range; each automatic
+  vertical scale fits what is visible, and fixed limits stay.  The view stays within the
+  data and no narrower than 1/50 of it.  The NPSH chart has no toolbar.
 - **Undo.** Edits of the same settings of one node that follow each other within 2 s are
   one undo step.  Saving, undo, redo or any other change ends the step.
 - **Docs link.** The top bar's **Docs** opens the published documentation site in a new

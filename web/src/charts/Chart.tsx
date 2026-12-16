@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { localizeNumber } from "../decimal";
 import uPlot from "uplot";
 import "./chart.css";
+import { clampRange, dataExtent } from "./zoom";
 
 /** How a series is drawn. */
 /** `hollow`: markers drawn as an outline only (corrected points). */
@@ -221,7 +222,16 @@ export default function Chart({
         ? { sync: { key: syncKey }, drag: { x: true, y: false } }
         : { drag: { x: true, y: false } },
       scales: {
-        x: { time: false },
+        x: {
+          time: false,
+          // applies to every x range that is set, a drag selection included
+          range: (u, min, max) => {
+            const full = dataExtent(u.data?.[0]);
+            if (!full || min == null || max == null) return [min, max];
+            const r = clampRange({ min, max }, full);
+            return [r.min, r.max];
+          },
+        },
         y: yRange ? { auto: false, range: yRange } : { auto: true },
       },
       axes: [xAxis, axis(yLabel, Y_AXIS_SIZE)],
