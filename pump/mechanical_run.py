@@ -66,6 +66,8 @@ __all__ = [
 ROLES = (
     "vibration_filtered",
     "vibration_unfiltered",
+    # proximity probes, peak-to-peak (API 610 12th 6.9.4.5; X and Y: 6.9.4.2 b)
+    "shaft_displacement",
     "bearing_temperature",
     "oil_temperature",  # oil sump (ring-oil / splash systems)
     "oil_inlet_temperature",  # pressurized systems: oil supply to the bearings
@@ -793,6 +795,7 @@ class MechanicalRunChecker:
 # --------------------------------------------------------------------------- #
 _GROUPS = (
     ("Vibration", ("vibration_filtered", "vibration_unfiltered")),
+    ("Shaft displacement", ("shaft_displacement",)),
     (
         "Temperature",
         (

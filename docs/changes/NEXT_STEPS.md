@@ -45,7 +45,7 @@ On 2026-11-16 the 8th, 11th and 12th editions and N-553 rev D/E were checked aga
 - [ ] API 610 10th edition: no text available; still Amarinth bulletin values, `verified = false`.
 - [x] API 610 11th/12th high-speed vibration allowance (Figures 34/35): applied, with the chart (2026-11-17). Exponents 0.30/0.21 reconstructed from the figure: **confirm against the printed figure**, then set `verified = true`.
 - [ ] Pump type on every project (Rated Point): drives vibration locations and limits.
-- [ ] Shaft displacement (proximity probes) limits: coefficients differ in the local text (8th 6.5e6 vs 11th OCR 6,2e6), confirm before encoding.
+- [x] Shaft displacement (proximity probes) limits: applied in the MRT Check from the Rated Point speed (008). Resolved 2026-12-15: the 8th prints 6.5·10⁶ for VS and the 11th/12th print 6.2·10⁶; both texts agree, so it is an edition difference (not OCR), encoded per edition.
 - [x] Test-speed check (within 3 % of rated, 8th 4.3.3.2.3 / 11th 8.3.3.3 c): the Compliance node's "Test speed" row (2026-11-17).
 - [ ] HI 9.6.7 viscosity equations (`pump/viscosity.py`). They are validated independently, not against the standard text; buying ANSI/HI 9.6.7 would allow pinning its worked example.
 - [x] Preferred operating region 70–120 % of BEP (8th 2.1.12, 11th 6.1.12, 12th 6.1).
@@ -88,7 +88,7 @@ On 2026-11-16 the 8th, 11th and 12th editions and N-553 rev D/E were checked aga
 ## 4. Product follow-ups (candidate sprints for a 002 project)
 - [x] API 610 test data summary export (Annex M / 8th App. T): Word, LaTeX, PDF, Excel; Test Points vibration columns (2026-11-17).
 - [ ] Vendor allowable-operating-region limits (min continuous stable flow / max flow) on the Rated Point, so the summary's allowable column uses them instead of "every tested point except shut-off".
-- [ ] Shaft-displacement (proximity probe) readings for the summary's shaft rows.
+- [x] Shaft-displacement (proximity probe) readings for the summary's shaft rows: highest X/Y reading per bearing and its limit, µm pk-pk (008).
 - [ ] Render Markdown notes in reports. They are printed raw today: pipes, asterisks.
 - [ ] Overlay the system curve and operating point on the Performance Plot and Explorer (deferred in S11).
 - [ ] GUI for the NPSH 3 % head-drop sweep (library-only today: `pump.npsh.npsh3_from_sweep`).

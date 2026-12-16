@@ -111,6 +111,13 @@ UNIT_OPTIONS: Dict[str, List[Tuple[str, str]]] = {
         ("mm/s", "mm/s"),
         ("in/s", "inch/s"),
     ],
+    # Shaft displacement from proximity probes (peak-to-peak).  Pint's "mil"
+    # is an angle, so the US label maps to "thou" (0.001 in).
+    "vibration_displacement": [
+        ("µm", "micrometer"),
+        ("mm", "mm"),
+        ("mil", "thou"),
+    ],
 }
 
 # Dimensions whose conversion needs the density-based special case rather than
@@ -119,7 +126,7 @@ _DENSITY_COUPLED = {"viscosity"}
 
 # Dimensions converted directly with Pint (standard unit given here) instead of
 # through quantity_factory.
-_DIRECT_STD = {"efficiency": "percent"}
+_DIRECT_STD = {"efficiency": "percent", "vibration_displacement": "micrometer"}
 
 
 # ---------------------------------------------------------------------------
@@ -142,6 +149,7 @@ PRESETS: Dict[str, Dict[str, str]] = {
         "npsh": "m",
         "efficiency": "%",
         "vibration_velocity": "mm/s",
+        "vibration_displacement": "µm",
     },
     "US": {
         "capacity": "US GPM",
@@ -156,6 +164,7 @@ PRESETS: Dict[str, Dict[str, str]] = {
         "npsh": "ft",
         "efficiency": "%",
         "vibration_velocity": "in/s",
+        "vibration_displacement": "mil",
     },
     "custom": {},
 }

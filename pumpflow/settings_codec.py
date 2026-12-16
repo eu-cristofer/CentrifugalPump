@@ -400,6 +400,7 @@ class TestRows:
 ROLE_DIMENSIONS: Dict[str, str] = {
     "vibration_filtered": "vibration_velocity",
     "vibration_unfiltered": "vibration_velocity",
+    "shaft_displacement": "vibration_displacement",
     "bearing_temperature": "temperature",
     "oil_temperature": "temperature",
     "oil_inlet_temperature": "temperature",

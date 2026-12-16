@@ -40,6 +40,13 @@ OH4/OH5 application extrapolation; markers are not sensor coordinates.
 The desktop comparison uses a candidate list and larger preview; web uses cards.
 Neither the guide nor this training selects hydraulic duty or changes verdicts.
 
+For pumps with proximity probes, the MRT Log offers the Shaft DE / NDE X / Y group.  The
+MRT Check judges it against the API 610 shaft limit of the edition, from the Rated
+Point speed and pump type (OH/BB when no type is set): an OH2 at 2980 r/min gets 42 µm
+peak-to-peak.  The witness still checks by hand the discrete-frequency displacement
+limits and the runout records; the tool does not subtract runout or apply the +30 %
+outside the preferred operating region.
+
 ## Optional executable checks
 
 ```python

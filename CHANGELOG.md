@@ -11,6 +11,20 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- MRT Check: shaft-displacement channels are judged against the API 610 shaft limit
+  of the edition, from the Rated Point speed and pump type (an override still wins;
+  a 10th-edition limit is provisional), and the Annex M shaft rows print the highest
+  reading per bearing against the limit in µm pk-pk (008 sprint 3).
+- Acceptance criteria: API 610 shaft-displacement limits per edition and pump family
+  (8th Tables 2-5 / 2-6, 11th / 12th Tables 8 / 9; 10th unverified), from the rated
+  speed, rounded to two significant figures and capped (008 sprint 2).
+- MRT Log: shaft-displacement channels (proximity probes X/Y at DE and NDE,
+  peak-to-peak, µm or mil) in desktop and web, with their own plot panel; the Annex M
+  summary prints its shaft rows when probes were logged (008 sprint 1).
+- Project **008_shaft-displacement-limits** registered
+  (`docs/archive/2026-12-16_008_shaft-displacement-limits/`): proximity-probe channels in the MRT
+  Log and the API 610 shaft-displacement limits per edition (8th Tables 2-5 / 2-6,
+  11th / 12th Tables 8 / 9), in three sprints.
 - Original subtype schematic delivery verified (007 sprint 5): 1074 Python tests
   passed, web parity and unchanged private-case comparison; evaluation protocol prepared.
 - Shared edition-12 scope and measurement notices, special-construction guidance,
