@@ -184,7 +184,7 @@ the 10th edition, the API 610 mechanical-run limits, and the vibration limits of
 value in API 610, so it is reported for information unless the purchaser specified a
 tolerance.
 
-**Status:** the projects [001_masterpiece](docs/changes/001_masterpiece/README.md)
+**Status:** the projects [001_masterpiece](docs/archive/2026-12-16_001_masterpiece/README.md)
 (library and workbench), [002_web](docs/changes/002_web/README.md) (the offline browser
 version) and [003_public-split](docs/changes/003_public-split/README.md) (public code
 repo, private data repo, GitHub Pages) are delivered.

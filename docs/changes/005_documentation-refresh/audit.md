@@ -32,7 +32,7 @@ Not verified by this audit (no browser available): search quality, mobile layout
 
 **Sprint 7 contrast (WCAG, light mode, from `pump.design` values):** links `accent` on `surface` 5.2:1, hover `accent-hover` 6.1:1, body text 13.0:1, secondary text 5.9:1, headings `title-bg` 11.6:1, code text on `mono-bg` 12.2:1, table text on `surface-muted` 11.6:1 — all above 4.5:1.  Dark mode: `accent` on Furo's dark background is 3.5:1 (below 4.5:1), so dark mode keeps Furo's palette.  Screenshots were not taken by the agent (no browser); the owner reviews the pilot in a local build.
 
-Pages reviewed in detail: `README.md`, `docs/README.md`, `docs/index.rst`, `docs/overview.md`, `docs/RUN_AND_TEST.md`, `docs/BUILD.md`, `docs/web.md`, `docs/ARCHITECTURE.md`, `docs/concepts/*.md`, `docs/training/*.md`, `docs/api/pump.rst`, `docs/api/pumpflow.rst`. Historical pages (ADRs, sprints, `changes/001_masterpiece`, product, reviews, `REMOVAL_MAP`) were checked through the build and linkcheck output only.
+Pages reviewed in detail: `README.md`, `docs/README.md`, `docs/index.rst`, `docs/overview.md`, `docs/RUN_AND_TEST.md`, `docs/BUILD.md`, `docs/web.md`, `docs/ARCHITECTURE.md`, `docs/concepts/*.md`, `docs/training/*.md`, `docs/api/pump.rst`, `docs/api/pumpflow.rst`. Historical pages (ADRs, sprints, `archive/2026-12-16_001_masterpiece`, product, reviews, `REMOVAL_MAP`) were checked through the build and linkcheck output only.
 
 ## 2. Findings
 
@@ -88,7 +88,7 @@ Columns: `ID | file:line | problem | reader impact | source checked | fix | spri
 |---|---|---|---|---|---|---|
 | F-32 | docs/index.rst | 10 captions, about 75 sidebar entries; history dominates. | Guide, concepts and training hard to find. | Published sidebar | fixed (sprint 4) — Four reader groups. | 4 |
 | F-33 | docs/index.rst (`001_masterpiece` glob) | Sprint pages sort 1, 10, 11, …, 2, 3. | History out of order. | Published sidebar | fixed (sprint 4) — Explicit order. | 4 |
-| F-34 | docs/changes/001_masterpiece/README.md | "Loop Protocol" is a separate sidebar entry. | Clutter. | Published sidebar | fixed (sprint 4) — List the README once. | 4 |
+| F-34 | docs/archive/2026-12-16_001_masterpiece/README.md | "Loop Protocol" is a separate sidebar entry. | Clutter. | Published sidebar | fixed (sprint 4) — List the README once. | 4 |
 | F-35 | docs/conf.py | No edit-on-GitHub link. | Hard to report or fix errors. | Published HTML | fixed (sprint 4) — Furo `source_repository` / `source_branch` / `source_directory`. | 4 |
 | F-36 | (build) | No `404.html`. | Lost readers get no way back. | Live /CentrifugalPump/no-such-page/ | fixed (sprint 4) — 404 page that works under the sub-path. | 4 |
 | F-37 | docs/conf.py | No meta descriptions. | Poor search and link previews. | Published HTML | fixed (sprint 4) — Per-page descriptions on main pages. | 4 |

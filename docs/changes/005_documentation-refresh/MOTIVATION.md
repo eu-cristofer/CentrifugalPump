@@ -67,7 +67,7 @@ The documentation is rich but hard to trust and hard to enter:
   extra) and page descriptions, and ends with reader journeys and a deployed-site check.
   Content changes precede styling, so the pilot styles final pages.
 - 2026-12-03 — **Project history off the site (owner's decision).**  ADRs, sprint
-  records, `changes/001_masterpiece`, NEXT_STEPS, reviews, DEV_JOURNEY, REMOVAL_MAP and
+  records, `archive/2026-12-16_001_masterpiece`, NEXT_STEPS, reviews, DEV_JOURNEY, REMOVAL_MAP and
   the product audience page stay in the repository but are excluded from the build; the
   landing page points to them on GitHub.  Their published URLs end at the 404 page.
   With them gone, every remaining cross-reference resolves, so `myst.xref_missing` is no
