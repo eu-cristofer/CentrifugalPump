@@ -815,7 +815,30 @@ def _view_mrt_log(graph: Graph, node) -> dict:
     return {"pump_type": getattr(node, "_pump_type", None)}
 
 
+def _view_explore_plot(graph: Graph, node) -> dict:
+    """Performance Explorer: plotted layers plus the readout (canonical units)."""
+    from .nodes.explore_plot import (
+        explorer_layers,
+        explorer_readout,
+        readout_default_q,
+        readout_q_setting,
+    )
+
+    inputs = graph.gather_inputs(node)
+    models = node.all_of(inputs, "FittedModel")
+    testsets = node.all_of(inputs, "TestPointSet")
+    corrected = node.all_of(inputs, "CorrectedCurve")
+    points = node.all_of(inputs, "Points")
+    rated = node.first(inputs, "RatedPoint")
+    if not (models or testsets or corrected or points):
+        return {}
+    layers = explorer_layers(models, testsets, corrected, points, rated)
+    q = readout_default_q(models, rated, readout_q_setting(node.settings))
+    return {**layers, "readout": explorer_readout(models, q)}
+
+
 _VIEWS = {
+    "explore_plot": _view_explore_plot,
     "rated_point": _view_rated_point,
     "mechanical_run": _view_mrt_log,
     "fluid": _view_fluid,

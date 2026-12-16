@@ -11,6 +11,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Performance Explorer: the readout flow is saved with the project (optional setting
+  `readout_q`); its plotted data and readout come from Qt-free functions shared with
+  the browser, which gets an `explore_plot` view (009 sprint 2).
 - Web: the right side panel can be resized by dragging its left edge or with the
   keyboard (←/→, Shift for bigger steps, Home/End, Enter to reset); the width is
   remembered in this browser, and small screens keep the full-screen panel (009 sprint 1).

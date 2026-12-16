@@ -882,3 +882,32 @@ def test_demo_pipeline_is_the_desktop_default_chain_and_evaluates():
     result = webapi.evaluate(doc)
     assert not result["errors"]
     json.dumps(doc, allow_nan=False)
+
+
+# ---------------------------------------------------------------- explore_plot view
+EXPLORE = FIXTURES / "explore_performance.pumpflow"
+
+
+def test_explore_plot_view_is_strict_json_with_layers_and_readout():
+    out = webapi.evaluate(read_json(str(EXPLORE)))
+    view = out["nodes"]["explore"]["view"]
+    assert "error" not in view
+    assert json.loads(json.dumps(view, allow_nan=False)) == view
+    for key in ("models", "testsets", "corrected", "points", "rated_q", "span"):
+        assert key in view
+    assert view["models"]
+    for m in view["models"]:
+        assert len(m["poly"]["q"]) == len(m["poly"]["head"]) == 160
+    assert view["readout"]["rows"][0]["d_head"] == "—"
+    assert view["readout"]["q"] == pytest.approx(view["rated_q"])
+
+
+def test_explore_plot_idle_node_has_no_view():
+    doc = {
+        "meta": {"unit_preset": "SI", "schema_version": 2},
+        "nodes": [{"id": "x", "kind": "explore_plot", "settings": {}}],
+        "edges": [],
+    }
+    out = webapi.evaluate(doc)
+    assert out["nodes"]["x"]["view"] == {}
+    assert out["errors"] == []
