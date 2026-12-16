@@ -432,6 +432,11 @@
   font-family: var(--font-mono);
 }
 
+.grid td.computed.entered {
+  background: var(--banner-warn-bg);
+  color: var(--banner-warn-text);
+}
+
 .paste-box {
   display: flex;
   flex-direction: column;

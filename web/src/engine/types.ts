@@ -139,7 +139,12 @@ export interface TestPointsView {
     head: number | null;
     eff: number | null;
     components: Record<string, number | null> | null;
+    /** what an entered Head / η replaced; null when nothing was entered */
+    head_computed?: number | null;
+    eff_computed?: number | null;
   }>;
+  /** sentence listing the rows with an entered Head / η; "" when none */
+  override_warning?: string;
   fluids: string[];
   choice: string;
   has_shutoff: boolean;

@@ -90,3 +90,35 @@ def test_unset_geometry_emits_none(qapp):
     _scene, logic = _logic()
     logic.settings.update(suction_id=0.0, discharge_id=0.0)  # non-positive IDs ignored
     assert logic.to_signal().geometry is None
+
+
+def test_entered_head_is_flagged_and_can_be_cleared(qapp):
+    from PySide6.QtWidgets import QPushButton, QTableWidget, QWidget
+
+    from pumpflow.style import qcolor
+
+    _scene, logic = _logic()
+    computed = _heads(logic.to_signal())[0]
+    logic.settings["rows"][0]["head"] = computed + 30.0
+
+    parent = QWidget()
+    dlg = logic.create_dialog(parent, lambda: None)
+    table = dlg.findChild(QTableWidget, "TestGrid")
+    cell = table.item(0, 6)
+    assert cell.background().color() == qcolor("banner-warn-bg")
+    assert "override" in cell.toolTip()
+
+    from PySide6.QtWidgets import QLabel
+
+    banner = next(w.text() for w in dlg.findChildren(QLabel) if "override" in w.text())
+    assert "shut-off" in banner  # the sample has no Q≈0 point
+
+    table.selectRow(0)
+    button = next(
+        b for b in dlg.findChildren(QPushButton) if "computed Head" in b.text()
+    )
+    button.click()
+
+    assert logic.settings["rows"][0]["head"] is None
+    assert table.item(0, 6).background().color() == qcolor("table-computed-bg")
+    assert _heads(logic.to_signal())[0] == pytest.approx(computed)

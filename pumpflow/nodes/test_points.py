@@ -20,7 +20,13 @@ from pump import Q_, Pressure
 
 from ..numfmt import num as _nf
 from .. import explain, units
-from ..binding import row_efficiency, row_head, row_head_components
+from ..binding import (
+    entered_values_note,
+    row_efficiency,
+    row_head,
+    row_head_components,
+    row_overrides,
+)
 from ..numfmt import fmt, parse_decimal
 from ..persistence import testset_from_json, testset_pressure_unit
 from ..sample_data import SINGLE_PUMP_JSON
@@ -344,6 +350,11 @@ def paste_rows(
                 f"({', '.join(hidden)}): kept in the data; reopen the "
                 "table to see their columns."
             )
+    if any(r.get("head") is not None or r.get("eff") is not None for r in new_rows):
+        warnings.append(
+            "Pasted Head/η values replace the computed ones. Paste only the "
+            "measured columns, or use “Use computed Head/η”."
+        )
     return {
         "rows": new_rows,
         "columns": cols,
@@ -475,7 +486,7 @@ class TestPointsTableNode(BaseNode):
         dlg = ui.PropertyDialog(
             parent,
             "Test Points Table",
-            "Raw measured rows for one physical pump. Head and η are computed live.",
+            "Raw measured rows for one physical pump. Head and η are computed live unless entered (highlighted).",
             width=720,
             maximizable=True,
         )
@@ -526,20 +537,28 @@ class TestPointsTableNode(BaseNode):
             ok, msg = self.to_signal().is_valid()
             test_rho = getattr(self, "_test_density", None)
             if ok and test_rho is not None:
-                banner.show_message(
+                message, kind = (
                     f"Test fluid overridden by connected Fluid node "
                     f"({_nf(test_rho.to('kg/m**3').magnitude, '.0f')} kg/m³) — Head/η use it; "
                     f"T_water is informational.",
                     "info",
                 )
             elif ok and not self.to_signal().has_shutoff():
-                banner.show_message(
+                message, kind = (
                     "OK — but no shut-off point (Q≈0). Shut-off head check will extrapolate.",
                     "warn",
                 )
             else:
-                banner.show_message("" if ok else msg, "info" if ok else "error")
+                message, kind = "" if ok else msg, "info" if ok else "error"
+            note = entered_values_note(
+                [e for i in sorted(entered) for e in entered[i]]
+            )
+            if ok and note:  # added to, never replacing, the message above
+                message, kind = "\n".join(filter(None, (message, note))), "warn"
+            banner.show_message(message, kind)
             on_change()
+
+        entered: Dict[int, list] = {}  # row index -> entered Head / η
 
         def refresh_computed(row_idx: int):
             r = s["rows"][row_idx]
@@ -565,12 +584,37 @@ class TestPointsTableNode(BaseNode):
                     )
             except Exception:
                 head, eff = 0.0, None
-            _set_ro(table, row_idx, 6, fmt(head, 2), tip)
-            _set_ro(table, row_idx, 7, fmt(eff, 1) if eff is not None else "—")
+            entered.pop(row_idx, None)
+            tips = {"head": tip, "eff": ""}
+            try:
+                behind = row_overrides(tr, test_rho, geom)
+            except Exception:
+                behind = {"head": None, "eff": None}
+            for key, name, value, own in (
+                ("head", "Head", head, tr.head),
+                ("eff", "η", eff, tr.efficiency),
+            ):
+                if own is None:
+                    continue
+                calc = behind[key]
+                calc = None if calc is None else calc.to(_pint_of(cols, key)).magnitude
+                entry = (row_idx + 1, name, value, calc, cols.get(key, ""))
+                entered.setdefault(row_idx, []).append(entry)
+                tips[key] = entered_values_note([entry])
+            _set_ro(table, row_idx, 6, fmt(head, 2), tips["head"], tr.head is not None)
+            _set_ro(
+                table,
+                row_idx,
+                7,
+                fmt(eff, 1) if eff is not None else "—",
+                tips["eff"],
+                tr.efficiency is not None,
+            )
 
         def fill():
             table.blockSignals(True)
             table.setRowCount(len(s["rows"]))
+            entered.clear()
             for i, r in enumerate(s["rows"]):
                 for c in sorted(editable):
                     key = col_keys_all[c]
@@ -798,6 +842,13 @@ class TestPointsTableNode(BaseNode):
             fill()
             recompute_status()
 
+        def use_computed():
+            for i in sorted({i.row() for i in table.selectedItems()}):
+                s["rows"][i]["head"] = None
+                s["rows"][i]["eff"] = None
+            fill()
+            recompute_status()
+
         def sync_header_widgets():
             for key, h in headers.items():
                 h.set_unit(cols[key], notify=False)
@@ -839,6 +890,7 @@ class TestPointsTableNode(BaseNode):
             ("↑ Up", lambda: move(-1)),
             ("↓ Down", lambda: move(1)),
             ("⎘ Paste", paste),
+            ("↺ Use computed Head/η", use_computed),
         ]:
             b = QPushButton(label)
             b.setObjectName("ToolButton")
@@ -883,7 +935,12 @@ class TestPointsTableNode(BaseNode):
 
 
 def _set_ro(
-    table, row: int, col: int, text: str, tooltip: str = ""
+    table,
+    row: int,
+    col: int,
+    text: str,
+    tooltip: str = "",
+    entered: bool = False,
 ) -> None:
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QTableWidgetItem
@@ -892,8 +949,8 @@ def _set_ro(
 
     item = QTableWidgetItem(text)
     item.setFlags(Qt.ItemIsEnabled)
-    item.setForeground(qcolor("table-computed-text"))
-    item.setBackground(qcolor("table-computed-bg"))
+    item.setForeground(qcolor("banner-warn-text" if entered else "table-computed-text"))
+    item.setBackground(qcolor("banner-warn-bg" if entered else "table-computed-bg"))
     if tooltip:
         item.setToolTip(tooltip)
     table.setItem(row, col, item)

@@ -7,6 +7,7 @@ Test rows, speed/density/viscosity correction, trim and curve fitting.
 from __future__ import annotations
 
 from statistics import fmean
+from dataclasses import replace
 from typing import Optional
 
 import numpy as np
@@ -115,6 +116,40 @@ def format_geometry(geometry: BenchGeometry) -> str:
         part("z_d", geometry.discharge_elevation),
     ]
     return " · ".join(p for p in parts if p)
+
+
+def row_overrides(
+    row, density: Optional[Q_] = None, geometry: Optional[BenchGeometry] = None
+) -> dict:
+    """Computed values behind the entered Head / η of a row.
+
+    Returns ``{"head": Q_ | None, "eff": Q_ | None}``: a key holds the value the
+    row would get without its entered Head and η, and is ``None`` when nothing
+    was entered for it.  It only describes the override; :func:`row_head` and
+    :func:`row_efficiency` still use the entered value.
+    """
+    computed: dict = {"head": None, "eff": None}
+    if row.head is None and row.efficiency is None:
+        return computed
+    bare = replace(row, head=None, efficiency=None)
+    head = row_head(bare, density, geometry)
+    if row.head is not None:
+        computed["head"] = head
+    if row.efficiency is not None:
+        computed["eff"] = row_efficiency(bare, head, density)
+    return computed
+
+
+def entered_values_note(entries) -> str:
+    """One sentence listing entered values: ``(row number, name, entered, computed, unit)``."""
+    if not entries:
+        return ""
+    parts = [
+        f"row {n} {name} {_nf(entered, '.2f')} {unit} (computed "
+        f"{'—' if computed is None else _nf(computed, '.2f')})"
+        for n, name, entered, computed, unit in entries
+    ]
+    return "Entered values override the computed ones: " + "; ".join(parts) + "."
 
 
 def row_efficiency(row, head: Q_, density: Optional[Q_] = None) -> Optional[Q_]:

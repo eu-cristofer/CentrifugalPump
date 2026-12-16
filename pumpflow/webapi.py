@@ -314,7 +314,13 @@ def _first_output(node, port: str):
 
 # ----------------------------------------------------------------------- views
 def _view_test_points(graph: Graph, node) -> dict:
-    from .binding import row_efficiency, row_head, row_head_components
+    from .binding import (
+        entered_values_note,
+        row_efficiency,
+        row_head,
+        row_head_components,
+        row_overrides,
+    )
     from .nodes.test_points import _pint_of, geometry_from_settings
 
     s = node.settings
@@ -323,7 +329,8 @@ def _view_test_points(graph: Graph, node) -> dict:
     geom = geometry_from_settings(s)
     head_pint, eff_pint = _pint_of(cols, "head"), _pint_of(cols, "eff")
     rows = []
-    for tr in node.to_signal(density).rows:
+    entered = []
+    for n, tr in enumerate(node.to_signal(density).rows, 1):
         try:
             head_q = row_head(tr, density, geom)
             eff_q = row_efficiency(tr, head_q, density)
@@ -333,15 +340,36 @@ def _view_test_points(graph: Graph, node) -> dict:
                     k: _f(v, head_pint)
                     for k, v in row_head_components(tr, density, geom).items()
                 }
+            behind = row_overrides(tr, density, geom)
+            head_calc = _f(behind["head"], head_pint)
+            eff_calc = _f(behind["eff"], eff_pint)
+            if tr.head is not None:
+                entered.append(
+                    (n, "Head", _f(head_q, head_pint), head_calc, cols.get("head", "m"))
+                )
+            if tr.efficiency is not None:
+                entered.append(
+                    (n, "η", _f(eff_q, eff_pint), eff_calc, cols.get("eff", "%"))
+                )
             rows.append(
                 {
+                    "head_computed": head_calc,
+                    "eff_computed": eff_calc,
                     "head": _f(head_q, head_pint),
                     "eff": _f(eff_q, eff_pint),
                     "components": comps,
                 }
             )
         except Exception:
-            rows.append({"head": None, "eff": None, "components": None})
+            rows.append(
+                {
+                    "head": None,
+                    "eff": None,
+                    "components": None,
+                    "head_computed": None,
+                    "eff_computed": None,
+                }
+            )
     from pump.vibration import location_of_key, locations_for
 
     from .nodes.fluidpick import current_choice, resolve_fluid
@@ -378,6 +406,7 @@ def _view_test_points(graph: Graph, node) -> dict:
         "n_rows": len(rows),
         "head_unit": cols.get("head", "m"),
         "eff_unit": cols.get("eff", "%"),
+        "override_warning": entered_values_note(entered),
         "rows": rows,
         "fluids": [f.name for f in fluids],
         "choice": current_choice(fluids, s.get("fluid_choice")),

@@ -157,6 +157,14 @@ export default function TestPointsForm({ nodeId, doc, result, dispatch }: FormPr
     setRows(rows.filter((_, i) => !selected.includes(i)));
     setSelected([]);
   };
+  const hasEntered = (r: TestRowData) => r.head != null || r.eff != null;
+  const canUseComputed = selected.some((i) => rows[i] && hasEntered(rows[i]));
+  const useComputed = () =>
+    setRows(
+      rows.map((r, i) =>
+        selected.includes(i) && hasEntered(r) ? { ...r, head: null, eff: null } : r,
+      ),
+    );
   const move = (delta: number) => {
     const picked = [...selected].sort((a, b) => a - b);
     if (picked.length === 0) return;
@@ -290,6 +298,12 @@ export default function TestPointsForm({ nodeId, doc, result, dispatch }: FormPr
     return `pressure ${f(c.pressure)} + velocity ${f(c.velocity)} + elevation ${f(c.elevation)} = ${f(c.total)} ${unitOf("head")}`;
   };
 
+  const enteredTip = (i: number, key: string): string => {
+    const r = view.rows?.[i];
+    const calc = key === "head" ? r?.head_computed : r?.eff_computed;
+    return `Entered value, overrides the computed ${fixed(calc, key === "head" ? 2 : 1)} ${unitOf(key)}`;
+  };
+
   return (
     <div className="form-body">
       <Section title="Pump identity" />
@@ -392,6 +406,14 @@ export default function TestPointsForm({ nodeId, doc, result, dispatch }: FormPr
         <button type="button" className="tool-button" onClick={pasteFromClipboard}>
           ⎘ Paste
         </button>
+        <button
+          type="button"
+          className="tool-button"
+          disabled={!canUseComputed}
+          onClick={useComputed}
+        >
+          ↺ Use computed Head/η
+        </button>
       </div>
       {pasteOpen && (
         <div className="paste-box">
@@ -464,13 +486,20 @@ export default function TestPointsForm({ nodeId, doc, result, dispatch }: FormPr
                   c.computed ? (
                     <td
                       key={c.key}
-                      className="computed"
-                      title={c.key === "head" ? headTip(i) : undefined}
-                      aria-label={`${c.name} row ${i + 1} (computed)`}
+                      className={row[c.key] != null ? "computed entered" : "computed"}
+                      title={
+                        row[c.key] != null
+                          ? enteredTip(i, c.key)
+                          : c.key === "head"
+                            ? headTip(i)
+                            : undefined
+                      }
+                      aria-label={`${c.name} row ${i + 1} (${row[c.key] != null ? "entered" : "computed"})`}
                     >
                       {c.key === "head"
                         ? show(view.rows?.[i]?.head, 2)
                         : show(view.rows?.[i]?.eff, 1)}
+                      {row[c.key] != null && " ✎"}
                     </td>
                   ) : (
                     <td key={c.key}>
@@ -489,9 +518,11 @@ export default function TestPointsForm({ nodeId, doc, result, dispatch }: FormPr
       </div>
       <p className="field-hint">
         Head = ΔP/(ρ·g){view.rows?.some((r) => r.components) ? " + velocity + elevation" : ""} and
-        η are computed from the other columns; edit the pressures, flow and power.
+        η are computed from the other columns unless entered (highlighted); edit the
+        pressures, flow and power.
       </p>
 
+      {view.override_warning && <Banner kind="warn">{view.override_warning}</Banner>}
       {notice && <Banner kind="warn">{notice}</Banner>}
       {error && <Banner kind="error">{error}</Banner>}
       {state === "invalid" && result && <Banner kind="error">{result.status}</Banner>}
