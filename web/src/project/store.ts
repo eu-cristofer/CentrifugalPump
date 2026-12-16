@@ -40,6 +40,8 @@ export const INITIAL_STATE: ProjectState = {
 
 export type Action =
   | { type: "open"; doc: PumpflowDoc; name: string }
+  /** back to the welcome screen */
+  | { type: "close" }
   | { type: "move"; moves: Array<{ id: string; x: number; y: number }> }
   | { type: "add"; kind: string; settings: Record<string, unknown>; x: number; y: number }
   | { type: "setSettings"; id: string; settings: Record<string, unknown> }
@@ -69,6 +71,8 @@ export function reduce(state: ProjectState, action: Action): ProjectState {
         dirty: false,
         openId: state.openId + 1,
       };
+    case "close":
+      return { ...INITIAL_STATE, openId: state.openId + 1 };
     case "move": {
       if (!state.doc) return state;
       const moves = new Map(action.moves.map((m) => [m.id, m]));

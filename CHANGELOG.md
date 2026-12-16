@@ -11,6 +11,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Web welcome screen like the desktop one: new project, open a file, the demo
+  pipeline and the bundled examples, plus an opt-in list of recent projects kept
+  only in the browser (off by default; turning it off deletes the copies).
 - Original subtype schematic delivery verified (007 sprint 5): 1074 Python tests
   passed, web parity and unchanged private-case comparison; evaluation protocol prepared.
 - Shared edition-12 scope and measurement notices, special-construction guidance,

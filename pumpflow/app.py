@@ -432,26 +432,11 @@ class MainWindow(QMainWindow):
     def build_default_pipeline(self) -> None:
         self.scene.load_dict({"nodes": [], "edges": []})
         s = self.scene
-        rated = s.add_node("rated_point", QPointF(-660, -170))
-        test = s.add_node("test_points", QPointF(-660, 150))
-        corr = s.add_node("correction", QPointF(-360, -20))
-        fit = s.add_node("curve_fit", QPointF(-90, -20))
-        plot = s.add_node("performance_plot", QPointF(200, -230))
-        check = s.add_node("compliance", QPointF(200, -30))
-        report = s.add_node("report_export", QPointF(200, 190))
+        from .sample_data import DEMO_EDGES, DEMO_NODES
 
-        wire = self._wire
-        wire(rated, "RatedPoint", corr, "RatedPoint")
-        wire(test, "TestPointSet", corr, "TestPointSet")
-        wire(corr, "CorrectedCurve", fit, "CorrectedCurve")
-        wire(fit, "FittedModel", plot, "FittedModel")
-        wire(rated, "RatedPoint", plot, "RatedPoint")
-        wire(fit, "FittedModel", check, "FittedModel")
-        wire(rated, "RatedPoint", check, "RatedPoint")
-        wire(rated, "RatedPoint", report, "RatedPoint")
-        wire(corr, "CorrectedCurve", report, "branch")
-        wire(fit, "FittedModel", report, "branch")
-        wire(check, "ComplianceResult", report, "branch")
+        made = {nid: s.add_node(kind, QPointF(x, y)) for nid, kind, x, y in DEMO_NODES}
+        for a, pa, b, pb in DEMO_EDGES:
+            self._wire(made[a], pa, made[b], pb)
 
         self.scene.evaluate()
         self._reset_view()

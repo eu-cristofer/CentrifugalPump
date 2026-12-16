@@ -54,6 +54,21 @@ describe("Engine", () => {
     expect(await c).toEqual([]);
   });
 
+  it("asks the engine for the welcome screen's examples and demo pipeline", async () => {
+    const w = new FakeWorker();
+    const engine = new Engine(w);
+    const a = engine.examples();
+    const b = engine.demoPipeline();
+    expect(w.sent.map((m) => [m.fn, m.args])).toEqual([
+      ["examples", []],
+      ["demo_pipeline", []],
+    ]);
+    w.emit({ id: w.sent[0]!.id, ok: true, result: [] });
+    w.emit({ id: w.sent[1]!.id, ok: true, result: { nodes: [], edges: [] } });
+    expect(await a).toEqual([]);
+    expect((await b).nodes).toEqual([]);
+  });
+
   it("rejects a request when the worker reports an error", async () => {
     const w = new FakeWorker();
     const engine = new Engine(w);

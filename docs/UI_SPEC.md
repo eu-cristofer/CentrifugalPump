@@ -627,6 +627,13 @@ in [`docs/web.md`](web.md); the design is in [ADR 0013](https://github.com/eu-cr
   LaTeX and PDF report is **desktop only**.
 - **Projects.** The same `.pumpflow` files: open, save, drag and drop.  The desktop opens a
   file saved by the browser unchanged.
+- **Welcome.** As the desktop's (§12): header, recent projects, examples (the one list in
+  `pumpflow.examples`, through `webapi.examples`), New empty canvas, Open file… and Demo
+  pipeline (`webapi.demo_pipeline`, the layout in `sample_data.DEMO_NODES` /
+  `DEMO_EDGES` that the desktop also builds).  A browser cannot reopen a path, so a recent
+  entry keeps the project text in local storage; that is **opt-in** ("Remember projects I
+  open", off by default; turning it off deletes the copies).  The **PumpFlow** brand in the
+  top bar closes the project and returns to the welcome.
 - **Offline rule.** After the first load the app makes no network request.  The Python
   engine and the wheels are vendored in the bundle; there is no CDN, no
   analytics and no remote content.  The top bar shows "Ready offline" once the browser has

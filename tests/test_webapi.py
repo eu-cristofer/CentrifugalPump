@@ -850,3 +850,35 @@ def test_report_export_view_without_branches():
     }
     view = webapi.evaluate(doc)["nodes"]["report_export-1"]["view"]
     assert view == {"has_rated": False, "overall_verdict_text": "pending", "pumps": []}
+
+
+# --------------------------------------------------------------------------- #
+# Welcome screen: bundled examples and the demo pipeline (desktop = web)
+# --------------------------------------------------------------------------- #
+def test_examples_are_the_desktop_welcome_list_with_their_documents():
+    from pumpflow import webapi
+    from pumpflow.examples import BUNDLED
+
+    ex = webapi.examples()
+    assert [(e["title"], e["description"], e["file"]) for e in ex] == [
+        tuple(b) for b in BUNDLED
+    ]
+    for e in ex:
+        assert e["doc"]["nodes"] and "edges" in e["doc"]
+        assert not webapi.evaluate(e["doc"])["errors"]
+    json.dumps(ex, allow_nan=False)  # crosses the worker boundary
+
+
+def test_demo_pipeline_is_the_desktop_default_chain_and_evaluates():
+    from pumpflow import webapi
+    from pumpflow.sample_data import DEMO_EDGES, DEMO_NODES
+
+    doc = webapi.demo_pipeline()
+    assert [(n["id"], n["kind"]) for n in doc["nodes"]] == [
+        (nid, kind) for nid, kind, _x, _y in DEMO_NODES
+    ]
+    assert len(doc["edges"]) == len(DEMO_EDGES)
+    assert doc["nodes"][0]["settings"] == webapi.default_settings("rated_point")
+    result = webapi.evaluate(doc)
+    assert not result["errors"]
+    json.dumps(doc, allow_nan=False)

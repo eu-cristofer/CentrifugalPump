@@ -1,5 +1,6 @@
 import type {
   ApiFns,
+  BundledExample,
   CatalogEntry,
   EvaluateResult,
   ExportFormat,
@@ -187,6 +188,16 @@ export class Engine {
     pumpType: string | null,
   ): Promise<MrtColumn[]> {
     return this.call("mrt_standard_channels", settings, pumpType);
+  }
+
+  /** The bundled example projects (titles, descriptions and documents). */
+  examples(): Promise<BundledExample[]> {
+    return this.call("examples");
+  }
+
+  /** The desktop's "Demo pipeline": fresh nodes of the single-pump witness chain. */
+  demoPipeline(): Promise<PumpflowDoc> {
+    return this.call("demo_pipeline");
   }
 
   dispose(): void {

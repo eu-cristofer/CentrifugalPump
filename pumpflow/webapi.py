@@ -1044,6 +1044,32 @@ def water_properties(temp_c: float) -> dict:
     }
 
 
+def examples() -> list:
+    """The bundled example projects, as on the desktop welcome screen:
+    ``[{"title", "description", "file", "doc"}]`` (``doc`` is the parsed file)."""
+    import json
+
+    from .examples import available
+
+    return [
+        {
+            "title": title,
+            "description": desc,
+            "file": path.name,
+            "doc": json.loads(path.read_text(encoding="utf-8")),
+        }
+        for title, desc, path in available()
+    ]
+
+
+def demo_pipeline() -> dict:
+    """The desktop's "Demo pipeline": the single-pump witness chain with fresh
+    (empty) nodes, as a ``.pumpflow`` document."""
+    from .sample_data import demo_pipeline_doc
+
+    return demo_pipeline_doc(default_settings)
+
+
 def pump_types() -> list:
     """``[[code, description]]`` of the API 610 pump types."""
     from pump.vibration import PUMP_TYPES

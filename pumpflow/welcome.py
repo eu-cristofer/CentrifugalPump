@@ -26,29 +26,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-import pumpflow.examples as _ex_pkg
-
-# Resolved once at import time; works from both source tree and installed wheel.
-_EXAMPLES_DIR: Path = Path(_ex_pkg.__file__).parent
-
-# (display title, one-line description, filename inside _EXAMPLES_DIR)
-_BUNDLED: list[tuple[str, str, str]] = [
-    (
-        "Single Pump FAT — HC fluid",
-        "Light hydrocarbon · SG 0.736 · 833 m³/h · 73 m",
-        "single_pump_fat_hc.pumpflow",
-    ),
-    (
-        "Curve & Report — Clean water",
-        "Water · SG 1.0 · 400 m³/h · 100 m",
-        "water_pump_curve_report.pumpflow",
-    ),
-    (
-        "Performance Explorer — interactive",
-        "Live Q×H/Q×P/Q×η · measured + fit + ad-hoc points",
-        "explore_performance.pumpflow",
-    ),
-]
+from pumpflow.examples import EXAMPLES_DIR as _EXAMPLES_DIR
+from pumpflow.examples import available as _available_examples
 
 _MAX_RECENT: int = 5
 
@@ -236,10 +215,7 @@ class WelcomeDialog(QDialog):
         lay.addWidget(QLabel("EXAMPLES", objectName="WelcomeSectionLabel"))
         lay.addSpacing(6)
 
-        for title, description, filename in _BUNDLED:
-            ex_path = _EXAMPLES_DIR / filename
-            if not ex_path.exists():
-                continue
+        for title, description, ex_path in _available_examples():
             # Button row
             # "&" would be a mnemonic ("Curve & Report" shows "Curve _Report")
             btn = QPushButton(title.replace("&", "&&"), objectName="ExampleItem")

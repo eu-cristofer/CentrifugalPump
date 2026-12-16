@@ -396,8 +396,18 @@ export interface ApiFns {
     args: [settings: Record<string, unknown>, pumpType: string | null];
     result: MrtColumn[];
   };
+  examples: { args: []; result: BundledExample[] };
+  demo_pipeline: { args: []; result: PumpflowDoc };
 }
 export type FnName = keyof ApiFns;
+
+/** A bundled example project (pumpflow.examples), as on the desktop welcome. */
+export interface BundledExample {
+  title: string;
+  description: string;
+  file: string;
+  doc: PumpflowDoc;
+}
 
 export interface Progress {
   stage: string;

@@ -3,8 +3,18 @@ import Canvas, { type CanvasHandle } from "./canvas/Canvas";
 import Toolbox from "./canvas/Toolbox";
 import type { Engine } from "./engine/client";
 import { spawnEngine } from "./engine/spawn";
-import type { CatalogEntry, Progress, PumpflowDoc } from "./engine/types";
-import { readProjectFile, saveProjectText } from "./project/files";
+import type { BundledExample, CatalogEntry, Progress, PumpflowDoc } from "./engine/types";
+import { parseProject, saveProjectText } from "./project/files";
+import {
+  type RecentEntry,
+  clearRecent,
+  forgetRecent,
+  loadRecent,
+  recentEnabled,
+  rememberRecent,
+  setRecentEnabled,
+} from "./project/recent";
+import Welcome from "./Welcome";
 import { type DecimalSep, decimalSep, setDecimalSep } from "./decimal";
 import { serializeDocument, useProject } from "./project/store";
 import {
@@ -37,6 +47,9 @@ export default function App() {
   const offlineRef = useRef<OfflineHandle | null>(null);
   const canvasRef = useRef<CanvasHandle>(null);
   const [sep, setSep] = useState<DecimalSep>(decimalSep());
+  const [examples, setExamples] = useState<BundledExample[] | null>(null);
+  const [recent, setRecent] = useState<RecentEntry[]>(loadRecent);
+  const [remember, setRemember] = useState<boolean>(recentEnabled);
   const { state, dispatch, result, evalError } = useProject(catalog ? engine : null, sep);
   const { doc, name, dirty, past, future, openId } = state;
 
@@ -47,7 +60,15 @@ export default function App() {
     e.ready
       .then(() => e.catalog())
       .then(
-        (c) => live && setCatalog(c),
+        (c) => {
+          if (!live) return;
+          setCatalog(c);
+          // the welcome lists them; a failure only empties the list
+          e.examples().then(
+            (list) => live && setExamples(list),
+            () => live && setExamples([]),
+          );
+        },
         (err: unknown) => live && setError(String(err)),
       );
     return () => {
@@ -67,32 +88,68 @@ export default function App() {
     };
   }, []);
 
-  const openDoc = useCallback(
-    async (file: File) => {
+  /** Open a parsed project; `text` (the file as read) puts it in the recent list. */
+  const openParsed = useCallback(
+    (next: PumpflowDoc, docName: string, text?: string) => {
       if (dirty && !window.confirm("Discard unsaved changes?")) return;
-      try {
-        const next = await readProjectFile(file);
-        setError("");
-        setMessage("");
-        setOpenForm(null);
-        dispatch({ type: "open", doc: next, name: file.name });
-      } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
-      }
+      setError("");
+      setMessage("");
+      setOpenForm(null);
+      dispatch({ type: "open", doc: next, name: docName });
+      if (text !== undefined) setRecent(rememberRecent(docName, text));
     },
     [dirty, dispatch],
   );
 
+  const openDoc = useCallback(
+    async (file: File) => {
+      try {
+        const text = await file.text();
+        openParsed(parseProject(text), file.name, text);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [openParsed],
+  );
+
+  const openRecent = useCallback(
+    (entry: RecentEntry) => {
+      try {
+        openParsed(parseProject(entry.text), entry.name, entry.text);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [openParsed],
+  );
+
+  const openDemo = useCallback(async () => {
+    if (!engine) return;
+    try {
+      openParsed(await engine.demoPipeline(), "untitled.pumpflow");
+    } catch (err) {
+      setError(String(err));
+    }
+  }, [engine, openParsed]);
+
+  const closeProject = useCallback(() => {
+    if (dirty && !window.confirm("Discard unsaved changes?")) return;
+    setOpenForm(null);
+    setMessage("");
+    setError("");
+    dispatch({ type: "close" });
+  }, [dirty, dispatch]);
+
   const save = useCallback(async () => {
     if (!doc) return;
     try {
-      const saved = await saveProjectText(
-        serializeDocument(doc, canvasRef.current?.view()),
-        name || "project",
-      );
+      const text = serializeDocument(doc, canvasRef.current?.view());
+      const saved = await saveProjectText(text, name || "project");
       if (saved) {
         dispatch({ type: "markSaved" });
         setMessage(`Saved ${saved}`);
+        setRecent(rememberRecent(saved, text));
       }
     } catch (err) {
       setError(String(err));
@@ -188,7 +245,18 @@ export default function App() {
       }}
     >
       <header className="topbar">
-        <strong className="brand">PumpFlow</strong>
+        {doc ? (
+          <button
+            type="button"
+            className="brand brand-home"
+            title="Close the project and go back to the welcome screen"
+            onClick={closeProject}
+          >
+            PumpFlow
+          </button>
+        ) : (
+          <strong className="brand">PumpFlow</strong>
+        )}
         <label className="btn">
           Open
           <input
@@ -284,15 +352,24 @@ export default function App() {
             )}
           </>
         ) : (
-          <div className="welcome">
-            <p>Open a .pumpflow project, or drop one anywhere on this page.</p>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => dispatch({ type: "open", doc: EMPTY_DOC, name: "untitled.pumpflow" })}
-            >
-              New empty project
-            </button>
+          <div className="welcome-scroll">
+            <Welcome
+              examples={examples}
+              recent={recent}
+              remember={remember}
+              onRemember={(on) => {
+                setRecentEnabled(on);
+                setRemember(recentEnabled());
+                setRecent(loadRecent());
+              }}
+              onNew={() => openParsed(EMPTY_DOC, "untitled.pumpflow")}
+              onOpenFile={(file) => void openDoc(file)}
+              onOpenRecent={openRecent}
+              onOpenExample={(ex) => openParsed(ex.doc, ex.file)}
+              onDemo={() => void openDemo()}
+              onForget={(n) => setRecent(forgetRecent(n))}
+              onClearRecent={() => setRecent(clearRecent())}
+            />
           </div>
         )}
       </div>
