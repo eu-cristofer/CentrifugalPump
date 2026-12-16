@@ -6,7 +6,7 @@ Two web improvements:
 
 The Explorer's data comes from one Qt-free Python source, used by both the desktop dialog and `webapi`. TypeScript only draws.
 
-Status: active · Approved: 2026-12-16 · Branch: feat/web-performance-explorer
+Status: ready to archive · Approved: 2026-12-16 · Branch: feat/web-performance-explorer
 
 Baseline: `2c95d28` (main after PR #23). The highest project number found under `docs/changes/` and `docs/archive/` is 008. See [MOTIVATION.md](MOTIVATION.md).
 
@@ -43,4 +43,4 @@ Registration authorizes sprint 0 only. A later `next`/`run` authorizes implement
 - [x] [Sprint 1 — Resizable side panel](sprint-1.md) — done 2026-12-16
 - [x] [Sprint 2 — Explorer data: one Qt-free source, readout flow setting, webapi view](sprint-2.md) — done 2026-12-16
 - [x] [Sprint 3 — Explorer form and chart in the web](sprint-3.md) — done 2026-12-16
-- [ ] [Sprint 4 — Docs, roadmap and visual verification](sprint-4.md)
+- [x] [Sprint 4 — Docs, roadmap and visual verification](sprint-4.md) — done 2026-12-16

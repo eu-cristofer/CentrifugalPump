@@ -72,7 +72,7 @@ export default function ExplorePlotForm({ nodeId, doc, result, dispatch }: FormP
         <table className="grid" aria-label="Readout">
           <thead>
             <tr>
-              <th>Curve</th>
+              <th className="grid-text">Curve</th>
               <th>Q [m³/h]</th>
               <th>H [m]</th>
               <th>P [kW]</th>
@@ -85,7 +85,7 @@ export default function ExplorePlotForm({ nodeId, doc, result, dispatch }: FormP
           <tbody>
             {rows.map((r, i) => (
               <tr key={`${r.label}-${i}`}>
-                <td>{r.label}</td>
+                <td className="grid-text">{r.label}</td>
                 <td>{fixed(r.q, 1)}</td>
                 <td>{fixed(r.head, 2)}</td>
                 <td>{fixed(r.power, 2)}</td>

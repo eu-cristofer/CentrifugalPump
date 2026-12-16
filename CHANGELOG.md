@@ -11,6 +11,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Docs: UI_SPEC §13, `docs/web.md` and TR-02 describe the resizable side panel, the
+  web Performance Explorer and its `readout_q` setting; NEXT_STEPS §3d lists the five
+  kinds still without a web form (009 sprint 4).
 - Web: the Performance Explorer has a form: three linked panes (Q×H, Q×P, Q×η) with
   every fit and spline, measured and corrected points, Point markers, the rated flow,
   a legend that toggles series, and the readout flow with its table of H, P, η and
