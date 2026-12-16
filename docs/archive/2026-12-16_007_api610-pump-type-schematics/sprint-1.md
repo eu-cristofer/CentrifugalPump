@@ -32,7 +32,7 @@ New data-contract tests cover authoritative code membership/order, references/st
 python -m pytest tests/test_pump_type_semantics.py tests/test_pump_types.py tests/test_pump_type_vibration.py
 python -m black --check tests/test_pump_type_semantics.py
 python -m mypy pump --ignore-missing-imports
-python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt pump/design/pump_types/classification.json tests/test_pump_type_semantics.py .github/workflows/ci.yml docs/changes/007_api610-pump-type-schematics
+python tools/leak_scan.py --words ../CentrifugalPump-data/wordlist.txt pump/design/pump_types/classification.json tests/test_pump_type_semantics.py .github/workflows/ci.yml docs/archive/2026-12-16_007_api610-pump-type-schematics
 git diff --check
 ```
 

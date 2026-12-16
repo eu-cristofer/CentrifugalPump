@@ -193,7 +193,7 @@ Delivered: [006_pump-type-visual-guide](docs/archive/2026-12-16_006_pump-type-vi
 shared pump-type illustrations for web/desktop selection, a
 [visual gallery](docs/concepts/pump-types.md) and
 [TR-04 training](docs/training/TR-04-pump-types-and-measurement-locations.md).
-Delivered follow-up: [007_api610-pump-type-schematics](docs/changes/007_api610-pump-type-schematics/README.md),
+Delivered follow-up: [007_api610-pump-type-schematics](docs/archive/2026-12-16_007_api610-pump-type-schematics/README.md),
 original subtype schematics and technical review against API 610, 12th edition.
 Open items: [docs/changes/NEXT_STEPS.md](docs/changes/NEXT_STEPS.md).
 
