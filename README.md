@@ -199,6 +199,7 @@ Delivered: [008_shaft-displacement-limits](docs/archive/2026-12-16_008_shaft-dis
 shaft-displacement (proximity probe) channels and API 610 limits in the MRT.
 Delivered: [009_web-performance-explorer](docs/archive/2026-12-16_009_web-performance-explorer/README.md),
 the Performance Explorer in the web and a resizable side panel.
+In progress: [010_web-gaps](docs/changes/010_web-gaps/README.md), the gaps left in the web app.
 Open items: [docs/changes/NEXT_STEPS.md](docs/changes/NEXT_STEPS.md).
 
 ### Leak guard (contributors)

@@ -11,6 +11,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Project **010_web-gaps** registered (`docs/changes/010_web-gaps/`): docs link,
+  chart PNG export and zoom reset, coarser undo, and web forms for the five node
+  kinds that only the desktop edits.
 - Docs: UI_SPEC §13, `docs/web.md` and TR-02 describe the resizable side panel, the
   web Performance Explorer and its `readout_q` setting; NEXT_STEPS §3d lists the five
   kinds still without a web form (009 sprint 4).
