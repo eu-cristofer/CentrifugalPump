@@ -2,7 +2,7 @@
 
 Let the mechanical running test log proximity-probe readings (shaft displacement, peak-to-peak, X/Y at each radial bearing) and judge them against the API 610 shaft limits of the governing edition: 8th Tables 2-5 / 2-6, 11th and 12th Tables 8 / 9 (10th: 11th values, unverified). The limit is (k/n)^0.5 µm, rounded to two significant figures and capped (50 µm for OH/BB, 100 µm for VS). The same Python serves the desktop and the web. The witness can still override a limit in the MRT Check. Discrete-frequency displacement, the +30 % outside the preferred region and runout subtraction stay out of scope (stated in the docs).
 
-Status: active · Approved: 2026-12-15 · Branch: feat/mrt-shaft-displacement
+Status: ready to archive · Approved: 2026-12-15 · Branch: feat/mrt-shaft-displacement
 
 Baseline: `fafee28` (main after PR #19). The highest project number found under `docs/changes/` and `docs/archive/` is 007. See [MOTIVATION.md](MOTIVATION.md).
 
@@ -42,4 +42,4 @@ Registration authorizes sprint 0 only; a later `next`/`run` authorizes implement
 
 - [x] [Sprint 1 — Shaft-displacement channels](sprint-1.md) — done 2026-12-15
 - [x] [Sprint 2 — Edition limits: data and library](sprint-2.md) — done 2026-12-15
-- [ ] [Sprint 3 — Apply the limits in the MRT Check and Annex M; docs and verification](sprint-3.md)
+- [x] [Sprint 3 — Apply the limits in the MRT Check and Annex M; docs and verification](sprint-3.md) — done 2026-12-15

@@ -116,6 +116,7 @@ def test_p9001a_summary_values(qapp):
     # Figure M.4 style: test points + gearbox vibration against flow
     assert s.extra["test_points_png"].startswith(b"\x89PNG")
     assert s.shaft_displacement is False  # no proximity probes in its MRT log
+    assert s.shaft == ()
 
 
 def test_point_vibration_fills_every_region(qapp, tmp_path):
@@ -233,3 +234,52 @@ def test_vib_rows_print_the_shaft_displacement_rows_only_when_flagged():
     assert len(on) == 4
     assert on[0][0] == "Shaft displacement, Drive end: Overall"
     assert shaft_rows(False) == []
+
+
+def test_shaft_lines_take_the_highest_reading_and_the_limit_per_bearing():
+    from types import SimpleNamespace as NS
+
+    from pumpflow.binding.summary import _shaft_lines
+
+    def ch(name, value, limit=None):
+        lim = None if limit is None else Q_(limit, "micrometer")
+        return NS(
+            name=name, role="shaft_displacement", max=Q_(value, "micrometer"), limit=lim
+        )
+
+    flow = NS(name="Flow", role="flow", max=Q_(10, "m**3/h"), limit=None)
+    channels = (
+        ch("Shaft NDE X", 28, 42),
+        ch("Shaft DE X", 31, 42),
+        ch("Shaft DE Y", 25, 42),
+        flow,
+    )
+    lines = _shaft_lines(NS(mechanical=NS(result=NS(channels=channels))))
+    assert [(v.location, v.measure) for v in lines] == [
+        ("Drive end", "Overall"),
+        ("Non-drive end", "Overall"),
+    ]
+    assert lines[0].rated == (31.0, 42.0)
+    assert lines[1].rated == (28.0, 42.0)
+    assert _shaft_lines(NS(mechanical=None)) == ()
+
+
+def test_vib_rows_print_the_shaft_maximum_and_limit_in_micrometres():
+    from pump.utilities.test_summary import TestDataSummary, VibrationLine, _vib_rows
+
+    s = TestDataSummary(
+        pump_tag="P-1",
+        form_title="t",
+        shaft_displacement=True,
+        shaft=(
+            VibrationLine("Drive end", "Overall", rated=(31.0, 42.0)),
+            VibrationLine("Non-drive end", "Overall", rated=(28.0, None)),
+        ),
+    )
+    rows = [r for r in _vib_rows(s, str) if str(r[0]).startswith("Shaft")]
+    assert len(rows) == 4
+    assert rows[0][0] == "Shaft displacement, Drive end: Overall (µm pk-pk)"
+    assert rows[0][1:3] == ["31.0", "42.0"] and set(rows[0][3:]) == {""}
+    assert rows[1][0].endswith("Drive end: Filtered (µm pk-pk)")
+    assert rows[1][1:] == [""] * 6  # nothing measures filtered displacement
+    assert rows[2][1:3] == ["28.0", ""]

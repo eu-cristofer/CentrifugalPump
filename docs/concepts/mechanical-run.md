@@ -53,11 +53,33 @@ $$
 For the run: the **duration** (first to last reading) must reach the minimum.
 
 **Shaft displacement** (`shaft_displacement`, proximity probes X / Y at each radial bearing,
-peak-to-peak in µm or mil) is recorded and plotted on its own panel as information only
-for now, and it does not make the assessment incomplete.  No edition limit is applied to
-it yet: only a maximum entered as the `shaft_displacement` override in the MRT Check is
-judged.  Peak-to-peak shaft displacement is a different measure from the housing velocity
-(RMS) the vibration limits apply to, so the two are never compared with each other.
+peak-to-peak in µm or mil) is recorded and plotted on its own panel, and the MRT Check
+judges it against the API 610 shaft limit of the edition when the Rated Point gives the
+speed.  The limit is (k / n)^0.5 µm, with n the rated speed in r/min, rounded to two
+significant figures and capped:
+
+| Pump family | k (µm²·r/min) | Cap | 8th | 11th / 12th |
+|---|---|---|---|---|
+| OH, BB (also when no pump type is set) | 5.2·10⁶ | 50 µm | Table 2-5 | Table 8 |
+| VS | 6.5·10⁶ (8th), 6.2·10⁶ (11th / 12th) | 100 µm | Table 2-6 | Table 9 |
+
+The two VS coefficients are a real edition difference: each text prints its own value.
+The 10th edition uses the 11th values, unverified, so its verdict is provisional.  The
+limit applies at every speed, because the 11th Figure 34 / 12th Figure 35 allowance is a
+bearing-housing limit.  Example: an OH2 at 2980 r/min is limited to 42 µm.
+
+- Without a Rated Point speed the channel stays information only, and it does not make
+  the assessment incomplete.
+- A maximum entered as the `shaft_displacement` override in the MRT Check replaces the
+  edition limit, and the verdict becomes provisional.
+- **Not checked:** discrete-frequency displacement (Af ≤ 0.33 Au; the 8th also 75 % for
+  f ≥ N), the +30 % outside the preferred operating region, and runout subtraction (12th
+  6.9.4.9).
+
+The Annex M summary prints, per bearing, the highest X / Y reading against the limit in
+its shaft rows (µm pk-pk).  Peak-to-peak shaft displacement is a different measure from
+the housing velocity (RMS) the vibration limits apply to, so the two are never compared
+with each other.
 
 And the **bearing temperature rules** of the lubrication system, across channels:
 

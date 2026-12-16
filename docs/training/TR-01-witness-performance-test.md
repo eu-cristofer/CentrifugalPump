@@ -342,6 +342,9 @@ At the end:
 - [ ] Mechanical run: duration, stabilisation, vibration, and the bearing temperature
   rules of the stated lubrication system, with the oil inlet / ambient readings they
   need (MRT Log → MRT Check).
+- [ ] If the pump has proximity probes: Shaft DE / NDE X / Y logged (MRT Log group) and
+  judged against the edition's (k/n)^0.5 µm shaft limit from the Rated Point speed; see
+  {doc}`../concepts/mechanical-run`.
 - [ ] Report exported (Word / PDF), open points listed, signatures if required.
 - [ ] Test data summary exported, blanks completed by hand, signed by vendor and witness.
 

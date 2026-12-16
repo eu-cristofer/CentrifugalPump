@@ -386,6 +386,9 @@ msgstr ""
 msgid "Shaft displacement"
 msgstr ""
 
+msgid "µm pk-pk"
+msgstr ""
+
 msgid "All probes (mechanical run)"
 msgstr ""
 
