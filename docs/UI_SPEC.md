@@ -525,6 +525,12 @@ the rated-point wire and the Report Export wire.  The verdicts are unchanged.
 Comparison of pumps (UC-08) is not a node: the Explorer readout shows Δ % vs the
 first model and Report Export adds a "Comparison" section when ≥ 2 pumps are fitted.
 
+The Explorer's readout flow is the optional setting `readout_q` (with its unit).  It is
+stored in the node only when set.  When it is empty the readout uses the rated flow, or
+the middle of the fitted range when there is no rated flow.  The desktop dialog and the
+web form read and save the same setting, and both get their data from the same Python
+functions (`nodes.explore_plot.explorer_layers` and `explorer_readout`).
+
 **Rated Point** gains: unit choice for every field, standard/edition and client
 overlay pickers (`standard_key`, `client`), impeller nominal/min/max diameters.
 **Test Points** gains: one unit per column with g/a pressure reference, header-row
@@ -616,16 +622,33 @@ The browser version runs the same Python (`pump` and the node logic) in Pyodide.
 section lists only what differs from the desktop workbench.  Build, serve and install are
 in [`docs/web.md`](web.md); the design is in [ADR 0013](https://github.com/eu-cristofer/CentrifugalPump/blob/main/docs/adr/0013-web-version-pyodide.md).
 
-- **Scope.** Twelve witness kinds have a form: Rated Point, Fluid, Test Points, Speed
-  correction, Curve fit, Performance plot, Compliance, NPSH, MRT Log, MRT Check, Report
-  Export and Note.  The other kinds (Point, Trim, Performance Explorer, System Curve,
+- **Scope.** Thirteen kinds have a form: Rated Point, Fluid, Test Points, Speed
+  correction, Curve fit, Performance plot, Performance Explorer, Compliance, NPSH, MRT
+  Log, MRT Check, Report Export and Note.  The other kinds (Point, Trim, System Curve,
   Operating Point, Pump Selection) open and evaluate, and show "Edit this node in the
   desktop app".
 - **Layout.** Double-clicking a node opens its form in a **side panel**, not a window.
   Under 900 px wide the panel takes the full screen.  Under 700 px the toolbox collapses.
+  Wider than that, the panel can be resized: drag the handle on its left edge, or focus
+  the handle ("Resize panel") and press ← to widen and → to narrow by 16 px (Shift:
+  64 px).  Home sets the minimum, End the maximum, and Enter or a double-click the default
+  of 420 px.  The width stays between 320 px and the smaller of 60 % of the window and
+  960 px, and it is limited again when the window shrinks.  The browser remembers it in
+  local storage (`pumpflow.ui.panelWidth`); it is a display setting with no project data.
 - **Same vocabulary.** Verdict pills, chips (OVERRIDDEN, PROVISIONAL), state glyphs and the
   zoomed-out overview are as in §11; toolbox groups and node glyphs are as in §12.  Labels,
   units, parsing and display strings come from Python, so they match the desktop.
+- **Performance Explorer.** The form shows three synced panes: Q×H, Q×P and Q×η.  Each
+  dataset has the desktop's colour order.  A fit is a solid line and a spline a dashed
+  line.  Measured points are filled markers and corrected points hollow markers (the
+  desktop draws triangles).  Point nodes are diamonds, with their labels listed under the
+  chart.  The rated flow is a dotted vertical line and the readout flow a dashed one.
+  Click a legend entry to hide or show that series; the cursor is shared by the three
+  panes and shows the values on each.  Drag across a pane to zoom and double-click to
+  reset, as in the Performance plot form.  The **Readout flow Q** field takes any capacity
+  unit; the table below lists, per curve, Q, H, P, η and ΔH, ΔP, Δη in % against the
+  first wired model (a dash on the first row).  The values come from `webapi` (view
+  `explore_plot`).  There is no PNG export in the browser; the desktop has it.
 - **Reports.** Word (`.docx`), HTML and the test data summary (`.xlsx`) are exported in the
   browser.  "Print to PDF" opens the HTML report and the browser's print dialog.  The
   LaTeX and PDF report is **desktop only**.

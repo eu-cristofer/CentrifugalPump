@@ -41,15 +41,22 @@ Use the same browser and the same profile at the bench.  Do not clear the site d
 1. Open PumpFlow.  No network is needed.
 2. On the welcome screen click **Open file…** and choose the `.pumpflow` project (or drop
    the file on the page).  **Demo pipeline** and the examples are there to practise on.
-3. Double-click a node to fill it in.  The form opens in a side panel.
+3. Double-click a node to fill it in.  The form opens in a side panel.  To make it wider,
+   drag its left edge, or click the edge and press ← (wider) or → (narrower).  The
+   browser remembers the width.
    - **Test Points:** type or paste the rows.  Head and efficiency update as you type.
    - **MRT Log:** use **Add reading** for each new reading.
    - **NPSH:** enter the test values.
 4. Read the pills on the nodes: green for pass, red for fail, amber for provisional or
    not fully assessed.  Open **Compliance** and **MRT Check** for the rows behind a pill.
-5. If the vendor and the purchaser agree on a different tolerance, use **Override
+5. Explore the curves.  Double-click **Performance Explorer** to compare models: the
+   three panes show head, power and efficiency against flow; click a name in the legend
+   to hide or show that curve.  Type a flow in **Readout flow Q**: the table gives Q, H,
+   P and η for each curve, and ΔH, ΔP and Δη in % against the first model.  Left empty,
+   the rated flow is used.
+6. If the vendor and the purchaser agree on a different tolerance, use **Override
    acceptance criteria…** and write the **Reason**, as in TR-01.  The report states it.
-6. Click **Save** often.  The browser does not keep your project: the file you save is the
+7. Click **Save** often.  The browser does not keep your project: the file you save is the
    only copy.
 
 ## 3 · Export
@@ -72,6 +79,7 @@ the same file unchanged.
 - [ ] Opened the project and checked the rated point and the edition.
 - [ ] Filled in Test Points, MRT Log and NPSH.
 - [ ] Read the Compliance and MRT Check rows, not only the pills.
+- [ ] Compared the models in the Performance Explorer at a chosen readout flow.
 - [ ] Wrote a Reason for every override.
 - [ ] Saved the `.pumpflow` file.
 - [ ] Exported the reports and opened them to check.
@@ -81,7 +89,8 @@ the same file unchanged.
 Everything.  The engine runs inside the browser.  Your project is read from your file and
 held in memory, and reports are made in the browser and saved by the download.  After the
 first load the app makes no network request.  The host only delivers the app files; it
-never sees a project or a report.
+never sees a project or a report.  The browser also remembers the width of the side
+panel, a display setting with no project data.
 
 See [`docs/web.md`](../web.md) for building, serving and troubleshooting.
 

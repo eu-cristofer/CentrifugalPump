@@ -77,7 +77,7 @@ On 2026-11-16 the 8th, 11th and 12th editions and N-553 rev D/E were checked aga
 - [ ] Dark theme (tokens have only `light`).
 
 ## 3d. Web version follow-ups (002_web)
-- [ ] Web forms for the other six node kinds (Point, Trim, Performance Explorer, System Curve, Operating Point, Pump Selection). They load and evaluate today and show "Edit this node in the desktop app".
+- [ ] Web forms for the other five node kinds (Point, Trim, System Curve, Operating Point, Pump Selection); the Performance Explorer got one in 009. They load and evaluate today and show "Edit this node in the desktop app".
 - [ ] LaTeX/PDF report in the browser. Not possible offline today: use "Print to PDF" or the desktop.
 - [ ] Dark theme for the web (the tokens have only `light`).
 - [ ] Performance Plot: PNG export and a zoom toolbar.

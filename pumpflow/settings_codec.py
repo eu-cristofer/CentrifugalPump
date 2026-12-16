@@ -661,6 +661,8 @@ FIELDS: Dict[str, tuple] = {
     "mechanical_run": (RunLog(),),
     # MRT Check: only the criteria overrides (same on-disk form as before).
     "mechanical_run_check": (RunLog(),),
+    # Performance Explorer (009): optional readout flow, omitted when unset.
+    "explore_plot": (OptDisp("readout_q", "capacity", "readout_q_unit"),),
     "npsh": (
         NPSHTable(),
         # Optional NPSHa typed in the node (unset = use the rated point's).

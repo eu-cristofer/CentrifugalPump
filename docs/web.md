@@ -15,8 +15,10 @@ leaves the machine.  It is built from the `web/` folder and described by the pro
 ## Scope
 
 - **Witness flow:** Rated Point, Fluid, Test Points, Speed correction, Curve fit,
-  Performance plot, Compliance, NPSH, MRT Log, MRT Check, Report Export and Note.  Other
-  node kinds open and evaluate, but say "Edit this node in the desktop app."
+  Performance plot, Performance Explorer, Compliance, NPSH, MRT Log, MRT Check, Report
+  Export and Note.  The Explorer form compares models on three synced panes and has a
+  readout table.  Other node kinds open and evaluate, but say "Edit this node in the
+  desktop app."
 - **Reports:** Word (`.docx`), HTML and the API 610 test data summary (`.xlsx`) are
   exported in the browser from the Report Export form.  **Print to PDF** opens the HTML
   report in a new tab and the browser's print dialog; choose "Save as PDF".  The LaTeX
@@ -112,9 +114,10 @@ Owner setup, once: repository Settings → Pages → Source "GitHub Actions", an
 Everything.  The Python engine runs in the browser; the project you open is read from
 your file and held in memory; reports are produced in the browser and saved through the
 download.  After the first load the app makes no network request.  The browser keeps
-only the cached application files (a Cache Storage entry named `pumpflow-…`); projects
-and reports are not stored by the app, so save your project with Save before you close
-the tab.
+only the cached application files (a Cache Storage entry named `pumpflow-…`) and the
+width of the side panel (local storage, `pumpflow.ui.panelWidth`), a display setting with
+no project data.  Projects and reports are not stored by the app, so save your project
+with Save before you close the tab.
 
 The one exception is opt-in: **Remember projects I open**, on the welcome screen.  It is
 off by default.  When it is on, a copy of each project you open or save (up to five,

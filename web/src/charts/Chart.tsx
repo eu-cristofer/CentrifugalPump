@@ -4,7 +4,8 @@ import uPlot from "uplot";
 import "./chart.css";
 
 /** How a series is drawn. */
-export type SeriesStyle = "line" | "dashed" | "dashdot" | "markers";
+/** `hollow`: markers drawn as an outline only (corrected points). */
+export type SeriesStyle = "line" | "dashed" | "dashdot" | "markers" | "hollow";
 
 export interface ChartSeries {
   label: string;
@@ -18,6 +19,8 @@ export interface ChartMark {
   x: number;
   y?: number | null;
   shape: "line" | "cross" | "diamond";
+  /** `readout`: the dashed readout-flow line (drawn in `--chart-power`) instead of the dotted one */
+  variant?: "readout";
 }
 
 export type ChartData = Array<Array<number | null>>;
@@ -68,6 +71,12 @@ function seriesOptions(s: ChartSeries): uPlot.Series {
         paths: () => null,
         points: { show: true, size: 7, stroke, fill: stroke, width: 1 },
       };
+    case "hollow":
+      return {
+        ...base,
+        paths: () => null,
+        points: { show: true, size: 7, stroke, fill: cssVar("--surface"), width: 1.5 },
+      };
     case "dashed":
       return { ...base, width: 1.5, dash: [6, 4], points: { show: false } };
     case "dashdot":
@@ -77,7 +86,12 @@ function seriesOptions(s: ChartSeries): uPlot.Series {
   }
 }
 
-function drawMarks(u: uPlot, marks: ChartMark[], color: string): void {
+function drawMarks(
+  u: uPlot,
+  marks: ChartMark[],
+  color: string,
+  readoutColor: string = color,
+): void {
   if (marks.length === 0) return;
   const { ctx } = u;
   const { left, top, width, height } = u.bbox;
@@ -90,6 +104,18 @@ function drawMarks(u: uPlot, marks: ChartMark[], color: string): void {
   for (const m of marks) {
     const cx = u.valToPos(m.x, "x", true);
     const cy = m.y === null || m.y === undefined ? null : u.valToPos(m.y, "y", true);
+    if (m.variant === "readout") {
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = readoutColor;
+      ctx.setLineDash([6 * px, 4 * px]);
+      ctx.lineWidth = 1.5 * px;
+      ctx.beginPath();
+      ctx.moveTo(cx, top);
+      ctx.lineTo(cx, top + height);
+      ctx.stroke();
+      ctx.strokeStyle = color;
+      continue;
+    }
     if (m.shape === "diamond") {
       if (cy === null) continue;
       const r = 5 * px;
@@ -198,7 +224,9 @@ export default function Chart({
         { label: xLabel ?? "Q", value: (_u, v) => fmt(v) },
         ...series.map(seriesOptions),
       ],
-      hooks: { draw: [(u) => drawMarks(u, latest.current.marks, ink)] },
+      hooks: {
+        draw: [(u) => drawMarks(u, latest.current.marks, ink, cssVar("--chart-power"))],
+      },
     };
     let u: uPlot;
     try {

@@ -11,6 +11,22 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Docs: UI_SPEC §13, `docs/web.md` and TR-02 describe the resizable side panel, the
+  web Performance Explorer and its `readout_q` setting; NEXT_STEPS §3d lists the five
+  kinds still without a web form (009 sprint 4).
+- Web: the Performance Explorer has a form: three linked panes (Q×H, Q×P, Q×η) with
+  every fit and spline, measured and corrected points, Point markers, the rated flow,
+  a legend that toggles series, and the readout flow with its table of H, P, η and
+  Δ % against the first model (009 sprint 3).
+- Performance Explorer: the readout flow is saved with the project (optional setting
+  `readout_q`); its plotted data and readout come from Qt-free functions shared with
+  the browser, which gets an `explore_plot` view (009 sprint 2).
+- Web: the right side panel can be resized by dragging its left edge or with the
+  keyboard (←/→, Shift for bigger steps, Home/End, Enter to reset); the width is
+  remembered in this browser, and small screens keep the full-screen panel (009 sprint 1).
+- Project **009_web-performance-explorer** registered
+  (`docs/changes/009_web-performance-explorer/`): the Performance Explorer in the web
+  and a resizable side panel.
 - Web welcome screen like the desktop one: new project, open a file, the demo
   pipeline and the bundled examples, plus an opt-in list of recent projects kept
   only in the browser (off by default; turning it off deletes the copies).

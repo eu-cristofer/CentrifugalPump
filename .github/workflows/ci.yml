@@ -90,6 +90,7 @@ jobs:
           pumpflow/nodes/mechanical_run_check.py
           tests/test_test_summary.py
           tests/test_shaft_displacement.py
+          tests/test_explore_plot.py
           tests/test_vibration_columns.py
           tests/test_acceptance.py
           tests/test_acceptance_binding.py
