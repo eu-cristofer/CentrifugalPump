@@ -46,7 +46,7 @@ in this sprint.
   - README standards-verification sentence vs `verified` / `unverified` in
     `pump/standards/api610.toml` and `pump/standards/clients/*.toml`.
   - README project status ("In progress: 003_public-split") vs
-    `docs/changes/003_public-split/README.md` (`Status: ready to archive`).
+    `docs/archive/2026-12-16_003_public-split/README.md` (`Status: ready to archive`).
   - README `https://<owner>.github.io/...` placeholder vs `.github/workflows/pages.yml`.
   - `docs/overview.md` claim that Mermaid only renders on Read the Docs vs
     `sphinxcontrib.mermaid` in `docs/conf.py` (Read the Docs config was removed).

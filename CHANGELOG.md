@@ -83,7 +83,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - `tools/anonymise.py` (rewrite names and tags from a private map, numbers untouched)
   and `tools/leak_scan.py` (find confidential words in files, docx/xlsx, file names
   and commits) — 003_public-split sprint 1.
-- **Project 003_public-split registered** ([docs/changes/003_public-split](docs/changes/003_public-split/README.md)):
+- **Project 003_public-split registered** ([docs/archive/2026-12-16_003_public-split](docs/archive/2026-12-16_003_public-split/README.md)):
   a public code repo with anonymised examples, a private data repo for customer files,
   a leak guard on every push, and GitHub Pages for the docs and the web app.
 - **Project 002_web registered** ([docs/archive/2026-12-16_002_web](docs/archive/2026-12-16_002_web/README.md)):

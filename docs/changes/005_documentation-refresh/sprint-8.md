@@ -33,7 +33,7 @@ site after merge.
 ## Reuse
 - `audit.md` (deferred list, baseline counts, screenshot list).
 - Sprint 7 hook and `pumpflow.css`; sprint 4 404 page and source links.
-- The sub-path serving recipe from `docs/changes/003_public-split/sprint-4.md` (Tests).
+- The sub-path serving recipe from `docs/archive/2026-12-16_003_public-split/sprint-4.md` (Tests).
 
 ## Tests
 Reader journeys above; screenshots desktop/mobile, light/dark, keyboard focus, search,

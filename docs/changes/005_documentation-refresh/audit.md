@@ -63,7 +63,7 @@ Columns: `ID | file:line | problem | reader impact | source checked | fix | spri
 | ID | file:line | problem | reader impact | source checked | fix | sprint |
 |---|---|---|---|---|---|---|
 | F-16 | README.md:97 | "configured for Read the Docs via `.readthedocs.yaml`"; the file was removed. | Wrong host. | CHANGELOG.md:43; .github/workflows/pages.yml | fixed (sprint 3) — Say GitHub Pages via `pages.yml`. | 3 |
-| F-17 | README.md:157 | "In progress: 003_public-split". | Stale status. | docs/changes/003_public-split/README.md:13 ("ready to archive") | fixed (sprint 3) — Link NEXT_STEPS instead of hand-written status. | 3 |
+| F-17 | README.md:157 | "In progress: 003_public-split". | Stale status. | docs/archive/2026-12-16_003_public-split/README.md:13 ("ready to archive") | fixed (sprint 3) — Link NEXT_STEPS instead of hand-written status. | 3 |
 | F-18 | README.md:160; docs/web.md:73–74 | `https://<owner>.github.io/…` placeholders. | Not clickable. | pages.yml; live site | fixed (sprint 3) — Real URLs. | 3 |
 | F-19 | README.md:15–19 | "8-hour sprints (docs/sprints/README.md)". | Old planning method; current work is `docs/changes/`. | AGENTS.md | fixed (sprint 3) — Describe `docs/changes/`; mark `docs/sprints/` as history. | 3 |
 | F-20 | README.md:148–151 | Lists only the 10th edition and mechanical-run limits as open; vibration limits of the 11th and 12th (incl. high-speed) are also unverified. | Overstates verified coverage. | pump/standards/api610.toml:208, 220, 306, 318 (`verified = false`); :87 (8th vibration verified) | fixed (sprint 3) — Add 11th/12th vibration to the open list. | 3 |
