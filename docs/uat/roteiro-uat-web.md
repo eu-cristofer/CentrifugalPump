@@ -53,11 +53,14 @@ responsável pela publicação que é essa a versão no ar.
 
 ### 2.3 Arquivos de teste
 
-Três exemplos já estão na tela inicial, em **Examples**:
+Seis exemplos estão na tela inicial, em **Examples**:
 
 - **Single Pump FAT — HC fluid**
 - **Curve & Report — Clean water**
 - **Performance Explorer — interactive**
+- **BB2 — between-bearings pump**
+- **BB5 — multistage barrel pump**
+- **OH6 — high-speed integral gear pump**
 
 Os demais são baixados do repositório público
 <https://github.com/eu-cristofer/CentrifugalPump>. Abra o arquivo no GitHub e use
