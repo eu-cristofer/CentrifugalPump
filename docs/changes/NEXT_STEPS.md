@@ -80,10 +80,10 @@ On 2026-11-16 the 8th, 11th and 12th editions and N-553 rev D/E were checked aga
 - [ ] Web forms for the other five node kinds (Point, Trim, System Curve, Operating Point, Pump Selection); the Performance Explorer got one in 009 (PR #24). They load and evaluate today and show "Edit this node in the desktop app".
 - [ ] LaTeX/PDF report in the browser. Not possible offline today: use "Print to PDF" or the desktop.
 - [ ] Dark theme for the web (the tokens have only `light`).
-- [ ] Performance Plot: PNG export and a zoom toolbar.
+- [x] Performance Plot: PNG export and zoom reset (010 sprint 1).
 - [x] Hosting decision: GitHub Pages, docs at the root and the app under `app/` (2026-11-23, 003_public-split).
 - [x] Serve under a sub-path: the worker derives `py/` from the build base (`PUMPFLOW_BASE`); the app runs at `/app/` on Pages (2026-11-23).
-- [ ] Undo granularity in the forms (one undo step per field edit today).
+- [x] Undo granularity in the forms: quick edits of the same setting are one step (010 sprint 1).
 
 ## 4. Product follow-ups (candidate sprints for a 002 project)
 - [x] API 610 test data summary export (Annex M / 8th App. T): Word, LaTeX, PDF, Excel; Test Points vibration columns (2026-11-17).
@@ -150,8 +150,7 @@ these items, in priority order.
 Found while refreshing the documentation site; they need a code change or an owner
 decision, so they were not fixed there.  The full audit is
 `docs/archive/2026-12-16_005_documentation-refresh/audit.md`.
-- [ ] **Web app → docs link.** The web app (`web/src/`) has no link to the documentation
-      site; `docs/web.md` tells users to bookmark it (audit F-39).
+- [x] **Web app → docs link** (010 sprint 1: **Docs** in the top bar).
 - [ ] **Leak-hook message.** `tools/hooks/pre-push` (lines 19-20) suggests
       `PUMP_LEAK_SKIP=1` when the word list is missing, which contradicts the README rule
       that it is never used for this repository (F-64).

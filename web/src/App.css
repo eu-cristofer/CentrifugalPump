@@ -109,6 +109,10 @@ h1 {
   display: none;
 }
 
+a.btn {
+  text-decoration: none;
+}
+
 .decimal-choice {
   display: inline-flex;
   align-items: center;

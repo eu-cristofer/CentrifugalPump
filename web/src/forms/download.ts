@@ -13,12 +13,17 @@ export function fileBlob(file: ExportResult): Blob {
   return new Blob([base64ToBytes(file.base64)], { type: file.mime });
 }
 
-/** Save an exported file through the browser's download (a Blob URL and a temporary link). */
+/** Save an exported file through the browser's download. */
 export function downloadFile(file: ExportResult): void {
-  const url = URL.createObjectURL(fileBlob(file));
+  downloadBlob(fileBlob(file), file.filename);
+}
+
+/** Download a Blob under `filename` (a Blob URL and a temporary link). */
+export function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = file.filename;
+  link.download = filename;
   link.rel = "noopener";
   document.body.appendChild(link);
   link.click();

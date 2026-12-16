@@ -74,6 +74,7 @@ export default function CurveFitForm({ nodeId, doc, result, dispatch }: FormProp
             ...(view.degree !== undefined ? { degree: view.degree } : {}),
           }}
           show={{ poly: true, spline: getBool(s, "spline", true), points: true }}
+          pumpTag={view.pump_tag}
         />
       )}
     </div>

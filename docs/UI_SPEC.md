@@ -649,10 +649,17 @@ in [`docs/web.md`](web.md); the design is in [ADR 0013](https://github.com/eu-cr
   chart.  The rated flow is a dotted vertical line and the readout flow a dashed one.
   Click a legend entry to hide or show that series; the cursor is shared by the three
   panes and shows the values on each.  Drag across a pane to zoom and double-click to
-  reset, as in the Performance plot form.  The **Readout flow Q** field takes any capacity
+  reset, as in the Performance plot form (see **Charts**).  The **Readout flow Q** field takes any capacity
   unit; the table below lists, per curve, Q, H, P, η and ΔH, ΔP, Δη in % against the
   first wired model (a dash on the first row).  The values come from `webapi` (view
-  `explore_plot`).  There is no PNG export in the browser; the desktop has it.
+  `explore_plot`).
+- **Charts.** The Performance plot, Curve fit and Explorer chart stacks have **Reset zoom**
+  (full capacity range on every pane) and **Save PNG** (the panes in one image with the
+  visible series in a legend, named after the pump tag).  The NPSH chart has neither.
+- **Undo.** Edits of the same settings of one node that follow each other within 2 s are
+  one undo step.  Saving, undo, redo or any other change ends the step.
+- **Docs link.** The top bar's **Docs** opens the published documentation site in a new
+  tab.  It needs a network connection; it is the only web address in the app.
 - **Reports.** Word (`.docx`), HTML and the test data summary (`.xlsx`) are exported in the
   browser.  "Print to PDF" opens the HTML report and the browser's print dialog.  The
   LaTeX and PDF report is **desktop only**.

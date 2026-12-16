@@ -110,6 +110,7 @@ export default function PerformancePlotForm({ nodeId, doc, result, dispatch }: F
           npsh={view.npsh ?? null}
           show={show}
           ylims={ylims}
+          pumpTag={view.pump_tag}
         />
       ) : (
         <Banner kind="info">{result?.status ?? "Waiting for fitted model"}</Banner>

@@ -288,6 +288,14 @@ export default function App() {
         >
           Redo
         </button>
+        <a
+          className="btn"
+          href="https://eu-cristofer.github.io/CentrifugalPump/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Docs
+        </a>
         <label className="decimal-choice" title="Decimal separator of the numbers shown (reports follow their language)">
           Decimal
           <select
