@@ -11,6 +11,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Project **009_web-performance-explorer** registered
+  (`docs/changes/009_web-performance-explorer/`): the Performance Explorer in the web
+  and a resizable side panel.
 - Web welcome screen like the desktop one: new project, open a file, the demo
   pipeline and the bundled examples, plus an opt-in list of recent projects kept
   only in the browser (off by default; turning it off deletes the copies).
