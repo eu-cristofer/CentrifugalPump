@@ -26,6 +26,7 @@ import { EngineContext, type FormEngine } from "./engineContext";
 import ComplianceForm from "./ComplianceForm";
 import CorrectionForm from "./CorrectionForm";
 import CurveFitForm from "./CurveFitForm";
+import ExplorePlotForm from "./ExplorePlotForm";
 import FluidForm from "./FluidForm";
 import MrtCheckForm from "./MrtCheckForm";
 import MrtLogForm from "./MrtLogForm";
@@ -38,7 +39,8 @@ import type { FormProps } from "./forms.types";
 import TestPointsForm from "./TestPointsForm";
 import "./forms.css";
 
-/** Kinds with a web form (the 12 witness kinds; the rest say "Edit this node in the desktop app."). */
+/** Kinds with a web form (the 12 witness kinds and the Performance Explorer; the rest say
+ * "Edit this node in the desktop app."). */
 export const FORMS: Record<string, ComponentType<FormProps>> = {
   rated_point: RatedPointForm,
   fluid: FluidForm,
@@ -47,6 +49,7 @@ export const FORMS: Record<string, ComponentType<FormProps>> = {
   curve_fit: CurveFitForm,
   compliance: ComplianceForm,
   performance_plot: PerformancePlotForm,
+  explore_plot: ExplorePlotForm,
   npsh: NpshForm,
   mechanical_run: MrtLogForm,
   mechanical_run_check: MrtCheckForm,

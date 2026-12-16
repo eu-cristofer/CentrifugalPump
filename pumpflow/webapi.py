@@ -263,6 +263,7 @@ WEB_FORM_KINDS = frozenset(
         "mechanical_run_check",
         "report_export",
         "markdown_note",
+        "explore_plot",
     }
 )
 

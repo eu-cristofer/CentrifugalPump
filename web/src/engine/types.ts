@@ -429,3 +429,56 @@ export type WorkerOut =
   | { type: "fatal"; error: string }
   | { id: number; ok: true; result: unknown }
   | { id: number; ok: false; error: string };
+
+/** One curve block of the Performance Explorer view (m³/h, m, kW, %); a quantity may be absent. */
+export interface ExplorerCurve {
+  q: number[];
+  head: Array<number | null> | null;
+  power: Array<number | null> | null;
+  eff: Array<number | null> | null;
+}
+
+/** A measured or corrected data set of the Explorer. */
+export interface ExplorerSeries extends ExplorerCurve {
+  label: string;
+}
+
+export interface ExplorerModel {
+  index: number;
+  label: string;
+  pump_tag: string;
+  poly: ExplorerCurve;
+  spline: ExplorerCurve | null;
+}
+
+/** A single operating Point overlaid on the curves (a quantity may be unknown). */
+export interface ExplorerPoint {
+  label: string;
+  q: number;
+  head: number | null;
+  power: number | null;
+  eff: number | null;
+}
+
+export interface ExplorerReadoutRow {
+  label: string;
+  q: number | null;
+  head: number | null;
+  power: number | null;
+  eff: number | null;
+  /** deviation texts formatted by Python ("—" when there is no reference) */
+  d_head: string;
+  d_power: string;
+  d_eff: string;
+}
+
+/** `explore_plot` view (`{}` while idle, `{error}` if the view raised). */
+export interface ExplorerView {
+  models: ExplorerModel[];
+  testsets: ExplorerSeries[];
+  corrected: ExplorerSeries[];
+  points: ExplorerPoint[];
+  rated_q: number | null;
+  span: [number, number] | null;
+  readout: { q: number | null; rows: ExplorerReadoutRow[] };
+}

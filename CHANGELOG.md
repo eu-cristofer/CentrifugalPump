@@ -11,6 +11,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Web: the Performance Explorer has a form: three linked panes (Q×H, Q×P, Q×η) with
+  every fit and spline, measured and corrected points, Point markers, the rated flow,
+  a legend that toggles series, and the readout flow with its table of H, P, η and
+  Δ % against the first model (009 sprint 3).
 - Performance Explorer: the readout flow is saved with the project (optional setting
   `readout_q`); its plotted data and readout come from Qt-free functions shared with
   the browser, which gets an `explore_plot` view (009 sprint 2).

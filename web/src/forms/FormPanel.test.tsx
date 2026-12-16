@@ -87,6 +87,7 @@ describe("FormPanel", () => {
     ["curve_fit", "Polynomial degree"],
     ["compliance", /awaiting inputs/],
     ["performance_plot", /Polynomial curve/],
+    ["explore_plot", /Nothing to plot yet/],
     ["npsh", "Pump TAG"],
     ["mechanical_run", "Pump TAG"],
     ["mechanical_run_check", /awaiting a log/],
