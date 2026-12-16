@@ -6,7 +6,7 @@ Two web improvements:
 
 The Explorer's data comes from one Qt-free Python source, used by both the desktop dialog and `webapi`. TypeScript only draws.
 
-Status: ready to archive · Approved: 2026-12-16 · Branch: feat/web-performance-explorer
+Status: archived 2026-12-16 (PR #24) · Approved: 2026-12-16 · Branch: feat/web-performance-explorer
 
 Baseline: `2c95d28` (main after PR #23). The highest project number found under `docs/changes/` and `docs/archive/` is 008. See [MOTIVATION.md](MOTIVATION.md).
 

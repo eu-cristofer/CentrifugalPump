@@ -40,7 +40,7 @@ templates_path = ["_templates"]
 # keep the hub out of the rendered site to avoid a duplicate, orphaned page.
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "README.md",
     # Project history stays in the repository, not on the site.
-    "changes/NEXT_STEPS.md", "changes/009_web-performance-explorer/*", "archive/*", "adr/*", "sprints/*",
+    "changes/NEXT_STEPS.md", "archive/*", "adr/*", "sprints/*",
     "reviews/*", "DEV_JOURNEY.md", "REMOVAL_MAP.md", "product/audience.md"]
 
 source_suffix = {

@@ -197,7 +197,7 @@ Delivered follow-up: [007_api610-pump-type-schematics](docs/archive/2026-12-16_0
 original subtype schematics and technical review against API 610, 12th edition.
 Delivered: [008_shaft-displacement-limits](docs/archive/2026-12-16_008_shaft-displacement-limits/README.md),
 shaft-displacement (proximity probe) channels and API 610 limits in the MRT.
-In progress: [009_web-performance-explorer](docs/changes/009_web-performance-explorer/README.md),
+Delivered: [009_web-performance-explorer](docs/archive/2026-12-16_009_web-performance-explorer/README.md),
 the Performance Explorer in the web and a resizable side panel.
 Open items: [docs/changes/NEXT_STEPS.md](docs/changes/NEXT_STEPS.md).
 
