@@ -59,6 +59,7 @@ _DIMENSIONS = [
     "power",
     "temperature",
     "vibration_velocity",
+    "vibration_displacement",
     "speed",
     "head",
     "length",
@@ -184,6 +185,7 @@ def _col_pint(col: dict) -> str:
 #: Optional channel groups, in display order: (id, label).
 CHANNEL_GROUPS = (
     ("vibration", "Vibration at the API 610 locations of the pump type"),
+    ("shaft_displacement", "Shaft displacement (proximity probes X/Y, peak-to-peak)"),
     ("ambient", "Ambient temperature (test cell)"),
     ("bearing_metal", "Bearing metal temperatures (sensors supplied)"),
     ("oil_pressure", "Oil pressure"),
@@ -218,7 +220,9 @@ def standard_channels(
     lubrication system (pressurized: oil inlet + oil outlet per bearing;
     ring-oil / splash: oil sump; oil mist and grease: bearing housing per
     bearing) and the ambient temperature their rise rules need; then the
-    optional ``groups`` (:data:`CHANNEL_GROUPS`).
+    optional ``groups`` (:data:`CHANNEL_GROUPS`).  The ``shaft_displacement``
+    group (proximity probes X / Y at DE and NDE) follows the vibration
+    channels, before the temperatures.
 
     >>> [c["name"] for c in standard_channels("pressurized", ("vibration", "ambient"), "OH6")]
     ['Flow', 'Gearbox overall', 'Gearbox filt.', 'Oil inlet', 'Oil outlet DE', 'Oil outlet NDE', 'Ambient']
@@ -240,6 +244,21 @@ def standard_channels(
                     unit="mm/s",
                 )
             )
+    if "shaft_displacement" in groups:
+        # Two probes 90° apart (X, Y) at each radial bearing (API 610 12th
+        # 6.9.4.2 b), peak-to-peak (6.9.4.5).  The MRT Check judges them
+        # against the shaft_displacement maximum of its criteria, if any.
+        for b in ("DE", "NDE"):
+            for axis in ("X", "Y"):
+                cols.append(
+                    _col(
+                        f"shaft_{b.lower()}_{axis.lower()}",
+                        f"Shaft {b} {axis}",
+                        "vibration_displacement",
+                        "shaft_displacement",
+                        b,
+                    )
+                )
     temp = "temperature"
     if lubrication == "pressurized":
         cols.append(_col("oil_in", "Oil inlet", temp, "oil_inlet_temperature"))

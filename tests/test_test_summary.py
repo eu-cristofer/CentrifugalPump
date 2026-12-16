@@ -115,6 +115,7 @@ def test_p9001a_summary_values(qapp):
     assert s.curve_png and s.curve_png.startswith(b"\x89PNG")
     # Figure M.4 style: test points + gearbox vibration against flow
     assert s.extra["test_points_png"].startswith(b"\x89PNG")
+    assert s.shaft_displacement is False  # no proximity probes in its MRT log
 
 
 def test_point_vibration_fills_every_region(qapp, tmp_path):
@@ -202,3 +203,33 @@ def test_cli_summary_flag(qapp, tmp_path, capsys):
     else:  # no TeX: the PDF failure is reported and the exit code says so
         assert rc == 1
         assert "FAILED summary pdf" in capsys.readouterr().err
+
+
+def test_shaft_displacement_rows_follow_the_mechanical_run_probes():
+    from types import SimpleNamespace as NS
+
+    from pumpflow.binding.summary import _has_shaft_probes
+
+    def branch(*channels):
+        return NS(mechanical=NS(result=NS(channels=channels)))
+
+    probe = NS(role="shaft_displacement", max=Q_(31, "micrometer"))
+    empty = NS(role="shaft_displacement", max=None)
+    vib = NS(role="vibration_unfiltered", max=Q_(2, "mm/s"))
+    assert _has_shaft_probes(branch(vib, probe))
+    assert not _has_shaft_probes(branch(vib, empty))  # column but no readings
+    assert not _has_shaft_probes(NS(mechanical=None))
+
+
+def test_vib_rows_print_the_shaft_displacement_rows_only_when_flagged():
+    from pump.utilities.test_summary import TestDataSummary, _vib_rows
+
+    def shaft_rows(flag):
+        s = TestDataSummary(pump_tag="P-1", form_title="t", shaft_displacement=flag)
+        rows = _vib_rows(s, str)
+        return [r for r in rows if str(r[0]).startswith("Shaft displacement")]
+
+    on = shaft_rows(True)
+    assert len(on) == 4
+    assert on[0][0] == "Shaft displacement, Drive end: Overall"
+    assert shaft_rows(False) == []

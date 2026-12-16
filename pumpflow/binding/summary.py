@@ -415,6 +415,16 @@ def _annex_m_charts(
     return curve_png, points_png
 
 
+def _has_shaft_probes(branch) -> bool:
+    """Proximity probes were logged in the mechanical run: the summary then
+    prints its shaft-displacement rows (blank, as on the Annex M form)."""
+    mech = getattr(getattr(branch, "mechanical", None), "result", None)
+    return any(
+        c.role == "shaft_displacement" and c.max is not None
+        for c in getattr(mech, "channels", ()) or ()
+    )
+
+
 def _bearings(branch, settings: dict, translate: Translate) -> tuple:
     mech = getattr(getattr(branch, "mechanical", None), "result", None)
     oil = bearing = None
@@ -534,6 +544,7 @@ def test_data_summaries(
                 construction=construction,
                 vibration=vib_lines,
                 vibration_notes=vib_notes,
+                shaft_displacement=_has_shaft_probes(b),
                 extra={
                     k: v
                     for k, v in (

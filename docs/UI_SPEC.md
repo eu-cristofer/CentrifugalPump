@@ -499,8 +499,11 @@ stated) adds the temperature channels the bearing temperature rules need:
 pressurized, oil inlet + oil outlet DE / NDE; ring-oil, oil sump; oil mist and
 grease, housing DE / NDE; plus the ambient for the rises above ambient.
 Optional groups (setting `channel_groups`): vibration at the API 610 locations
-of the pump type of the optional Rated Point input, ambient, bearing metal DE /
-NDE, oil pressure, seal pressure, power.  Standard columns carry a `key` (and a
+of the pump type of the optional Rated Point input, shaft displacement
+(proximity probes X / Y at DE and NDE, peak-to-peak, µm or mil; role
+`shaft_displacement`; recorded and plotted as information only, judged only
+against a maximum set in the MRT Check overrides), ambient, bearing metal
+DE / NDE, oil pressure, seal pressure, power.  Standard columns carry a `key` (and a
 `location`); a custom column with the same name is adopted with its unit and
 readings, an unwanted standard column without readings is removed, and custom
 columns stay after the standard ones (`nodes.mechanical_run.apply_standard_channels`,

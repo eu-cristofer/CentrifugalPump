@@ -16,7 +16,8 @@ models the log, checks it against criteria and plots the trends for the report.
 ## The log
 
 - A `Channel` has a name, a **role** (`vibration_filtered`, `vibration_unfiltered`,
-  `bearing_temperature` (bearing metal / outer ring), `oil_temperature` (oil sump),
+  `shaft_displacement` (proximity probes, peak-to-peak), `bearing_temperature`
+  (bearing metal / outer ring), `oil_temperature` (oil sump),
   `oil_inlet_temperature`, `oil_outlet_temperature`, `housing_temperature` (bearing-housing
   surface), `ambient_temperature`, `oil_pressure`, `seal_pressure`, `flow`,
   `differential_pressure`, `power`, `other`) and an optional bearing **location** ("DE",
@@ -50,6 +51,13 @@ $$
   is taken over at least the window.
 
 For the run: the **duration** (first to last reading) must reach the minimum.
+
+**Shaft displacement** (`shaft_displacement`, proximity probes X / Y at each radial bearing,
+peak-to-peak in µm or mil) is recorded and plotted on its own panel as information only
+for now, and it does not make the assessment incomplete.  No edition limit is applied to
+it yet: only a maximum entered as the `shaft_displacement` override in the MRT Check is
+judged.  Peak-to-peak shaft displacement is a different measure from the housing velocity
+(RMS) the vibration limits apply to, so the two are never compared with each other.
 
 And the **bearing temperature rules** of the lubrication system, across channels:
 

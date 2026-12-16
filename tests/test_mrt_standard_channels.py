@@ -156,3 +156,59 @@ def test_report_table_carries_the_rule_rows_and_notes():
     notes = mechanical_run_notes(str, R())
     assert notes[0] == "Bearing lubrication: Ring-oil / splash."
     assert notes[1].startswith("Oil sump rise above ambient: needs oil sump")
+
+
+def test_shaft_displacement_group_adds_x_y_probes_per_bearing_in_micrometres():
+    cols = standard_channels(None, ("shaft_displacement",))
+    assert [(c["name"], c["location"]) for c in cols[1:]] == [
+        ("Shaft DE X", "DE"),
+        ("Shaft DE Y", "DE"),
+        ("Shaft NDE X", "NDE"),
+        ("Shaft NDE Y", "NDE"),
+    ]
+    assert {(c["role"], c["dimension"], c["unit"]) for c in cols[1:]} == {
+        ("shaft_displacement", "vibration_displacement", "µm")
+    }
+    # after vibration velocity, before the temperatures
+    names = _names(
+        standard_channels("ring_oil", ("vibration", "shaft_displacement"), "OH2")
+    )
+    assert names.index("Shaft NDE Y") < names.index("Oil sump")
+    assert names.index("Shaft DE X") > max(
+        i for i, n in enumerate(names) if n.endswith(("overall", "filt."))
+    )
+
+
+def test_shaft_displacement_is_recorded_without_a_limit_and_judged_with_one():
+    import pytest
+
+    from pump import Q_
+    from pump.mechanical_run import (
+        Channel,
+        MechanicalRunChecker,
+        MechanicalRunCriteria,
+        MechanicalRunLog,
+        RunReading,
+    )
+    from pumpflow import units
+
+    # 1 mil = 0.001 in = 25.4 µm
+    assert units.to_standard(1.0, "vibration_displacement", "mil") == pytest.approx(25.4)
+    log = MechanicalRunLog(
+        channels=(Channel("Shaft DE X", "shaft_displacement"),),
+        readings=tuple(
+            RunReading(t, {"Shaft DE X": Q_(v, "micrometer")})
+            for t, v in (("10:00", 30.0), ("10:30", 34.0))
+        ),
+    )
+    free = MechanicalRunChecker(log, MechanicalRunCriteria()).check().channels[0]
+    assert free.status == "info" and free.limit is None
+    limited = (
+        MechanicalRunChecker(
+            log,
+            MechanicalRunCriteria(role_max={"shaft_displacement": Q_(1.2, "thou")}),
+        )
+        .check()
+        .channels[0]
+    )
+    assert limited.status == "fail"  # 34 µm > 1.2 mil = 30.48 µm
