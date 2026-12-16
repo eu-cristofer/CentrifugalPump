@@ -22,7 +22,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   peak-to-peak, µm or mil) in desktop and web, with their own plot panel; the Annex M
   summary prints its shaft rows when probes were logged (008 sprint 1).
 - Project **008_shaft-displacement-limits** registered
-  (`docs/changes/008_shaft-displacement-limits/`): proximity-probe channels in the MRT
+  (`docs/archive/2026-12-16_008_shaft-displacement-limits/`): proximity-probe channels in the MRT
   Log and the API 610 shaft-displacement limits per edition (8th Tables 2-5 / 2-6,
   11th / 12th Tables 8 / 9), in three sprints.
 - Original subtype schematic delivery verified (007 sprint 5): 1074 Python tests
