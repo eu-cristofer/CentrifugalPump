@@ -17,6 +17,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- UAT guide: three cases (UAT-36 to UAT-38) that open the BB2, BB5 and OH6 welcome examples and
+  check their verdicts; the overlapping-new-nodes defect is recorded in the roadmap.
 - Three welcome screen examples named by API 610 pump type: **BB2** (test with shut-off
   point and NPSH), **BB5** and **OH6** (both with a 4 h mechanical run).
 - Documentation: a user acceptance testing guideline for the web app, in Portuguese
