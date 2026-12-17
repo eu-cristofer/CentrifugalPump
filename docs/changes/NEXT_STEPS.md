@@ -85,6 +85,7 @@ On 2026-11-16 the 8th, 11th and 12th editions and N-553 rev D/E were checked aga
 - [x] Hosting decision: GitHub Pages, docs at the root and the app under `app/` (2026-11-23, 003_public-split).
 - [x] Serve under a sub-path: the worker derives `py/` from the build base (`PUMPFLOW_BASE`); the app runs at `/app/` on Pages (2026-11-23).
 - [x] Undo granularity in the forms: quick edits of the same setting are one step (010 sprint 1).
+- [ ] **Overlapping new nodes.** A node added from the toolbox can land on top of existing ones and cover an output port, so a connection silently fails to start. Place new nodes clear of the others (found 2026-12-16 while running the UAT guide, which tells testers to drag them clear).
 
 ## 4. Product follow-ups (candidate sprints for a 002 project)
 - [x] API 610 test data summary export (Annex M / 8th App. T): Word, LaTeX, PDF, Excel; Test Points vibration columns (2026-11-17).

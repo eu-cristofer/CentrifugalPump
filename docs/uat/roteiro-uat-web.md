@@ -173,6 +173,14 @@ entrada (à esquerda).
 | UAT-34 | 1) Na tela inicial, clique em **Open file…**. 2) Escolha `P-1001A.pumpcurve.json`. | A barra superior mostra **This file is not a PumpFlow project (no nodes list).** O aplicativo continua funcionando. | |
 | UAT-35 | 1) Abra `P-9001A_MRT_reference.pumpflow`. 2) Abra o segundo **Test Points Table** (`test_b`), o **NPSH** `npsh_b` e o **MRT Log** `mrt_b`. | As mensagens são, na ordem: **Row 1: speed N is missing.**, **Enter ≥ 2 NPSHr points (Q, NPSHr)** e **Enter readings: < 2 rows have values**. Os demais nós continuam funcionando. | |
 
+### 4.8 Exemplos da tela inicial por tipo de bomba
+
+| ID | Passos | Resultado esperado | Resultado |
+|---|---|---|---|
+| UAT-36 | 1) Na tela inicial, em **Examples**, clique em **BB2 — between-bearings pump**. 2) Abra o nó **Rated Point Input** (`rated`), o **Compliance** (`check`), o **NPSH** (`npsh`) e o **Report Export**. | A bomba é a P-9010A, tipo **BB2**, 429 m³/h, 223 m, 1740 rpm. O **Compliance** mostra **APPROVED ✓**. O **NPSH** mostra NPSHr 2.42 m, NPSHa 3.30 m, razão 1.36 e **PASSED**. O **Report Export** mostra **1 pump · APPROVED ✓**. | |
+| UAT-37 | 1) Clique em **BB5 — multistage barrel pump**. 2) Abra o **Rated Point Input**, o **Compliance**, o **Mechanical Run** (`mrt`) e o **Mechanical Run Check** (`mrt_check`). | A bomba é a P-9011A, tipo **BB5**, 144 m³/h, 289 m, 1779 rpm. O **Compliance** mostra **APPROVED ✓**. O **Mechanical Run** tem 12 leituras e 4.0 h. O **Mechanical Run Check** mostra **PASSED (unverified limits)**. | |
+| UAT-38 | 1) Clique em **OH6 — high-speed integral gear pump**. 2) Abra o **Rated Point Input**, o **Compliance** (`check_b`), o **Mechanical Run Check** (`mrt_b_check`) e o **NPSH** (`npsh_b`). | O ponto nominal é 9.8 m³/h, 333.8 m, 10212 rpm, tipo **OH6**. O **Compliance** mostra **NOT FULLY ASSESSED ⚠** (sem ponto de shut-off, com **Shutoff Head** pendente). O **Mechanical Run Check** mostra **FAILED (unverified limits)**, com 17 leituras e 4.0 h. O **NPSH** mostra NPSHr 1.08 m, NPSHa 2.40 m, razão 2.22 e **PASSED**. | |
+
 ## 5. Critérios de aceite
 
 O aplicativo é aceito quando:
